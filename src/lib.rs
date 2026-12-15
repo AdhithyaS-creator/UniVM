@@ -1,0 +1,7 @@
+//! UniVM — Unified Vulnerability Manager.
+//!
+//! Collects security advisories from IT and OT vendors, normalises them into
+//! one format, and reports the ones that need action.
+
+pub mod model;
+pub mod sources;

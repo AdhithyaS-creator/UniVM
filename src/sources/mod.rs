@@ -1,0 +1,25 @@
+//! Collectors: one per advisory source.
+//!
+//! Each collector fetches raw data from one vendor or feed and converts it
+//! into [`Advisory`] records. Parsing is kept separate from fetching so it can
+//! be tested against saved sample files without network access.
+
+pub mod cisa_kev;
+
+use crate::model::Advisory;
+use anyhow::Result;
+use async_trait::async_trait;
+
+#[async_trait]
+pub trait Source: Send + Sync {
+    /// Short, stable identifier used in records and on the command line.
+    fn name(&self) -> &'static str;
+
+    /// Fetch the source and return its advisories in normalised form.
+    async fn fetch(&self, client: &reqwest::Client) -> Result<Vec<Advisory>>;
+}
+
+/// All available sources.
+pub fn all() -> Vec<Box<dyn Source>> {
+    vec![Box::new(cisa_kev::CisaKev::default())]
+}
