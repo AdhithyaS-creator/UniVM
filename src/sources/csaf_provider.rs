@@ -123,18 +123,7 @@ impl Source for CsafProvider {
 
 // --- HTTP helpers ------------------------------------------------------------
 
-async fn get_text(client: &reqwest::Client, url: &str) -> Result<String> {
-    client
-        .get(url)
-        .send()
-        .await
-        .with_context(|| format!("requesting {url}"))?
-        .error_for_status()
-        .with_context(|| format!("requesting {url}"))?
-        .text()
-        .await
-        .with_context(|| format!("reading {url}"))
-}
+use crate::http::get_text;
 
 async fn get_json<T: for<'de> Deserialize<'de>>(client: &reqwest::Client, url: &str) -> Result<T> {
     let text = get_text(client, url).await?;
