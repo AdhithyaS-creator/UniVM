@@ -1,10 +1,11 @@
 //! UniVM — Unified Vulnerability Manager.
 
 use anyhow::Result;
-use chrono::Utc;
+use chrono::{DateTime, Duration as Age, Utc};
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 use std::time::Duration;
+use univm::enrich;
 use univm::findings::{self, ChangeKind, Finding};
 use univm::model::Advisory;
 use univm::sources;
@@ -42,7 +43,7 @@ struct OutputOpts {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Fetch, store, and report what is new or escalated since the last run.
+    /// Fetch, store, enrich, and report what is new or escalated since the last run.
     Update {
         /// Database file.
         #[arg(long, default_value = "univm.db")]
@@ -51,6 +52,12 @@ enum Command {
         fetch: FetchOpts,
         #[command(flatten)]
         output: OutputOpts,
+        /// Skip CVSS and EPSS enrichment.
+        #[arg(long)]
+        no_enrich: bool,
+        /// Maximum CVE records to look up per run (for findings without a score).
+        #[arg(long, default_value_t = 500)]
+        max_lookups: usize,
     },
     /// Show stored findings (one per vulnerability, merged across sources).
     List {
@@ -91,7 +98,7 @@ async fn main() -> Result<()> {
         }
 
         Command::Fetch { fetch, output } => {
-            let mut advisories = fetch_all(&fetch).await?;
+            let mut advisories = fetch_all(&http_client()?, &fetch).await?;
             advisories.retain(|a| a.is_actionable());
             if let Some(v) = &output.vendor {
                 advisories.retain(|a| a.vendor.eq_ignore_ascii_case(v));
@@ -116,14 +123,25 @@ async fn main() -> Result<()> {
             }
         }
 
-        Command::Update { db, fetch, output } => {
+        Command::Update {
+            db,
+            fetch,
+            output,
+            no_enrich,
+            max_lookups,
+        } => {
             let mut store = Store::open(&db)?;
             let first_run = store.count()? == 0;
-            let before = findings::merge(store.all()?);
+            let before = findings::merge(store.all()?, &store.enrichment()?);
 
-            let advisories = fetch_all(&fetch).await?;
-            let stats = store.upsert(&advisories, Utc::now())?;
-            let after = findings::merge(store.all()?);
+            let client = http_client()?;
+            let advisories = fetch_all(&client, &fetch).await?;
+            let now = Utc::now();
+            let stats = store.upsert(&advisories, now)?;
+            if !no_enrich {
+                enrich_store(&mut store, &client, now, max_lookups).await?;
+            }
+            let after = findings::merge(store.all()?, &store.enrichment()?);
 
             let mut changed = findings::changes(&before, &after);
             if let Some(v) = &output.vendor {
@@ -156,7 +174,7 @@ async fn main() -> Result<()> {
 
         Command::List { db, all, output } => {
             let store = Store::open(&db)?;
-            let mut list = findings::merge(store.all()?);
+            let mut list = findings::merge(store.all()?, &store.enrichment()?);
             if !all {
                 list.retain(Finding::is_actionable);
             }
@@ -176,17 +194,19 @@ async fn main() -> Result<()> {
     Ok(())
 }
 
-/// Fetch every selected source. A failing source is logged and skipped.
-async fn fetch_all(opts: &FetchOpts) -> Result<Vec<Advisory>> {
-    let client = reqwest::Client::builder()
+fn http_client() -> Result<reqwest::Client> {
+    Ok(reqwest::Client::builder()
         .user_agent(concat!(
             "univm/",
             env!("CARGO_PKG_VERSION"),
             " (+https://github.com/AdhithyaS-creator/UniVM)"
         ))
         .timeout(Duration::from_secs(30))
-        .build()?;
+        .build()?)
+}
 
+/// Fetch every selected source. A failing source is logged and skipped.
+async fn fetch_all(client: &reqwest::Client, opts: &FetchOpts) -> Result<Vec<Advisory>> {
     let mut advisories = Vec::new();
     for s in sources::all(opts.days) {
         if opts
@@ -196,7 +216,7 @@ async fn fetch_all(opts: &FetchOpts) -> Result<Vec<Advisory>> {
         {
             continue;
         }
-        match s.fetch(&client).await {
+        match s.fetch(client).await {
             Ok(mut found) => {
                 tracing::info!(source = s.name(), count = found.len(), "fetched");
                 advisories.append(&mut found);
@@ -205,6 +225,70 @@ async fn fetch_all(opts: &FetchOpts) -> Result<Vec<Advisory>> {
         }
     }
     Ok(advisories)
+}
+
+/// How long a "no score in the CVE record" result is trusted before checking
+/// again (CNAs and CISA often add scores days after publication).
+const RECHECK_SCORE_AFTER_DAYS: i64 = 3;
+/// EPSS is recalculated daily.
+const REFRESH_EPSS_AFTER_HOURS: i64 = 20;
+
+/// Fill in missing CVSS scores and refresh EPSS, caching the results.
+async fn enrich_store(
+    store: &mut Store,
+    client: &reqwest::Client,
+    now: DateTime<Utc>,
+    max_lookups: usize,
+) -> Result<()> {
+    let cached = store.enrichment()?;
+    let current = findings::merge(store.all()?, &cached);
+    let stale =
+        |checked: Option<DateTime<Utc>>, max_age: Age| checked.is_none_or(|t| now - t > max_age);
+
+    let need_score: Vec<String> = current
+        .iter()
+        .filter(|f| f.cvss_score.is_none() && enrich::is_cve_id(&f.key))
+        .filter(|f| {
+            stale(
+                cached.get(&f.key).and_then(|e| e.cvss_checked),
+                Age::days(RECHECK_SCORE_AFTER_DAYS),
+            )
+        })
+        .map(|f| f.key.clone())
+        .take(max_lookups)
+        .collect();
+    if !need_score.is_empty() {
+        let scores = enrich::fetch_scores(client, &need_score).await;
+        let found = scores.iter().filter(|(_, s)| s.is_some()).count();
+        tracing::info!(
+            looked_up = need_score.len(),
+            scored = found,
+            "CVE record scores"
+        );
+        store.set_scores(&scores, now)?;
+    }
+
+    let need_epss: Vec<String> = current
+        .iter()
+        .filter(|f| enrich::is_cve_id(&f.key))
+        .filter(|f| {
+            stale(
+                cached.get(&f.key).and_then(|e| e.epss_checked),
+                Age::hours(REFRESH_EPSS_AFTER_HOURS),
+            )
+        })
+        .map(|f| f.key.clone())
+        .collect();
+    if !need_epss.is_empty() {
+        let rows = enrich::fetch_epss(client, &need_epss).await;
+        tracing::info!(
+            requested = need_epss.len(),
+            received = rows.len(),
+            "EPSS scores"
+        );
+        store.set_epss(&rows, now)?;
+    }
+    Ok(())
 }
 
 fn print_changes(changed: &[(ChangeKind, &Finding)], limit: usize) {
@@ -231,12 +315,17 @@ fn print_finding(label: &str, f: &Finding) {
         .map(|s| s.to_string())
         .unwrap_or_else(|| "-".into());
     let kev = if f.known_exploited { "EXPLOITED" } else { "" };
+    let epss = f
+        .epss
+        .map(|e| format!("{:.1}%", e * 100.0))
+        .unwrap_or_else(|| "-".into());
     let product: String = f.product.chars().take(60).collect();
     println!(
-        "{label:<14}{date}  {:<16} {:<8} {:<9} {} | {} [{}]",
+        "{label:<14}{date}  {:<16} {:<8} {:<9} EPSS {:>6}  {} | {} [{}]",
         f.key,
         sev,
         kev,
+        epss,
         f.vendors.join(", "),
         product,
         f.sources.join("+")

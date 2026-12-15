@@ -13,10 +13,11 @@ use crate::model::Advisory;
 use anyhow::{Context, Result, bail};
 use chrono::{DateTime, Utc};
 use rusqlite::{Connection, OptionalExtension, params};
+use std::collections::HashMap;
 use std::path::Path;
 
 /// Bump when the schema changes, and add a migration step in [`Store::migrate`].
-const SCHEMA_VERSION: i32 = 1;
+const SCHEMA_VERSION: i32 = 2;
 
 pub struct Store {
     conn: Connection,
@@ -30,6 +31,18 @@ pub struct Stored {
 }
 
 /// What happened to the records passed to [`Store::upsert`].
+/// Cached enrichment for one CVE (see [`crate::enrich`]).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Enrichment {
+    pub cvss: Option<f32>,
+    /// Who provided the score, e.g. "CNA" or "CISA-ADP".
+    pub cvss_provider: Option<String>,
+    pub cvss_checked: Option<DateTime<Utc>>,
+    pub epss: Option<f32>,
+    pub epss_percentile: Option<f32>,
+    pub epss_checked: Option<DateTime<Utc>>,
+}
+
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct UpsertStats {
     pub inserted: usize,
@@ -80,6 +93,20 @@ impl Store {
                  );
                  CREATE INDEX advisories_cve ON advisories(cve);
                  PRAGMA user_version = 1;",
+            )?;
+        }
+        if version < 2 {
+            self.conn.execute_batch(
+                "CREATE TABLE enrichment (
+                     cve             TEXT PRIMARY KEY,
+                     cvss            REAL,
+                     cvss_provider   TEXT,
+                     cvss_checked    TEXT,
+                     epss            REAL,
+                     epss_percentile REAL,
+                     epss_checked    TEXT
+                 );
+                 PRAGMA user_version = 2;",
             )?;
         }
         Ok(())
@@ -149,6 +176,92 @@ impl Store {
             });
         }
         Ok(out)
+    }
+
+    /// All cached enrichment, keyed by CVE.
+    pub fn enrichment(&self) -> Result<HashMap<String, Enrichment>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT cve, cvss, cvss_provider, cvss_checked, epss, epss_percentile, epss_checked FROM enrichment",
+        )?;
+        let ts = |s: Option<String>| -> Option<DateTime<Utc>> {
+            s.and_then(|s| DateTime::parse_from_rfc3339(&s).ok())
+                .map(|d| d.with_timezone(&Utc))
+        };
+        let rows = stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, Option<f64>>(1)?,
+                r.get::<_, Option<String>>(2)?,
+                r.get::<_, Option<String>>(3)?,
+                r.get::<_, Option<f64>>(4)?,
+                r.get::<_, Option<f64>>(5)?,
+                r.get::<_, Option<String>>(6)?,
+            ))
+        })?;
+        let mut out = HashMap::new();
+        for row in rows {
+            let (cve, cvss, provider, cvss_checked, epss, pct, epss_checked) = row?;
+            out.insert(
+                cve,
+                Enrichment {
+                    cvss: cvss.map(|v| v as f32),
+                    cvss_provider: provider,
+                    cvss_checked: ts(cvss_checked),
+                    epss: epss.map(|v| v as f32),
+                    epss_percentile: pct.map(|v| v as f32),
+                    epss_checked: ts(epss_checked),
+                },
+            );
+        }
+        Ok(out)
+    }
+
+    /// Record the result of a CVE-record lookup. `None` means "checked, no
+    /// score", so the CVE isn't looked up again until the recheck interval.
+    pub fn set_scores(
+        &mut self,
+        scores: &[(String, Option<crate::enrich::Score>)],
+        now: DateTime<Utc>,
+    ) -> Result<()> {
+        let now = now.to_rfc3339();
+        let tx = self.conn.transaction()?;
+        {
+            let mut stmt = tx.prepare(
+                "INSERT INTO enrichment (cve, cvss, cvss_provider, cvss_checked) VALUES (?1, ?2, ?3, ?4)
+                 ON CONFLICT(cve) DO UPDATE SET cvss = ?2, cvss_provider = ?3, cvss_checked = ?4",
+            )?;
+            for (cve, score) in scores {
+                stmt.execute(params![
+                    cve,
+                    score.as_ref().map(|s| s.cvss as f64),
+                    score.as_ref().map(|s| s.provider.as_str()),
+                    now
+                ])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn set_epss(&mut self, rows: &[crate::enrich::Epss], now: DateTime<Utc>) -> Result<()> {
+        let now = now.to_rfc3339();
+        let tx = self.conn.transaction()?;
+        {
+            let mut stmt = tx.prepare(
+                "INSERT INTO enrichment (cve, epss, epss_percentile, epss_checked) VALUES (?1, ?2, ?3, ?4)
+                 ON CONFLICT(cve) DO UPDATE SET epss = ?2, epss_percentile = ?3, epss_checked = ?4",
+            )?;
+            for r in rows {
+                stmt.execute(params![
+                    r.cve,
+                    r.probability as f64,
+                    r.percentile as f64,
+                    now
+                ])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     pub fn count(&self) -> Result<usize> {
@@ -255,6 +368,68 @@ mod tests {
         let s = Store::open(&path).unwrap();
         assert_eq!(s.count().unwrap(), 1);
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn enrichment_roundtrip_and_partial_updates() {
+        use crate::enrich::{Epss, Score};
+        let mut s = Store::in_memory().unwrap();
+        s.set_scores(
+            &[
+                (
+                    "CVE-2026-1".into(),
+                    Some(Score {
+                        cvss: 9.8,
+                        provider: "CNA".into(),
+                    }),
+                ),
+                ("CVE-2026-2".into(), None),
+            ],
+            t(1),
+        )
+        .unwrap();
+        s.set_epss(
+            &[Epss {
+                cve: "CVE-2026-1".into(),
+                probability: 0.5,
+                percentile: 0.99,
+            }],
+            t(2),
+        )
+        .unwrap();
+
+        let e = s.enrichment().unwrap();
+        let one = &e["CVE-2026-1"];
+        assert_eq!(one.cvss, Some(9.8));
+        assert_eq!(one.cvss_provider.as_deref(), Some("CNA"));
+        assert_eq!(
+            one.cvss_checked,
+            Some(t(1)),
+            "EPSS update must not touch the score"
+        );
+        assert_eq!(one.epss, Some(0.5));
+        assert_eq!(one.epss_checked, Some(t(2)));
+        let two = &e["CVE-2026-2"];
+        assert_eq!(two.cvss, None);
+        assert_eq!(
+            two.cvss_checked,
+            Some(t(1)),
+            "a checked-but-empty lookup is remembered"
+        );
+    }
+
+    #[test]
+    fn migrates_v1_database() {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE advisories (source TEXT NOT NULL, id TEXT NOT NULL, cve TEXT, data TEXT NOT NULL,
+               first_seen TEXT NOT NULL, last_seen TEXT NOT NULL, last_changed TEXT NOT NULL,
+               PRIMARY KEY (source, id));
+             PRAGMA user_version = 1;",
+        )
+        .unwrap();
+        let s = Store::init(conn).unwrap();
+        assert!(s.enrichment().unwrap().is_empty());
     }
 
     #[test]

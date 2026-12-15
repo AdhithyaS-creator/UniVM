@@ -46,3 +46,13 @@ jobs:
           grep -q "0 new, 0 updated" second.txt
       - name: Findings reported by more than one source
         run: ./target/release/univm list --db live.db --limit 2000 | grep "+" | head -15 || echo "none this time"
+      - name: Enrichment coverage
+        run: |
+          ./target/release/univm list --db live.db --all --json --limit 100000 > all.json
+          jq -r '"findings: \(length)",
+                 "with CVSS: \([.[] | select(.cvss_score != null)] | length)",
+                 "  of which from CVE records: \([.[] | select(.score_source // "" | startswith("CVE record"))] | length)",
+                 "with EPSS: \([.[] | select(.epss != null)] | length)"' all.json
+          echo "--- highest EPSS among actionable findings"
+          jq -r '[.[] | select(.epss != null and (.known_exploited or .severity == "high" or .severity == "critical"))]
+                 | sort_by(-.epss) | .[:10][] | "\(.key)  EPSS \(.epss * 1000 | round / 10)%  \(.severity)  \(.vendors | join(", ")) | \(.product[:50])"' all.json

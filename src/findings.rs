@@ -16,12 +16,15 @@
 //!
 //! Records without a CVE can't be matched across sources and stay as their
 //! own finding.
+//!
+//! Enrichment (see [`crate::enrich`]) fills the gaps: a CVSS score from the
+//! official CVE record when no source gave one, and the EPSS probability.
 
 use crate::model::{Advisory, Severity};
-use crate::store::Stored;
+use crate::store::{Enrichment, Stored};
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::Serialize;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Sources that aggregate other vendors' issues. A vendor's own advisory is
 /// preferred over these for descriptive fields.
@@ -40,6 +43,13 @@ pub struct Finding {
     pub description: String,
     pub severity: Option<Severity>,
     pub cvss_score: Option<f32>,
+    /// Where the score came from: a source name (e.g. "cisco"), or
+    /// "CVE record (CNA)" / "CVE record (CISA-ADP)" when filled by enrichment.
+    pub score_source: Option<String>,
+    /// EPSS: probability of exploitation in the next 30 days (0.0–1.0).
+    pub epss: Option<f32>,
+    /// EPSS percentile among all CVEs (0.0–1.0).
+    pub epss_percentile: Option<f32>,
     pub known_exploited: bool,
     pub mitigation: Option<String>,
     pub published: Option<NaiveDate>,
@@ -69,7 +79,7 @@ fn key_of(a: &Advisory) -> String {
 }
 
 /// Merge stored records into findings, newest published first.
-pub fn merge(records: Vec<Stored>) -> Vec<Finding> {
+pub fn merge(records: Vec<Stored>, enrichment: &HashMap<String, Enrichment>) -> Vec<Finding> {
     let mut groups: BTreeMap<String, Vec<Stored>> = BTreeMap::new();
     for r in records {
         groups.entry(key_of(&r.advisory)).or_default().push(r);
@@ -103,11 +113,35 @@ pub fn merge(records: Vec<Stored>) -> Vec<Finding> {
                 .unwrap_or("(not listed)")
                 .to_string();
 
-            let severity = group.iter().filter_map(|r| r.advisory.severity).max();
-            let cvss_score = group
+            // Scores reported by sources win; enrichment only fills gaps.
+            let scored = group
                 .iter()
-                .filter_map(|r| r.advisory.cvss_score)
-                .reduce(f32::max);
+                .filter_map(|r| r.advisory.cvss_score.map(|c| (c, &r.advisory.source)))
+                .reduce(|a, b| if b.0 > a.0 { b } else { a });
+            let extra = enrichment.get(&key);
+            let (cvss_score, score_source) = match (scored, extra) {
+                (Some((c, src)), _) => (Some(c), Some(src.clone())),
+                (
+                    None,
+                    Some(Enrichment {
+                        cvss: Some(c),
+                        cvss_provider,
+                        ..
+                    }),
+                ) => (
+                    Some(*c),
+                    Some(format!(
+                        "CVE record ({})",
+                        cvss_provider.as_deref().unwrap_or("unknown")
+                    )),
+                ),
+                _ => (None, None),
+            };
+            let severity = group
+                .iter()
+                .filter_map(|r| r.advisory.severity)
+                .max()
+                .or_else(|| cvss_score.and_then(Severity::from_cvss));
             let known_exploited = group.iter().any(|r| r.advisory.known_exploited);
             let published = group.iter().filter_map(|r| r.advisory.published).min();
             let first_seen = group
@@ -146,6 +180,9 @@ pub fn merge(records: Vec<Stored>) -> Vec<Finding> {
                 description: primary.description.clone(),
                 severity,
                 cvss_score,
+                score_source,
+                epss: extra.and_then(|e| e.epss),
+                epss_percentile: extra.and_then(|e| e.epss_percentile),
                 known_exploited,
                 mitigation,
                 published,
@@ -188,17 +225,22 @@ pub fn changes<'a>(before: &[Finding], after: &'a [Finding]) -> Vec<(ChangeKind,
             let kind = match old.get(f.key.as_str()) {
                 None => ChangeKind::New,
                 Some(o) if f.known_exploited && !o.known_exploited => ChangeKind::NowExploited,
-                Some(o) if f.severity > o.severity => ChangeKind::SeverityRaised,
+                // Only a real raise counts: a finding that had no severity
+                // and just got one from enrichment is not "raised".
+                Some(o) if o.severity.is_some() && f.severity > o.severity => {
+                    ChangeKind::SeverityRaised
+                }
                 Some(_) => return None,
             };
             Some((kind, f))
         })
         .collect();
-    // Exploited first, then by severity, then newest.
+    // Exploited first, then by severity, then by EPSS, then newest.
     out.sort_by(|(_, a), (_, b)| {
         b.known_exploited
             .cmp(&a.known_exploited)
             .then(b.severity.cmp(&a.severity))
+            .then(b.epss.unwrap_or(0.0).total_cmp(&a.epss.unwrap_or(0.0)))
             .then(b.published.cmp(&a.published))
     });
     out
@@ -231,6 +273,10 @@ mod tests {
         }
     }
 
+    fn none() -> HashMap<String, Enrichment> {
+        HashMap::new()
+    }
+
     fn kev_and_cisco() -> Vec<Stored> {
         let mut kev = rec("cisa-kev", "CVE-2026-1", Some("CVE-2026-1"));
         kev.advisory.known_exploited = true;
@@ -248,7 +294,7 @@ mod tests {
 
     #[test]
     fn same_cve_from_two_sources_becomes_one_finding() {
-        let f = merge(kev_and_cisco());
+        let f = merge(kev_and_cisco(), &none());
         assert_eq!(f.len(), 1);
         let f = &f[0];
         assert_eq!(f.key, "CVE-2026-1");
@@ -289,7 +335,7 @@ mod tests {
         kev.advisory.vendor = "F5".into();
         cisco.advisory.product = "".into();
         kev.advisory.known_exploited = true;
-        let f = &merge(vec![kev, siemens, cisco])[0];
+        let f = &merge(vec![kev, siemens, cisco], &none())[0];
         assert_eq!(
             f.vendors,
             vec!["Cisco", "Siemens"],
@@ -302,13 +348,60 @@ mod tests {
 
     #[test]
     fn kev_only_finding_uses_kev_vendor() {
-        let f = &merge(vec![rec("cisa-kev", "CVE-2026-7", Some("CVE-2026-7"))])[0];
+        let f = &merge(
+            vec![rec("cisa-kev", "CVE-2026-7", Some("CVE-2026-7"))],
+            &none(),
+        )[0];
         assert_eq!(f.vendors, vec!["Cisco"]);
     }
 
     #[test]
+    fn enrichment_fills_missing_score_only() {
+        let mut e = HashMap::new();
+        e.insert(
+            "CVE-2026-1".to_string(),
+            Enrichment {
+                cvss: Some(9.9),
+                cvss_provider: Some("CNA".into()),
+                epss: Some(0.42),
+                ..Default::default()
+            },
+        );
+        // KEV alone has no score: enrichment fills it in.
+        let f = &merge(vec![kev_and_cisco().remove(0)], &e)[0];
+        assert_eq!(f.cvss_score, Some(9.9));
+        assert_eq!(f.severity, Some(Severity::Critical));
+        assert_eq!(f.score_source.as_deref(), Some("CVE record (CNA)"));
+        assert_eq!(f.epss, Some(0.42));
+        // With Cisco's own score present, the vendor's score wins.
+        let f = &merge(kev_and_cisco(), &e)[0];
+        assert_eq!(f.cvss_score, Some(8.6));
+        assert_eq!(f.score_source.as_deref(), Some("cisco"));
+        assert_eq!(f.epss, Some(0.42));
+    }
+
+    #[test]
+    fn first_enrichment_is_not_a_severity_raise() {
+        let kev = vec![kev_and_cisco().remove(0)];
+        let before = merge(kev.clone(), &none());
+        let mut e = HashMap::new();
+        e.insert(
+            "CVE-2026-1".to_string(),
+            Enrichment {
+                cvss: Some(9.9),
+                ..Default::default()
+            },
+        );
+        let after = merge(kev, &e);
+        assert!(changes(&before, &after).is_empty());
+    }
+
+    #[test]
     fn records_without_cve_stay_separate() {
-        let f = merge(vec![rec("cisco", "a/1", None), rec("siemens", "b/1", None)]);
+        let f = merge(
+            vec![rec("cisco", "a/1", None), rec("siemens", "b/1", None)],
+            &none(),
+        );
         assert_eq!(f.len(), 2);
     }
 
@@ -318,7 +411,7 @@ mod tests {
         let mut cisco = kev_and_cisco().remove(1);
         let mut medium = rec("cisco", "cisco-sa-y/CVE-2026-2", Some("CVE-2026-2"));
         medium.advisory.severity = Some(Severity::Medium);
-        let before = merge(vec![cisco.clone(), medium.clone()]);
+        let before = merge(vec![cisco.clone(), medium.clone()], &none());
         assert!(
             changes(&[], &before)
                 .iter()
@@ -332,7 +425,7 @@ mod tests {
         let mut new = rec("siemens", "SSA-1/CVE-2026-3", Some("CVE-2026-3"));
         new.advisory.severity = Some(Severity::Critical);
         cisco.advisory.description = "unchanged in substance".into();
-        let after = merge(vec![cisco, kev, medium, new]);
+        let after = merge(vec![cisco, kev, medium, new], &none());
 
         let ch: Vec<(ChangeKind, &str)> = changes(&before, &after)
             .iter()
@@ -350,7 +443,7 @@ mod tests {
 
     #[test]
     fn nothing_reported_when_nothing_changed() {
-        let f = merge(kev_and_cisco());
+        let f = merge(kev_and_cisco(), &none());
         assert!(changes(&f, &f).is_empty());
     }
 
@@ -358,6 +451,6 @@ mod tests {
     fn non_actionable_new_findings_are_not_reported() {
         let mut low = rec("cisco", "a/CVE-2026-9", Some("CVE-2026-9"));
         low.advisory.severity = Some(Severity::Low);
-        assert!(changes(&[], &merge(vec![low])).is_empty());
+        assert!(changes(&[], &merge(vec![low], &none())).is_empty());
     }
 }

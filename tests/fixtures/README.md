@@ -8,3 +8,5 @@ Saved copies of real-format input files, so parsers can be tested without networ
 | `cisco-sa-20180328-smi2.json`, `bsi-2022-0001.json`, `rhsa-2021_5186.json` | CSAF 2.0 examples from the OASIS CSAF TC repository (`oasis-tcs/csaf`, `csaf_2.0/examples/csaf`) |
 | `bsi-2022-0001-csaf21.json` | CSAF 2.1 example from `oasis-tcs/csaf` (`csaf_2.1/examples/csaf`) |
 | `rolie_feed.json` | ROLIE feed example from `oasis-tcs/csaf` (`csaf_2.0/examples/ROLIE`) |
+| `cve_record_adp_only.json`, `cve_record_cna_v4.json` | CVE records (CVE JSON 5) from `CVEProject/cvelistV5`: CVE-2021-44228 (score only from CISA-ADP) and CVE-2026-140097 (CNA CVSS v4) |
+| `epss_response.json` | Example response from the FIRST EPSS API documentation (https://api.first.org/epss/) |
