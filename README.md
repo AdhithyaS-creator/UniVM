@@ -46,6 +46,7 @@ On top of that, records are merged into **one finding per CVE**. The same vulner
 |---|---|
 | Severity, CVSS | highest reported by any source |
 | Known exploited | true if any source says so (e.g. CISA KEV) |
+| Vendors | every vendor with its own advisory: a bug in a shared component like nginx can affect Cisco *and* Siemens products |
 | Product, description, fix, link | the vendor's own advisory, if there is one |
 | Published / first seen | earliest |
 

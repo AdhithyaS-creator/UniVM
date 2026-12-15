@@ -127,7 +127,7 @@ async fn main() -> Result<()> {
 
             let mut changed = findings::changes(&before, &after);
             if let Some(v) = &output.vendor {
-                changed.retain(|(_, f)| f.vendor.eq_ignore_ascii_case(v));
+                changed.retain(|(_, f)| f.has_vendor(v));
             }
 
             eprintln!(
@@ -161,7 +161,7 @@ async fn main() -> Result<()> {
                 list.retain(Finding::is_actionable);
             }
             if let Some(v) = &output.vendor {
-                list.retain(|f| f.vendor.eq_ignore_ascii_case(v));
+                list.retain(|f| f.has_vendor(v));
             }
             list.truncate(output.limit);
             if output.json {
@@ -237,7 +237,7 @@ fn print_finding(label: &str, f: &Finding) {
         f.key,
         sev,
         kev,
-        f.vendor,
+        f.vendors.join(", "),
         product,
         f.sources.join("+")
     );

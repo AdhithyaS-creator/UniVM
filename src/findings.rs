@@ -10,7 +10,8 @@
 //! |---|---|
 //! | severity, CVSS | highest reported |
 //! | known exploited | true if any source says so |
-//! | vendor, product, description, fix, link | the vendor's own advisory if there is one |
+//! | vendors | every vendor with its own advisory (a shared component like nginx can affect several) |
+//! | product, description, fix, link | the vendor's own advisory if there is one |
 //! | published, first seen | earliest |
 //!
 //! Records without a CVE can't be matched across sources and stay as their
@@ -30,7 +31,9 @@ const AGGREGATORS: &[&str] = &["cisa-kev"];
 pub struct Finding {
     /// CVE ID, or "source/id" for records without one.
     pub key: String,
-    pub vendor: String,
+    /// Every vendor whose products are affected, e.g. ["Cisco", "Siemens"]
+    /// for a bug in a component both ship.
+    pub vendors: Vec<String>,
     pub product: String,
     pub affected_products: Vec<String>,
     pub title: String,
@@ -49,6 +52,10 @@ pub struct Finding {
 }
 
 impl Finding {
+    pub fn has_vendor(&self, vendor: &str) -> bool {
+        self.vendors.iter().any(|v| v.eq_ignore_ascii_case(vendor))
+    }
+
     pub fn is_actionable(&self) -> bool {
         self.known_exploited || matches!(self.severity, Some(s) if s >= Severity::High)
     }
@@ -79,6 +86,22 @@ pub fn merge(records: Vec<Stored>) -> Vec<Finding> {
                 )
             });
             let primary = &group[0].advisory;
+            let is_vendor_record = |r: &&Stored| !AGGREGATORS.contains(&r.advisory.source.as_str());
+            let has_vendor_record = group.iter().any(|r| is_vendor_record(&r));
+
+            // Vendors: from vendor advisories; from aggregators only if no
+            // vendor advisory exists (KEV's vendor naming differs).
+            let vendors: BTreeSet<String> = group
+                .iter()
+                .filter(|r| !has_vendor_record || is_vendor_record(r))
+                .map(|r| r.advisory.vendor.clone())
+                .collect();
+            let product = group
+                .iter()
+                .map(|r| r.advisory.product.trim())
+                .find(|p| !p.is_empty())
+                .unwrap_or("(not listed)")
+                .to_string();
 
             let severity = group.iter().filter_map(|r| r.advisory.severity).max();
             let cvss_score = group
@@ -99,7 +122,7 @@ pub fn merge(records: Vec<Stored>) -> Vec<Finding> {
                 group.iter().map(|r| r.advisory.source.clone()).collect();
             let advisory_ids: BTreeSet<String> = group
                 .iter()
-                .filter(|r| !AGGREGATORS.contains(&r.advisory.source.as_str()))
+                .filter(is_vendor_record)
                 .map(|r| {
                     r.advisory
                         .id
@@ -116,8 +139,8 @@ pub fn merge(records: Vec<Stored>) -> Vec<Finding> {
 
             Finding {
                 key,
-                vendor: primary.vendor.clone(),
-                product: primary.product.clone(),
+                vendors: vendors.into_iter().collect(),
+                product,
                 affected_products: affected.into_iter().collect(),
                 title: primary.title.clone(),
                 description: primary.description.clone(),
@@ -247,12 +270,40 @@ mod tests {
             "earliest date"
         );
         assert_eq!(f.sources, vec!["cisa-kev", "cisco"]);
+        assert_eq!(f.vendors, vec!["Cisco"]);
         assert_eq!(f.advisory_ids, vec!["cisco-sa-x"]);
         assert_eq!(f.affected_products, vec!["cisa-kev 1.0", "cisco 1.0"]);
         assert_eq!(
             f.first_seen,
             Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap()
         );
+    }
+
+    #[test]
+    fn shared_component_keeps_every_vendor() {
+        // nginx CVE reported by both Cisco and Siemens, and by KEV as "F5".
+        let mut cisco = rec("cisco", "cisco-sa-nginx/CVE-2026-5", Some("CVE-2026-5"));
+        let mut siemens = rec("siemens", "SSA-1/CVE-2026-5", Some("CVE-2026-5"));
+        let mut kev = rec("cisa-kev", "CVE-2026-5", Some("CVE-2026-5"));
+        siemens.advisory.vendor = "Siemens".into();
+        kev.advisory.vendor = "F5".into();
+        cisco.advisory.product = "".into();
+        kev.advisory.known_exploited = true;
+        let f = &merge(vec![kev, siemens, cisco])[0];
+        assert_eq!(
+            f.vendors,
+            vec!["Cisco", "Siemens"],
+            "KEV's vendor name is not added"
+        );
+        assert!(f.has_vendor("siemens"));
+        assert_eq!(f.product, "siemens product", "first non-empty product");
+        assert_eq!(f.advisory_ids, vec!["SSA-1", "cisco-sa-nginx"]);
+    }
+
+    #[test]
+    fn kev_only_finding_uses_kev_vendor() {
+        let f = &merge(vec![rec("cisa-kev", "CVE-2026-7", Some("CVE-2026-7"))])[0];
+        assert_eq!(f.vendors, vec!["Cisco"]);
     }
 
     #[test]
