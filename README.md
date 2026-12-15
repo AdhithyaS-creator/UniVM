@@ -4,7 +4,7 @@
 
 UniVM collects security advisories from IT and OT (operational technology) vendors, converts them into one common format, and reports the ones that need action: **Critical and High severity issues, and anything known to be exploited in the wild**.
 
-> **Status:** early development. Three sources (CISA KEV, Siemens, Cisco), storage, change detection and CVSS/EPSS enrichment work end to end; alerts are next (see [Roadmap](#roadmap)).
+> **Status:** runs automatically every 6 hours on GitHub Actions and posts new alerts as [issues](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert). Sources: CISA KEV, Siemens, Cisco; enrichment: CVE records and EPSS. Next: RSS feed and dashboard (see [Roadmap](#roadmap)).
 
 ## Why
 
@@ -67,10 +67,37 @@ Sources don't always give the full picture, so `univm update` adds two facts per
 
 Lookups are cached: missing scores are rechecked every 3 days (CNAs and CISA often add scores later), EPSS is refreshed daily, and at most 500 CVE records are looked up per run (`--max-lookups`). If EPSS is unreachable, UniVM gives up after 3 failed batches and retries next run. The first time a finding gets a score from enrichment does not count as "SEVERITY UP".
 
+## Alerts
+
+After each run, findings that need attention (NEW, NOW EXPLOITED, SEVERITY UP) go into one digest, most urgent first:
+
+- **GitHub issues.** The scheduled workflow posts the digest as an issue labelled [`univm-alert`](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert). Watch the repository to receive them by email from GitHub.
+- **Email (optional).** Set the SMTP environment variables below and pass `--email`. In GitHub Actions, add them as repository secrets; without them email is simply skipped.
+
+The first run with an empty database only records a **baseline** and sends nothing; otherwise the first digest would list thousands of existing issues.
+
+Digest text comes from third-party feeds, so it is treated as untrusted: Markdown is escaped (no injected links, images or broken tables), `@mentions` are neutralised so a feed can't ping GitHub users, only HTTPS links are kept, and length is capped.
+
+| Variable | Example |
+|---|---|
+| `UNIVM_SMTP_HOST` | `smtp.gmail.com` (email is off without it) |
+| `UNIVM_SMTP_PORT` | `587` (default for STARTTLS) |
+| `UNIVM_SMTP_SECURITY` | `starttls` (default), `tls`, or `none` (local test servers only) |
+| `UNIVM_SMTP_USER`, `UNIVM_SMTP_PASSWORD` | account and app password |
+| `UNIVM_EMAIL_FROM` | `UniVM <alerts@example.com>` |
+| `UNIVM_EMAIL_TO` | `a@example.com, b@example.com` |
+
+Email delivery is tested in CI against a throwaway [Mailpit](https://mailpit.axllent.org/) SMTP server.
+
+## Running on GitHub
+
+The [Update workflow](.github/workflows/update.yml) runs every 6 hours, and on demand with **Run workflow** in the Actions tab (or `gh workflow run update.yml`). It restores the database from the previous run, runs `univm update`, posts any digest as an issue, and saves the database for next time. Each run's page shows a summary of what it found.
+
 ## Usage
 
 ```bash
 cargo run -- update                          # fetch, store in univm.db, show what changed
+cargo run -- update --report-dir out --email # also write a digest (and email it, if configured)
 cargo run -- list --vendor siemens           # stored findings for one vendor
 cargo run -- list --all --json               # everything, as JSON
 cargo run -- sources                         # list sources
@@ -109,8 +136,8 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] SQLite storage with history; one finding per CVE across sources
 - [x] Change detection: new, now-exploited, severity raised
 - [x] CVSS enrichment from official CVE records; EPSS scores
-- [ ] Email digest (instant alerts for Critical)
-- [ ] Scheduled runs on GitHub Actions
+- [x] Digest of changes as GitHub issues; optional email (tested against a local SMTP server)
+- [x] Scheduled runs on GitHub Actions, database kept between runs
 - [ ] RSS feed and dashboard on GitHub Pages
 - [ ] Asset-inventory matching (only alert on products you own)
 - [ ] HTML/PDF scrapers with layout-change detection for vendors without structured feeds

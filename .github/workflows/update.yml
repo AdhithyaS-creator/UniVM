@@ -1,0 +1,80 @@
+name: Update
+
+# Runs UniVM on a schedule (and on demand from the Actions tab), keeps the
+# database between runs in the Actions cache, and posts a GitHub issue when
+# something new needs attention. The first run with an empty database only
+# records a baseline and posts nothing.
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours (UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: univm-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --quiet
+
+      - name: Restore database
+        uses: actions/cache/restore@v4
+        with:
+          path: univm.db
+          key: univm-db-${{ github.run_id }}
+          restore-keys: univm-db-
+
+      - name: Run UniVM
+        env:
+          RUST_LOG: univm=info
+          # Optional email delivery; does nothing unless these secrets exist.
+          UNIVM_SMTP_HOST: ${{ secrets.UNIVM_SMTP_HOST }}
+          UNIVM_SMTP_PORT: ${{ secrets.UNIVM_SMTP_PORT }}
+          UNIVM_SMTP_USER: ${{ secrets.UNIVM_SMTP_USER }}
+          UNIVM_SMTP_PASSWORD: ${{ secrets.UNIVM_SMTP_PASSWORD }}
+          UNIVM_EMAIL_FROM: ${{ secrets.UNIVM_EMAIL_FROM }}
+          UNIVM_EMAIL_TO: ${{ secrets.UNIVM_EMAIL_TO }}
+        run: |
+          status=0
+          ./target/release/univm update --db univm.db --report-dir out --email --limit 15 2> run.log > changes.txt || status=$?
+          cat run.log >&2; cat changes.txt
+          {
+            echo "### UniVM run"
+            echo '```'
+            grep -E "^records:|baseline|digest written|emailed|email failed|fetch failed" run.log || true
+            echo '```'
+            if [ -s changes.txt ]; then echo '```'; cut -c1-180 changes.txt; echo '```'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Post digest as an issue
+        if: hashFiles('out/title.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create univm-alert --color B60205 --description "Posted automatically by UniVM" --force
+          gh issue create --title "$(cat out/title.txt)" --body-file out/body.md --label univm-alert
+
+      - name: Save database
+        if: always() && hashFiles('univm.db') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: univm.db
+          key: univm-db-${{ github.run_id }}
+
+      - name: Keep a copy of the database
+        if: always() && hashFiles('univm.db') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: univm-db
+          path: univm.db
+          retention-days: 7

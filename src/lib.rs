@@ -4,8 +4,10 @@
 //! one format, and reports the ones that need action.
 
 pub mod csaf;
+pub mod email;
 pub mod enrich;
 pub mod findings;
 pub mod model;
+pub mod report;
 pub mod sources;
 pub mod store;

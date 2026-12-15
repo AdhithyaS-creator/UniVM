@@ -20,3 +20,21 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+
+  email:
+    # Sends a real digest to a throwaway SMTP server (Mailpit) and checks it
+    # arrived, so email delivery is tested without any real account.
+    runs-on: ubuntu-latest
+    services:
+      mailpit:
+        image: axllent/mailpit
+        ports:
+          - 1025:1025
+          - 8025:8025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --test email_smtp -- --nocapture
+        env:
+          UNIVM_TEST_MAILPIT: localhost
