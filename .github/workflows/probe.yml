@@ -1,0 +1,29 @@
+name: probe (temporary)
+on:
+  push:
+    branches: [csaf-sources]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -e
+          tree() {
+            jq -r '
+              def walk_b($path): .[]? | ($path + [.category + "=" + .name]) as $p
+                | (if .product then ($p|join(" > ")) + "  ==> " + .product.name else empty end),
+                  (.branches | walk_b($p));
+              .product_tree.branches | walk_b([])' "$1" | head -12
+            echo "relationships: $(jq '.product_tree.relationships|length' "$1")  full_product_names: $(jq '.product_tree.full_product_names|length' "$1")"
+          }
+          echo "=== CISCO"
+          curl -sfL https://www.cisco.com/.well-known/csaf/changes.csv | head -3
+          p=$(curl -sfL https://www.cisco.com/.well-known/csaf/changes.csv | head -1 | cut -d, -f1 | tr -d '"')
+          curl -sfL "https://www.cisco.com/.well-known/csaf/$p" -o c.json
+          tree c.json
+          jq -r '.product_tree.relationships[:3][]? | .category + ": " + .full_product_name.name' c.json
+          echo "=== SIEMENS"
+          u=$(curl -sfL https://cert-portal.siemens.com/productcert/csaf/ssa-feed-tlp-white.json | jq -r '.feed.entry | sort_by(.updated) | last | .content.src')
+          echo "$u"
+          curl -sfL "$u" -o s.json
+          tree s.json
