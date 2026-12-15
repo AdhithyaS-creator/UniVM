@@ -28,6 +28,9 @@ enum Command {
         /// Maximum number of advisories to print (newest first).
         #[arg(long, default_value_t = 20)]
         limit: usize,
+        /// For vendor feeds, only download advisories updated in the last N days.
+        #[arg(long, default_value_t = 30)]
+        days: i64,
     },
     /// List the available sources.
     Sources,
@@ -46,7 +49,7 @@ async fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::Sources => {
-            for s in sources::all() {
+            for s in sources::all(30) {
                 println!("{}", s.name());
             }
         }
@@ -55,6 +58,7 @@ async fn main() -> Result<()> {
             vendor,
             json,
             limit,
+            days,
         } => {
             let client = reqwest::Client::builder()
                 .user_agent(concat!(
@@ -66,7 +70,7 @@ async fn main() -> Result<()> {
                 .build()?;
 
             let mut advisories = Vec::new();
-            for s in sources::all() {
+            for s in sources::all(days) {
                 if source.as_deref().is_some_and(|wanted| wanted != s.name()) {
                     continue;
                 }

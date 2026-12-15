@@ -61,10 +61,11 @@ pub struct Advisory {
     pub cves: Vec<String>,
     /// Vendor / OEM name.
     pub vendor: String,
-    /// Affected product name.
+    /// Short summary of the affected product line(s), e.g. "IOS, IOS XE".
     pub product: String,
-    /// Affected versions, as free text from the source.
-    pub versions: Option<String>,
+    /// Every affected product/version as named by the source. Used later to
+    /// match advisories against an asset inventory.
+    pub affected_products: Vec<String>,
     pub title: String,
     pub description: String,
     pub severity: Option<Severity>,

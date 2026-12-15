@@ -1,0 +1,470 @@
+//! Parser for CSAF (Common Security Advisory Framework) documents.
+//!
+//! A CSAF document has three parts:
+//!
+//! - `document`: metadata about the advisory itself (title, publisher,
+//!   tracking ID, release dates, references).
+//! - `product_tree`: every product the advisory mentions, each with a
+//!   `product_id`. Products sit in a tree of branches
+//!   (vendor → product name → version), can be listed flat in
+//!   `full_product_names`, or be built from `relationships` (e.g. "package X
+//!   as part of platform Y").
+//! - `vulnerabilities`: one entry per CVE, pointing back at products by
+//!   `product_id` (which are affected, fixed, not affected), with scores and
+//!   remediations.
+//!
+//! UniVM produces one [`Advisory`] per vulnerability, with product IDs
+//! resolved to human-readable names. Both CSAF 2.0 (`scores`) and 2.1
+//! (`metrics`) score layouts are supported.
+
+use crate::model::{Advisory, Severity};
+use anyhow::{Context, Result};
+use chrono::{DateTime, NaiveDate};
+use serde::Deserialize;
+use std::collections::{BTreeSet, HashMap};
+
+// ---------------------------------------------------------------------------
+// Raw CSAF structures. Only fields UniVM uses are declared; serde ignores the
+// rest. Required fields are the ones the CSAF schema itself requires, so a
+// document that is not valid CSAF fails to parse.
+// ---------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+struct Doc {
+    document: DocMeta,
+    #[serde(default)]
+    product_tree: ProductTree,
+    #[serde(default)]
+    vulnerabilities: Vec<Vulnerability>,
+}
+
+#[derive(Deserialize)]
+struct DocMeta {
+    title: String,
+    tracking: Tracking,
+    #[serde(default)]
+    references: Vec<Reference>,
+    #[serde(default)]
+    notes: Vec<Note>,
+    aggregate_severity: Option<TextOnly>,
+}
+
+#[derive(Deserialize)]
+struct Tracking {
+    id: String,
+    initial_release_date: String,
+    current_release_date: String,
+}
+
+#[derive(Deserialize)]
+struct Reference {
+    category: Option<String>,
+    url: String,
+}
+
+#[derive(Deserialize)]
+struct Note {
+    category: String,
+    text: String,
+}
+
+#[derive(Deserialize)]
+struct TextOnly {
+    text: String,
+}
+
+#[derive(Deserialize, Default)]
+struct ProductTree {
+    #[serde(default)]
+    branches: Vec<Branch>,
+    #[serde(default)]
+    full_product_names: Vec<FullProductName>,
+    #[serde(default)]
+    relationships: Vec<Relationship>,
+}
+
+#[derive(Deserialize)]
+struct Branch {
+    category: String,
+    name: String,
+    #[serde(default)]
+    branches: Vec<Branch>,
+    product: Option<FullProductName>,
+}
+
+#[derive(Deserialize)]
+struct FullProductName {
+    product_id: String,
+    name: String,
+}
+
+#[derive(Deserialize)]
+struct Relationship {
+    full_product_name: FullProductName,
+}
+
+#[derive(Deserialize)]
+struct Vulnerability {
+    cve: Option<String>,
+    title: Option<String>,
+    #[serde(default)]
+    notes: Vec<Note>,
+    #[serde(default)]
+    product_status: ProductStatus,
+    /// CSAF 2.0
+    #[serde(default)]
+    scores: Vec<ScoreSet>,
+    /// CSAF 2.1
+    #[serde(default)]
+    metrics: Vec<Metric>,
+    #[serde(default)]
+    remediations: Vec<Remediation>,
+}
+
+#[derive(Deserialize, Default)]
+struct ProductStatus {
+    #[serde(default)]
+    known_affected: Vec<String>,
+    #[serde(default)]
+    first_affected: Vec<String>,
+    #[serde(default)]
+    last_affected: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct ScoreSet {
+    cvss_v3: Option<Cvss>,
+    cvss_v4: Option<Cvss>,
+    cvss_v2: Option<Cvss>,
+}
+
+#[derive(Deserialize)]
+struct Metric {
+    content: ScoreSet,
+}
+
+#[derive(Deserialize)]
+struct Cvss {
+    #[serde(rename = "baseScore")]
+    base_score: f32,
+}
+
+#[derive(Deserialize)]
+struct Remediation {
+    category: Option<String>,
+    details: String,
+    url: Option<String>,
+}
+
+// ---------------------------------------------------------------------------
+
+/// Information about each product, keyed by `product_id`.
+struct ProductInfo {
+    /// Full display name, e.g. "Cisco IOS 12.2SE 12.2(55)SE".
+    name: String,
+    /// The product line it belongs to, e.g. "IOS", taken from the nearest
+    /// `product_name` branch. Falls back to the full name.
+    family: String,
+}
+
+fn index_products(tree: &ProductTree) -> HashMap<String, ProductInfo> {
+    fn walk(branch: &Branch, family: Option<&str>, out: &mut HashMap<String, ProductInfo>) {
+        let family = if branch.category == "product_name" {
+            Some(branch.name.as_str())
+        } else {
+            family
+        };
+        if let Some(p) = &branch.product {
+            out.insert(
+                p.product_id.clone(),
+                ProductInfo {
+                    name: p.name.clone(),
+                    family: family.unwrap_or(&p.name).to_string(),
+                },
+            );
+        }
+        for child in &branch.branches {
+            walk(child, family, out);
+        }
+    }
+
+    let mut out = HashMap::new();
+    for b in &tree.branches {
+        walk(b, None, &mut out);
+    }
+    for p in tree
+        .full_product_names
+        .iter()
+        .chain(tree.relationships.iter().map(|r| &r.full_product_name))
+    {
+        out.entry(p.product_id.clone())
+            .or_insert_with(|| ProductInfo {
+                name: p.name.clone(),
+                family: p.name.clone(),
+            });
+    }
+    out
+}
+
+/// Parse "2018-03-28T16:00:00Z" (or any RFC 3339 timestamp) to a date.
+fn date_of(ts: &str) -> Option<NaiveDate> {
+    DateTime::parse_from_rfc3339(ts)
+        .ok()
+        .map(|d| d.date_naive())
+}
+
+/// Map a CSAF `aggregate_severity` text to a severity, where it uses a
+/// recognisable word. Vendors use their own scales ("Important", "Moderate").
+fn severity_from_text(text: &str) -> Option<Severity> {
+    match text.trim().to_ascii_lowercase().as_str() {
+        "critical" => Some(Severity::Critical),
+        "high" | "important" => Some(Severity::High),
+        "medium" | "moderate" => Some(Severity::Medium),
+        "low" => Some(Severity::Low),
+        _ => None,
+    }
+}
+
+const MAX_TEXT: usize = 2000;
+
+/// Trim long free text so one verbose advisory doesn't flood an alert.
+fn clip(s: &str) -> String {
+    let s = s.trim();
+    if s.chars().count() <= MAX_TEXT {
+        s.to_string()
+    } else {
+        let cut: String = s.chars().take(MAX_TEXT).collect();
+        format!("{cut}…")
+    }
+}
+
+/// Parse one CSAF document into advisories, one per vulnerability.
+///
+/// `source` and `vendor` come from the provider configuration, so vendor
+/// names stay consistent across sources (e.g. "Siemens" rather than
+/// "Siemens ProductCERT").
+pub fn parse(json: &str, source: &str, vendor: &str) -> Result<Vec<Advisory>> {
+    let doc: Doc = serde_json::from_str(json).context("document is not valid CSAF")?;
+    let products = index_products(&doc.product_tree);
+
+    let tracking_id = doc.document.tracking.id;
+    let published = date_of(&doc.document.tracking.initial_release_date)
+        .or_else(|| date_of(&doc.document.tracking.current_release_date));
+    let url = doc
+        .document
+        .references
+        .iter()
+        .find(|r| r.category.as_deref() == Some("self"))
+        .or_else(|| doc.document.references.first())
+        .map(|r| r.url.clone());
+    let doc_summary = doc
+        .document
+        .notes
+        .iter()
+        .find(|n| n.category == "summary" || n.category == "description")
+        .map(|n| n.text.clone());
+    let doc_severity = doc
+        .document
+        .aggregate_severity
+        .as_ref()
+        .and_then(|s| severity_from_text(&s.text));
+
+    let mut out = Vec::new();
+    for (i, v) in doc.vulnerabilities.into_iter().enumerate() {
+        // Highest CVSS base score across all score sets. v4/v3 preferred; v2
+        // only if nothing newer is present.
+        let all_scores = v.scores.iter().chain(v.metrics.iter().map(|m| &m.content));
+        let modern = all_scores
+            .clone()
+            .flat_map(|s| [s.cvss_v4.as_ref(), s.cvss_v3.as_ref()])
+            .flatten()
+            .map(|c| c.base_score)
+            .reduce(f32::max);
+        let cvss_score = modern.or_else(|| {
+            all_scores
+                .filter_map(|s| s.cvss_v2.as_ref())
+                .map(|c| c.base_score)
+                .reduce(f32::max)
+        });
+        let severity = cvss_score.and_then(Severity::from_cvss).or(doc_severity);
+
+        // Resolve affected product IDs to names.
+        let status = &v.product_status;
+        let affected_ids = status
+            .known_affected
+            .iter()
+            .chain(&status.first_affected)
+            .chain(&status.last_affected);
+        let mut names = BTreeSet::new();
+        let mut families = BTreeSet::new();
+        for id in affected_ids {
+            match products.get(id) {
+                Some(p) => {
+                    names.insert(p.name.clone());
+                    families.insert(p.family.clone());
+                }
+                None => {
+                    names.insert(id.clone());
+                }
+            }
+        }
+
+        let description = v
+            .notes
+            .iter()
+            .find(|n| n.category == "description")
+            .or_else(|| v.notes.iter().find(|n| n.category == "summary"))
+            .map(|n| n.text.clone())
+            .or_else(|| doc_summary.clone())
+            .unwrap_or_default();
+
+        // Vendor fixes first, then mitigations and workarounds, then the rest
+        // (e.g. "no fix planned", which is important to know too).
+        let rank = |c: Option<&str>| match c {
+            Some("vendor_fix") => 0,
+            Some("mitigation") => 1,
+            Some("workaround") => 2,
+            _ => 3,
+        };
+        let mut rems: Vec<&Remediation> = v.remediations.iter().collect();
+        rems.sort_by_key(|r| rank(r.category.as_deref()));
+        let mut seen = BTreeSet::new();
+        let mitigation_text: Vec<String> = rems
+            .into_iter()
+            .filter(|r| seen.insert(r.details.trim().to_string()))
+            .map(|r| {
+                let label = match r.category.as_deref() {
+                    Some("vendor_fix") => "Fix: ",
+                    Some("mitigation") => "Mitigation: ",
+                    Some("workaround") => "Workaround: ",
+                    Some("no_fix_planned") => "No fix planned: ",
+                    Some("none_available") => "No fix available: ",
+                    _ => "",
+                };
+                match &r.url {
+                    Some(u) => format!("{label}{} ({u})", r.details.trim()),
+                    None => format!("{label}{}", r.details.trim()),
+                }
+            })
+            .collect();
+        let mitigation = (!mitigation_text.is_empty()).then(|| clip(&mitigation_text.join("\n")));
+
+        let id = match &v.cve {
+            Some(cve) => format!("{tracking_id}/{cve}"),
+            None => format!("{tracking_id}/{}", i + 1),
+        };
+
+        out.push(Advisory {
+            id,
+            source: source.to_string(),
+            cves: v.cve.into_iter().collect(),
+            vendor: vendor.to_string(),
+            product: families.into_iter().collect::<Vec<_>>().join(", "),
+            affected_products: names.into_iter().collect(),
+            title: v.title.unwrap_or_else(|| doc.document.title.clone()),
+            description: clip(&description),
+            severity,
+            cvss_score,
+            known_exploited: false,
+            mitigation,
+            published,
+            url: url.clone(),
+        });
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fixture(name: &str) -> String {
+        std::fs::read_to_string(format!(
+            "{}/tests/fixtures/{name}",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn cisco_example() {
+        let a = parse(&fixture("cisco-sa-20180328-smi2.json"), "cisco", "Cisco").unwrap();
+        assert_eq!(a.len(), 1);
+        let a = &a[0];
+        assert_eq!(a.id, "cisco-sa-20180328-smi2/CVE-2018-0171");
+        assert_eq!(a.cves, vec!["CVE-2018-0171"]);
+        assert_eq!(a.vendor, "Cisco");
+        assert_eq!(a.cvss_score, Some(9.8));
+        assert_eq!(a.severity, Some(Severity::Critical));
+        assert!(a.is_actionable());
+        assert_eq!(a.published, NaiveDate::from_ymd_opt(2018, 3, 28));
+        // Hundreds of affected versions collapse into a short product summary.
+        assert!(
+            a.affected_products.len() > 100,
+            "got {}",
+            a.affected_products.len()
+        );
+        assert!(a.product.contains("IOS"), "product: {}", a.product);
+        assert!(
+            a.product.len() < 100,
+            "product summary too long: {}",
+            a.product
+        );
+        assert!(
+            a.affected_products
+                .iter()
+                .any(|p| p == "Cisco IOS 12.2SE 12.2(55)SE")
+        );
+        assert!(a.description.contains("Smart Install"));
+        assert!(a.mitigation.as_deref().unwrap().contains("no vstack"));
+        assert!(a.url.as_deref().unwrap().contains("cisco-sa-20180328-smi2"));
+    }
+
+    #[test]
+    fn cvss_from_csaf_2_0_scores() {
+        let a = parse(&fixture("bsi-2022-0001.json"), "bsi", "BSI").unwrap();
+        assert_eq!(a[0].cvss_score, Some(6.1));
+        assert_eq!(a[0].severity, Some(Severity::Medium));
+        assert!(!a[0].is_actionable(), "medium severity is not reported");
+        assert!(a[0].mitigation.as_deref().unwrap().starts_with("Fix: "));
+    }
+
+    #[test]
+    fn cvss_from_csaf_2_1_metrics() {
+        let a = parse(&fixture("bsi-2022-0001-csaf21.json"), "bsi", "BSI").unwrap();
+        assert_eq!(a[0].cvss_score, Some(6.1));
+    }
+
+    #[test]
+    fn aggregate_severity_fallback_and_relationships() {
+        // Red Hat example: no CVSS scores, "Critical" aggregate severity,
+        // products defined via relationships, two vulnerabilities.
+        let a = parse(&fixture("rhsa-2021_5186.json"), "redhat", "Red Hat").unwrap();
+        assert_eq!(a.len(), 2);
+        for adv in &a {
+            assert_eq!(adv.cvss_score, None);
+            assert_eq!(adv.severity, Some(Severity::Critical));
+            assert!(adv.url.as_deref().unwrap().contains("RHSA-2021:5186"));
+        }
+    }
+
+    #[test]
+    fn rejects_non_csaf() {
+        assert!(parse(r#"{"hello":"world"}"#, "x", "X").is_err());
+        assert!(parse("not json", "x", "X").is_err());
+    }
+
+    #[test]
+    fn severity_words() {
+        assert_eq!(severity_from_text("Important"), Some(Severity::High));
+        assert_eq!(severity_from_text(" CRITICAL "), Some(Severity::Critical));
+        assert_eq!(severity_from_text("whatever"), None);
+    }
+
+    #[test]
+    fn clip_long_text() {
+        let long = "a".repeat(MAX_TEXT + 10);
+        assert_eq!(clip(&long).chars().count(), MAX_TEXT + 1);
+        assert_eq!(clip("  short "), "short");
+    }
+}
