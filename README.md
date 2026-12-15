@@ -4,7 +4,7 @@
 
 UniVM collects security advisories from IT and OT (operational technology) vendors, converts them into one common format, and reports the ones that need action: **Critical and High severity issues, and anything known to be exploited in the wild**.
 
-> **Status:** early development. The CISA Known Exploited Vulnerabilities source works end to end; vendor sources, storage and alerts are in progress (see [Roadmap](#roadmap)).
+> **Status:** early development. Three sources work end to end (CISA KEV, Siemens, Cisco); storage and alerts are in progress (see [Roadmap](#roadmap)).
 
 ## Why
 
@@ -25,12 +25,24 @@ OT systems often can't be patched quickly, so teams need to know early which adv
 - **One broken source doesn't stop the rest.** Failures are logged per source and the run continues.
 - **Actionable = Critical/High *or* known-exploited.** A vulnerability under active attack is reported even if no CVSS score exists yet.
 
+## CSAF sources
+
+Most large vendors now publish advisories in **CSAF** (Common Security Advisory Framework), an OASIS standard JSON format. UniVM discovers and reads them the standard way:
+
+1. Fetch the vendor's `provider-metadata.json`.
+2. Follow its distribution: a **ROLIE feed** (Siemens) or a **directory with `changes.csv`** (Cisco). Both list every advisory with its last-updated time.
+3. Download advisories updated in the last N days (`--days`, default 30), a few at a time.
+4. Parse each document: resolve product IDs through the product tree into readable names, take the highest CVSS score, and order remediations as fix → mitigation → workaround.
+
+Safety checks: only public (TLP:WHITE/CLEAR) feeds are read, and document URLs must be HTTPS on the vendor's own host, so a tampered feed can't send UniVM to other servers. A vendor whose feed suddenly lists nothing is reported as an error, not as "no advisories".
+
 ## Usage
 
 ```bash
 cargo run -- sources                         # list sources
 cargo run -- fetch                           # newest actionable advisories
 cargo run -- fetch --vendor cisco --limit 5  # filter by vendor
+cargo run -- fetch --source siemens --days 7 # one source, last week only
 cargo run -- fetch --json                    # machine-readable output
 ```
 
@@ -50,8 +62,8 @@ Set `RUST_LOG=univm=debug` for more detail.
 | Source | Type | Status |
 |---|---|---|
 | CISA Known Exploited Vulnerabilities | JSON | ✅ Working |
-| Siemens ProductCERT | CSAF | Planned |
-| Cisco PSIRT | CSAF / RSS | Planned |
+| Siemens ProductCERT | CSAF (ROLIE feed) | ✅ Working |
+| Cisco PSIRT | CSAF (directory + `changes.csv`) | ✅ Working |
 | NVD (CVSS enrichment) | API | Planned |
 | FIRST EPSS (exploit probability) | API | Planned |
 
@@ -60,7 +72,8 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] Common advisory model and severity bands
 - [x] CISA KEV collector with tests
 - [x] CI: formatting, lints, tests
-- [ ] Siemens and Cisco CSAF collectors
+- [x] CSAF 2.0/2.1 parser; Siemens and Cisco sources
+- [x] Live source check workflow
 - [ ] SQLite storage with history and de-duplication
 - [ ] NVD and EPSS enrichment
 - [ ] Email digest (instant alerts for Critical)

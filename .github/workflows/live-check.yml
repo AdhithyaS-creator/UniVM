@@ -1,0 +1,30 @@
+name: Live source check
+
+# Runs UniVM against the real vendor feeds. Separate from CI because it
+# depends on third-party sites being up; a failure here means a source needs
+# attention, not that the code is broken.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["src/**", "Cargo.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [cisa-kev, siemens, cisco]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Fetch ${{ matrix.source }}
+        env:
+          RUST_LOG: univm=info
+        run: |
+          cargo run --quiet -- fetch --source ${{ matrix.source }} --limit 10 --days 30 | tee out.txt
+          test -s out.txt || { echo "::error::${{ matrix.source }} returned no actionable advisories"; exit 1; }
