@@ -28,3 +28,21 @@ jobs:
         run: |
           cargo run --quiet -- fetch --source ${{ matrix.source }} --limit 10 --days 30 | tee out.txt
           test -s out.txt || { echo "::error::${{ matrix.source }} returned no actionable advisories"; exit 1; }
+
+  combined:
+    # All sources into one database, run twice: the first run should merge
+    # duplicate CVEs across sources, the second should report nothing new.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --quiet
+      - name: First run
+        run: ./target/release/univm update --db live.db --limit 15
+      - name: Second run (expect nothing new)
+        run: |
+          ./target/release/univm update --db live.db 2>&1 | tee second.txt
+          grep -q "0 new, 0 updated" second.txt
+      - name: Findings reported by more than one source
+        run: ./target/release/univm list --db live.db --limit 2000 | grep "+" | head -15 || echo "none this time"
