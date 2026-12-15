@@ -96,6 +96,18 @@ enum Command {
         #[arg(long, default_value = "https://adhithyas-creator.github.io/UniVM/")]
         site_url: String,
     },
+    /// List affected product names in the database (useful when writing an
+    /// inventory file).
+    Products {
+        #[arg(long, default_value = "univm.db")]
+        db: PathBuf,
+        /// Only this vendor (case-insensitive).
+        #[arg(long)]
+        vendor: Option<String>,
+        /// Only names containing this text (case-insensitive).
+        #[arg(long)]
+        search: Option<String>,
+    },
     /// List the available sources.
     Sources,
 }
@@ -247,6 +259,25 @@ async fn main() -> Result<()> {
                 data.actionable,
                 out.display()
             );
+        }
+
+        Command::Products { db, vendor, search } => {
+            let store = Store::open(&db)?;
+            let mut counts: std::collections::BTreeMap<(String, String), usize> = Default::default();
+            for f in findings::merge(store.all()?, &store.enrichment()?) {
+                if vendor.as_deref().is_some_and(|v| !f.has_vendor(v)) {
+                    continue;
+                }
+                for p in &f.affected_products {
+                    if search.as_deref().is_some_and(|q| !p.to_lowercase().contains(&q.to_lowercase())) {
+                        continue;
+                    }
+                    *counts.entry((f.vendors.join(", "), p.clone())).or_default() += 1;
+                }
+            }
+            for ((v, p), n) in counts {
+                println!("{n:>5}  {v} | {p}");
+            }
         }
 
         Command::List { db, all, output } => {
