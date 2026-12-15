@@ -41,6 +41,13 @@
   .filters { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
   .filters input[type=search] { flex: 1 1 260px; }
   input, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .sevs { border: 0; margin: 0; padding: 0; display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .sevs legend { float: left; color: var(--muted); margin-right: 4px; padding: 0; }
+  .chip { display: inline-flex; align-items: center; cursor: pointer; user-select: none; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chip .badge { padding: 4px 10px; border: 1px solid transparent; transition: opacity .1s; }
+  .chip input:not(:checked) + .badge { opacity: .35; text-decoration: line-through; }
+  .chip input:focus-visible + .badge { outline: 2px solid var(--accent); outline-offset: 1px; }
   label.chk { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); cursor: pointer; user-select: none; }
   .count { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
   .tablewrap { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
@@ -97,13 +104,14 @@
   <section class="filters" aria-label="Filters">
     <input type="search" id="q" placeholder="Search CVE, vendor, product…" aria-label="Search">
     <select id="vendor" aria-label="Vendor"><option value="">All vendors</option></select>
-    <select id="sev" aria-label="Minimum severity">
-      <option value="-1">Any severity</option>
-      <option value="1">Low and above</option>
-      <option value="2">Medium and above</option>
-      <option value="3">High and above</option>
-      <option value="4">Critical only</option>
-    </select>
+    <fieldset class="sevs" id="sevs" aria-label="Severity">
+      <legend>Severity</legend>
+      <label class="chip"><input type="checkbox" value="Critical" checked><span class="badge Critical">Critical</span></label>
+      <label class="chip"><input type="checkbox" value="High" checked><span class="badge High">High</span></label>
+      <label class="chip"><input type="checkbox" value="Medium" checked><span class="badge Medium">Medium</span></label>
+      <label class="chip"><input type="checkbox" value="Low" checked><span class="badge Low">Low</span></label>
+      <label class="chip"><input type="checkbox" value="Unscored" checked><span class="badge Unscored">Unscored</span></label>
+    </fieldset>
     <select id="source" aria-label="Source"><option value="">All sources</option></select>
     <label class="chk"><input type="checkbox" id="exp"> Exploited only</label>
     <label class="chk"><input type="checkbox" id="act" checked> Needs attention only</label>
@@ -130,7 +138,7 @@
 
   <footer>
     <p>Sources: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities</a>, Siemens ProductCERT and Cisco PSIRT (CSAF). Scores: vendor advisories, otherwise the official CVE record; exploit probability from <a href="https://www.first.org/epss/">FIRST EPSS</a>.</p>
-    <p>Default order: exploited first, then severity, then EPSS. Click a row for the fix and sources; click a column header to sort.</p>
+    <p>Default order: exploited first, then severity, then EPSS. Click a severity to include or exclude it, a row for the fix and sources, and a column header to sort.</p>
   </footer>
 </div>
 
@@ -172,11 +180,12 @@ const keyOf = {
 function apply() {
   const q = $("q").value.trim().toLowerCase();
   const vendor = $("vendor").value, source = $("source").value;
-  const minSev = +$("sev").value, expOnly = $("exp").checked, actOnly = $("act").checked;
+  const sevs = new Set([...document.querySelectorAll("#sevs input:checked")].map(i => i.value));
+  const expOnly = $("exp").checked, actOnly = $("act").checked;
   view = data.filter(r =>
     (!actOnly || r.actionable) && (!expOnly || r.exploited) &&
     (!vendor || r.vendors.includes(vendor)) && (!source || r.sources.includes(source)) &&
-    (minSev < 0 || (SEV[r.severity] ?? -1) >= minSev) &&
+    sevs.has(r.severity ?? "Unscored") &&
     (!q || r._search.includes(q)));
   if (sortKey) {
     const k = keyOf[sortKey];
@@ -259,10 +268,11 @@ async function main() {
 let t;
 $("q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(apply, 150); });
 for (const id of ["vendor", "source", "exp", "act"]) $(id).addEventListener("change", apply);
-// "Needs attention" hides most findings below High, so choosing a lower
-// severity threshold switches it off; otherwise the choice would look broken.
-$("sev").addEventListener("change", () => {
-  if (+$("sev").value >= 0 && +$("sev").value < 3) $("act").checked = false;
+// "Needs attention" hides most findings below High, so when only lower
+// levels are selected it is switched off; otherwise the view would look empty.
+$("sevs").addEventListener("change", () => {
+  const picked = [...document.querySelectorAll("#sevs input:checked")].map(i => i.value);
+  if (picked.length && !picked.includes("Critical") && !picked.includes("High")) $("act").checked = false;
   apply();
 });
 $("more").addEventListener("click", () => { shown += PAGE; render(); });
