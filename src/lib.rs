@@ -4,5 +4,7 @@
 //! one format, and reports the ones that need action.
 
 pub mod csaf;
+pub mod findings;
 pub mod model;
 pub mod sources;
+pub mod store;

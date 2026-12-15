@@ -4,7 +4,7 @@
 
 UniVM collects security advisories from IT and OT (operational technology) vendors, converts them into one common format, and reports the ones that need action: **Critical and High severity issues, and anything known to be exploited in the wild**.
 
-> **Status:** early development. Three sources work end to end (CISA KEV, Siemens, Cisco); storage and alerts are in progress (see [Roadmap](#roadmap)).
+> **Status:** early development. Three sources (CISA KEV, Siemens, Cisco), storage and change detection work end to end; alerts are next (see [Roadmap](#roadmap)).
 
 ## Why
 
@@ -36,23 +36,46 @@ Most large vendors now publish advisories in **CSAF** (Common Security Advisory 
 
 Safety checks: only public (TLP:WHITE/CLEAR) feeds are read, and document URLs must be HTTPS on the vendor's own host, so a tampered feed can't send UniVM to other servers. A vendor whose feed suddenly lists nothing is reported as an error, not as "no advisories".
 
+## Storage and findings
+
+`univm update` stores every record in a SQLite database exactly as each source reported it, keyed by (source, ID), so the origin of every piece of information is kept. Rows are never deleted: vendor feeds only list recent advisories, and history matters.
+
+On top of that, records are merged into **one finding per CVE**. The same vulnerability often arrives from several places, and each knows something different:
+
+| Field | Taken from |
+|---|---|
+| Severity, CVSS | highest reported by any source |
+| Known exploited | true if any source says so (e.g. CISA KEV) |
+| Vendors | every vendor with its own advisory: a bug in a shared component like nginx can affect Cisco *and* Siemens products |
+| Product, description, fix, link | the vendor's own advisory, if there is one |
+| Published / first seen | earliest |
+
+After each update UniVM compares findings before and after and reports only what needs attention:
+
+- **NEW**: an actionable finding seen for the first time
+- **NOW EXPLOITED**: already known, but a source now reports active exploitation
+- **SEVERITY UP**: already known, but its severity was raised
+
+Exploited findings are listed first, then by severity.
+
 ## Usage
 
 ```bash
+cargo run -- update                          # fetch, store in univm.db, show what changed
+cargo run -- list --vendor siemens           # stored findings for one vendor
+cargo run -- list --all --json               # everything, as JSON
 cargo run -- sources                         # list sources
-cargo run -- fetch                           # newest actionable advisories
+cargo run -- fetch                           # fetch and print only, no database
 cargo run -- fetch --vendor cisco --limit 5  # filter by vendor
 cargo run -- fetch --source siemens --days 7 # one source, last week only
 cargo run -- fetch --json                    # machine-readable output
 ```
 
-Example:
+Example (second run on the same day):
 
 ```
-$ cargo run -- fetch --vendor cisco --limit 3
-2026-12-09  CVE-2026-131530  -        EXPLOITED Cisco Secure Email Gateway
-2026-11-20  CVE-2026-76466   -        EXPLOITED Cisco Expressway Series
-2026-11-10  CVE-2026-20320   -        EXPLOITED Cisco BroadWorks
+$ cargo run -- update --source cisa-kev
+records: 0 new, 0 updated, 1826 unchanged | findings: 1826 total, 0 need attention
 ```
 
 Set `RUST_LOG=univm=debug` for more detail.
@@ -74,7 +97,8 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] CI: formatting, lints, tests
 - [x] CSAF 2.0/2.1 parser; Siemens and Cisco sources
 - [x] Live source check workflow
-- [ ] SQLite storage with history and de-duplication
+- [x] SQLite storage with history; one finding per CVE across sources
+- [x] Change detection: new, now-exploited, severity raised
 - [ ] NVD and EPSS enrichment
 - [ ] Email digest (instant alerts for Critical)
 - [ ] Scheduled runs on GitHub Actions
