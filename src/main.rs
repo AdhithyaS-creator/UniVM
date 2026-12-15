@@ -4,7 +4,6 @@ use anyhow::Result;
 use chrono::{DateTime, Duration as Age, Utc};
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
-use std::time::Duration;
 use univm::email::{self, EmailConfig};
 use univm::enrich;
 use univm::findings::{self, ChangeKind, Finding};
@@ -109,6 +108,8 @@ async fn main() -> Result<()> {
                 .unwrap_or_else(|_| "univm=info".into()),
         )
         .with_writer(std::io::stderr)
+        // Colour codes only on a terminal, so CI logs and grep stay clean.
+        .with_ansi(std::io::IsTerminal::is_terminal(&std::io::stderr()))
         .init();
 
     match Cli::parse().command {
@@ -271,14 +272,7 @@ async fn main() -> Result<()> {
 }
 
 fn http_client() -> Result<reqwest::Client> {
-    Ok(reqwest::Client::builder()
-        .user_agent(concat!(
-            "univm/",
-            env!("CARGO_PKG_VERSION"),
-            " (+https://github.com/AdhithyaS-creator/UniVM)"
-        ))
-        .timeout(Duration::from_secs(30))
-        .build()?)
+    univm::http::client()
 }
 
 /// Fetch every selected source. A failing source is logged and skipped.

@@ -37,15 +37,7 @@ impl Source for CisaKev {
     }
 
     async fn fetch(&self, client: &reqwest::Client) -> Result<Vec<Advisory>> {
-        let body = client
-            .get(&self.url)
-            .send()
-            .await
-            .with_context(|| format!("requesting {}", self.url))?
-            .error_for_status()?
-            .text()
-            .await?;
-        parse(&body)
+        parse(&crate::http::get_text(client, &self.url).await?)
     }
 }
 

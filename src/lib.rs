@@ -8,6 +8,7 @@ pub mod email;
 pub mod enrich;
 pub mod export;
 pub mod findings;
+pub mod http;
 pub mod model;
 pub mod report;
 pub mod sources;

@@ -160,12 +160,17 @@ pub async fn fetch_scores(
     stream::iter(cves.iter().cloned())
         .map(|cve| async move {
             let url = cve_record_url(&cve)?;
-            let resp = client.get(&url).send().await.ok()?;
-            if resp.status() == reqwest::StatusCode::NOT_FOUND {
-                tracing::debug!(%cve, "no CVE record yet");
-                return None;
-            }
-            let text = resp.error_for_status().ok()?.text().await.ok()?;
+            let text = match crate::http::get_text_opt(client, &url).await {
+                Ok(Some(t)) => t,
+                Ok(None) => {
+                    tracing::debug!(%cve, "no CVE record yet");
+                    return None;
+                }
+                Err(e) => {
+                    tracing::warn!(%cve, error = %format!("{e:#}"), "CVE record lookup failed");
+                    return None;
+                }
+            };
             match parse_cve_record(&text) {
                 Ok(score) => Some((cve, score)),
                 Err(e) => {
@@ -232,13 +237,7 @@ pub async fn fetch_epss(client: &reqwest::Client, cves: &[String]) -> Vec<Epss> 
     for batch in valid.chunks(EPSS_BATCH) {
         let url = format!("{EPSS_API}?cve={}&limit={}", batch.join(","), batch.len());
         let result = async {
-            let text = client
-                .get(&url)
-                .send()
-                .await?
-                .error_for_status()?
-                .text()
-                .await?;
+            let text = crate::http::get_text(client, &url).await?;
             parse_epss(&text)
         }
         .await;

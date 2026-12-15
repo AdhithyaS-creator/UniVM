@@ -9,6 +9,8 @@ UniVM collects security advisories from IT and OT (operational technology) vendo
 
 > **Status:** runs automatically every 6 hours on GitHub Actions, posts new alerts as [issues](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert), and publishes a [dashboard](https://adhithyas-creator.github.io/UniVM/) and [RSS feed](https://adhithyas-creator.github.io/UniVM/feed.xml). Sources: CISA KEV, Siemens, Cisco; enrichment: CVE records and EPSS.
 
+[![UniVM dashboard](https://adhithyas-creator.github.io/UniVM/screenshot.png)](https://adhithyas-creator.github.io/UniVM/)
+
 ## Why
 
 Critical-infrastructure operators run equipment from many vendors: PLCs, HMIs and SCADA systems from Siemens, Schneider Electric or Rockwell, next to IT gear from Cisco, Microsoft or Fortinet. Every vendor publishes advisories on its own portal, in its own format (HTML pages, PDFs, CSAF JSON, RSS), on its own schedule. Central databases like NVD lag behind and usually lack the vendor's specific mitigation.
@@ -17,15 +19,35 @@ OT systems often can't be patched quickly, so teams need to know early which adv
 
 ## How it works
 
-```
- vendor feeds ──► collectors ──► normaliser ──► dedup + enrichment ──► storage ──► filter / asset match ──► alerts
- (CSAF, RSS,      (one per        (common         (merge same CVE;       (history,    (Critical/High,          (email, RSS,
-  HTML, JSON)      source)         Advisory)       NVD CVSS, KEV, EPSS)   status)      known-exploited)          dashboard)
+```mermaid
+flowchart LR
+    subgraph Sources
+        KEV["CISA KEV<br/>(JSON)"]
+        SIE["Siemens<br/>(CSAF · ROLIE feed)"]
+        CIS["Cisco<br/>(CSAF · changes.csv)"]
+    end
+    subgraph UniVM
+        COL["Collectors<br/>retry · backoff · size cap<br/>HTTPS same-host checks"]
+        NORM["Normalise<br/>one Advisory format"]
+        DB[("SQLite<br/>history per source")]
+        ENR["Enrich<br/>CVSS from CVE records<br/>EPSS from FIRST"]
+        MERGE["Merge per CVE<br/>+ change detection"]
+    end
+    subgraph Outputs
+        ISS["GitHub issue<br/>digest"]
+        MAIL["Email<br/>(optional)"]
+        WEB["Dashboard<br/>(GitHub Pages)"]
+        RSS["RSS feed"]
+    end
+    KEV & SIE & CIS --> COL --> NORM --> DB --> MERGE
+    ENR <--> DB
+    MERGE --> ISS & MAIL & WEB & RSS
 ```
 
 - **Collectors** fetch one source each and convert it into the common `Advisory` format. Parsing is separate from fetching so every parser is tested against saved sample files.
+- **Resilient fetching.** Every request goes through one client that retries rate limits (429) and temporary errors (5xx, timeouts) with exponential backoff and jitter, honouring the server's `Retry-After`; caps response size at 64 MB; and refuses redirects to non-HTTPS URLs.
 - **Fail loudly on format changes.** Each source's format is a typed Rust struct. If a vendor renames or drops a field UniVM relies on, parsing fails with an error instead of quietly producing empty records. Unknown new fields are ignored, so additions don't break anything.
-- **One broken source doesn't stop the rest.** Failures are logged per source and the run continues.
+- **One broken source doesn't stop the rest.** Failures are logged per source, the run continues, and scheduled runs flag them as warnings.
 - **Actionable = Critical/High *or* known-exploited.** A vulnerability under active attack is reported even if no CVSS score exists yet.
 
 ## CSAF sources
@@ -153,6 +175,8 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] Scheduled runs on GitHub Actions, database kept between runs
 - [x] Dashboard and RSS feed on GitHub Pages
 - [ ] Asset-inventory matching (only alert on products you own)
+- [x] Retries with backoff, response size cap, HTTPS-only redirects
+- [x] Supply-chain hardening: SHA-pinned actions, cargo-audit, Dependabot
 - [ ] HTML/PDF scrapers with layout-change detection for vendors without structured feeds
 
 ## Development
@@ -161,7 +185,10 @@ Set `RUST_LOG=univm=debug` for more detail.
 cargo test                                 # unit tests (no network needed)
 cargo clippy --all-targets -- -D warnings  # lints
 cargo fmt                                  # formatting
+cargo audit                                # known vulnerabilities in dependencies
 ```
+
+CI runs formatting, lints and tests on every push, an email delivery test against a local Mailpit server, and `cargo audit` against the RustSec advisory database (also weekly, since new advisories appear without code changes). All third-party GitHub Actions are pinned to commit SHAs, and Dependabot proposes dependency and action updates weekly.
 
 ## License
 
