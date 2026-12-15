@@ -1,9 +1,10 @@
 name: Update
 
 # Runs UniVM on a schedule (and on demand from the Actions tab), keeps the
-# database between runs in the Actions cache, and posts a GitHub issue when
-# something new needs attention. The first run with an empty database only
-# records a baseline and posts nothing.
+# database between runs in the Actions cache, posts a GitHub issue when
+# something new needs attention, and publishes the dashboard and RSS feed to
+# GitHub Pages. The first run with an empty database only records a baseline
+# and posts no issue.
 on:
   schedule:
     - cron: "17 */6 * * *" # every 6 hours (UTC)
@@ -64,6 +65,17 @@ jobs:
           gh label create univm-alert --color B60205 --description "Posted automatically by UniVM" --force
           gh issue create --title "$(cat out/title.txt)" --body-file out/body.md --label univm-alert
 
+      - name: Build dashboard and RSS feed
+        run: |
+          mkdir -p _site
+          cp site/index.html _site/
+          ./target/release/univm export --db univm.db --out _site --site-url "https://adhithyas-creator.github.io/UniVM/"
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
       - name: Save database
         if: always() && hashFiles('univm.db') != ''
         uses: actions/cache/save@v4
@@ -78,3 +90,18 @@ jobs:
           name: univm-db
           path: univm.db
           retention-days: 7
+
+  deploy:
+    # Publishes the site built above. Requires Settings > Pages > Source:
+    # "GitHub Actions".
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

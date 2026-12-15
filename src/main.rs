@@ -86,6 +86,17 @@ enum Command {
         #[command(flatten)]
         output: OutputOpts,
     },
+    /// Write the dashboard data (findings.json) and RSS feed (feed.xml).
+    Export {
+        #[arg(long, default_value = "univm.db")]
+        db: PathBuf,
+        /// Output directory (e.g. the folder GitHub Pages serves).
+        #[arg(long, default_value = "site")]
+        out: PathBuf,
+        /// Public URL of the site, used for links in the RSS feed.
+        #[arg(long, default_value = "https://adhithyas-creator.github.io/UniVM/")]
+        site_url: String,
+    },
     /// List the available sources.
     Sources,
 }
@@ -215,6 +226,26 @@ async fn main() -> Result<()> {
             } else {
                 print_changes(&changed, output.limit);
             }
+        }
+
+        Command::Export { db, out, site_url } => {
+            let store = Store::open(&db)?;
+            let all = findings::merge(store.all()?, &store.enrichment()?);
+            let names: Vec<&'static str> = sources::all(30).iter().map(|s| s.name()).collect();
+            let now = Utc::now();
+            std::fs::create_dir_all(&out)?;
+            let data = univm::export::site_data(&all, names, now);
+            std::fs::write(out.join("findings.json"), serde_json::to_string(&data)?)?;
+            std::fs::write(
+                out.join("feed.xml"),
+                univm::export::rss(&all, &site_url, now),
+            )?;
+            eprintln!(
+                "exported {} findings ({} actionable) to {}",
+                data.total,
+                data.actionable,
+                out.display()
+            );
         }
 
         Command::List { db, all, output } => {

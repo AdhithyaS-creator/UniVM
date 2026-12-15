@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniVM: Unified Vulnerability Manager</title>
+<meta name="description" content="Critical, High and known-exploited vulnerabilities from CISA KEV, Siemens and Cisco, merged and ranked. Updated every 6 hours.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="alternate" type="application/rss+xml" title="UniVM feed" href="feed.xml">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #16191d; --muted: #5d6670; --line: #e3e6ea;
+    --accent: #1f5fbf; --crit: #b42318; --crit-bg: #fde8e7; --high: #b54708; --high-bg: #fef0e1;
+    --med: #8a6d00; --med-bg: #fdf6d8; --low: #3b6e2f; --low-bg: #e8f3e5; --none-bg: #eef0f2;
+    --exp: #7a1aa8; --exp-bg: #f3e8fb; --bar: #1f5fbf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1215; --panel: #171b20; --text: #e6e8eb; --muted: #98a1ab; --line: #2a3038;
+      --accent: #6ea8ff; --crit: #ff8a80; --crit-bg: #3b1715; --high: #ffb169; --high-bg: #3a2512;
+      --med: #f1d36b; --med-bg: #332c10; --low: #9bd38a; --low-bg: #1b2e17; --none-bg: #232930;
+      --exp: #d39cff; --exp-bg: #2c1a3a; --bar: #6ea8ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+  h1 span { color: var(--muted); font-weight: 400; }
+  .sub { color: var(--muted); margin-top: 4px; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .links a { border: 1px solid var(--line); background: var(--panel); padding: 6px 10px; border-radius: 6px; color: var(--text); }
+  .links a:hover { border-color: var(--accent); text-decoration: none; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .card .n { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .card .l { color: var(--muted); font-size: 13px; }
+  .filters { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .filters input[type=search] { flex: 1 1 260px; }
+  input, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  label.chk { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); cursor: pointer; user-select: none; }
+  .count { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .tablewrap { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; white-space: nowrap; cursor: pointer; position: sticky; top: 0; background: var(--panel); }
+  th[aria-sort=ascending]::after { content: " ▲"; } th[aria-sort=descending]::after { content: " ▼"; }
+  tbody tr.row { cursor: pointer; }
+  tbody tr.row:hover { background: var(--bg); }
+  td.cve { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.prod { max-width: 380px; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .Critical { color: var(--crit); background: var(--crit-bg); } .High { color: var(--high); background: var(--high-bg); }
+  .Medium { color: var(--med); background: var(--med-bg); } .Low { color: var(--low); background: var(--low-bg); }
+  .None, .Unscored { color: var(--muted); background: var(--none-bg); }
+  .exp { color: var(--exp); background: var(--exp-bg); }
+  .epss { display: flex; align-items: center; gap: 6px; }
+  .epss .track { width: 54px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .epss .fill { height: 100%; background: var(--bar); }
+  .muted { color: var(--muted); }
+  tr.detail td { background: var(--bg); padding: 12px 14px 14px; }
+  .detail dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; margin: 0; }
+  .detail dt { color: var(--muted); }
+  .detail dd { margin: 0; overflow-wrap: anywhere; }
+  .more { display: block; margin: 12px auto 0; padding: 8px 16px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; }
+  .state { padding: 28px; text-align: center; color: var(--muted); }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+  footer p { margin: 4px 0; }
+  @media (max-width: 760px) { th.hide-sm, td.hide-sm { display: none; } .detail dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>UniVM <span>Unified Vulnerability Manager</span></h1>
+      <div class="sub">Critical, High and actively exploited vulnerabilities from vendor and government feeds, merged per CVE and ranked. <span id="updated"></span></div>
+    </div>
+    <nav class="links">
+      <a href="https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert">Alerts</a>
+      <a href="feed.xml">RSS feed</a>
+      <a href="https://github.com/AdhithyaS-creator/UniVM">Source on GitHub</a>
+    </nav>
+  </header>
+
+  <section class="cards" aria-label="Summary">
+    <div class="card"><div class="n" id="c-total">–</div><div class="l">findings tracked</div></div>
+    <div class="card"><div class="n" id="c-act">–</div><div class="l">need attention (High+ or exploited)</div></div>
+    <div class="card"><div class="n" id="c-exp">–</div><div class="l">known exploited in the wild</div></div>
+    <div class="card"><div class="n" id="c-crit">–</div><div class="l">rated Critical</div></div>
+  </section>
+
+  <section class="filters" aria-label="Filters">
+    <input type="search" id="q" placeholder="Search CVE, vendor, product…" aria-label="Search">
+    <select id="vendor" aria-label="Vendor"><option value="">All vendors</option></select>
+    <select id="sev" aria-label="Minimum severity">
+      <option value="0">Any severity</option>
+      <option value="3" >High and above</option>
+      <option value="4">Critical only</option>
+    </select>
+    <select id="source" aria-label="Source"><option value="">All sources</option></select>
+    <label class="chk"><input type="checkbox" id="exp"> Exploited only</label>
+    <label class="chk"><input type="checkbox" id="act" checked> Needs attention only</label>
+    <span class="count" id="count"></span>
+  </section>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-k="cve">CVE</th>
+          <th data-k="sev">Severity</th>
+          <th data-k="epss" title="Probability of exploitation in the next 30 days (FIRST EPSS)">EPSS</th>
+          <th data-k="exploited">Exploited</th>
+          <th data-k="vendor">Vendor</th>
+          <th data-k="product">Product</th>
+          <th data-k="published" class="hide-sm">Published</th>
+        </tr>
+      </thead>
+      <tbody id="rows"><tr><td colspan="7" class="state">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <button class="more" id="more" hidden>Show more</button>
+
+  <footer>
+    <p>Sources: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities</a>, Siemens ProductCERT and Cisco PSIRT (CSAF). Scores: vendor advisories, otherwise the official CVE record; exploit probability from <a href="https://www.first.org/epss/">FIRST EPSS</a>.</p>
+    <p>Default order: exploited first, then severity, then EPSS. Click a row for the fix and sources; click a column header to sort.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+// All data comes from third-party feeds, so it is only ever inserted as text
+// (textContent), never as HTML, and only https:// links are created.
+const SEV = { Critical: 4, High: 3, Medium: 2, Low: 1, None: 0 };
+const PAGE = 100;
+let data = [], view = [], shown = PAGE;
+let sortKey = null, sortDir = -1;
+
+const $ = id => document.getElementById(id);
+function el(tag, props = {}, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) e.append(c);
+  return e;
+}
+function safeLink(url, text) {
+  if (typeof url === "string" && url.startsWith("https://")) return el("a", { href: url, rel: "noopener noreferrer", target: "_blank", text });
+  return document.createTextNode(text);
+}
+const isCve = s => /^CVE-\d{4}-\d{4,}$/.test(s);
+const fmtInt = n => n.toLocaleString("en-US");
+
+function defaultOrder(a, b) {
+  return (b.exploited - a.exploited) || ((SEV[b.severity] ?? -1) - (SEV[a.severity] ?? -1)) ||
+         ((b.epss ?? -1) - (a.epss ?? -1)) || String(b.published ?? "").localeCompare(String(a.published ?? ""));
+}
+const keyOf = {
+  cve: r => r.cve, sev: r => (SEV[r.severity] ?? -1) * 100 + (r.cvss ?? 0), epss: r => r.epss ?? -1,
+  exploited: r => r.exploited ? 1 : 0, vendor: r => r.vendors.join(", ").toLowerCase(),
+  product: r => r.product.toLowerCase(), published: r => r.published ?? "",
+};
+
+function apply() {
+  const q = $("q").value.trim().toLowerCase();
+  const vendor = $("vendor").value, source = $("source").value;
+  const minSev = +$("sev").value, expOnly = $("exp").checked, actOnly = $("act").checked;
+  view = data.filter(r =>
+    (!actOnly || r.actionable) && (!expOnly || r.exploited) &&
+    (!vendor || r.vendors.includes(vendor)) && (!source || r.sources.includes(source)) &&
+    (minSev === 0 || (SEV[r.severity] ?? -1) >= minSev) &&
+    (!q || r._search.includes(q)));
+  if (sortKey) {
+    const k = keyOf[sortKey];
+    view.sort((a, b) => { const x = k(a), y = k(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || defaultOrder(a, b); });
+  } else view.sort(defaultOrder);
+  shown = PAGE;
+  render();
+}
+
+function render() {
+  const tbody = $("rows");
+  tbody.replaceChildren();
+  if (!view.length) tbody.append(el("tr", {}, el("td", { colspan: 7, class: "state", text: "No findings match these filters." })));
+  for (const r of view.slice(0, shown)) tbody.append(row(r));
+  $("count").textContent = `${fmtInt(Math.min(shown, view.length))} of ${fmtInt(view.length)} shown`;
+  $("more").hidden = shown >= view.length;
+}
+
+function row(r) {
+  const sevText = r.severity ?? "Unscored";
+  const sev = el("span", { class: "badge " + sevText, text: r.cvss != null ? `${sevText} ${r.cvss.toFixed(1)}` : sevText });
+  const epss = r.epss == null ? el("span", { class: "muted", text: "–" }) :
+    el("div", { class: "epss" }, el("div", { class: "track" }, el("div", { class: "fill", style: `width:${Math.round(r.epss * 100)}%` })),
+       el("span", { text: (r.epss * 100).toFixed(1) + "%" }));
+  const cve = isCve(r.cve) ? safeLink("https://www.cve.org/CVERecord?id=" + r.cve, r.cve) : document.createTextNode(r.cve);
+  const tr = el("tr", { class: "row", tabindex: "0", "aria-expanded": "false" },
+    el("td", { class: "cve" }, cve),
+    el("td", {}, sev),
+    el("td", { class: "num" }, epss),
+    el("td", {}, r.exploited ? el("span", { class: "badge exp", text: "Exploited" }) : null),
+    el("td", { text: r.vendors.join(", ") }),
+    el("td", { class: "prod", text: r.product }),
+    el("td", { class: "num muted hide-sm", text: r.published ?? "" }));
+  const toggle = () => {
+    const next = tr.nextElementSibling;
+    if (next && next.classList.contains("detail")) { next.remove(); tr.setAttribute("aria-expanded", "false"); return; }
+    tr.after(detail(r)); tr.setAttribute("aria-expanded", "true");
+  };
+  tr.addEventListener("click", e => { if (e.target.tagName !== "A") toggle(); });
+  tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  return tr;
+}
+
+function detail(r) {
+  const dl = el("dl");
+  const add = (k, v) => { if (v != null && v !== "") dl.append(el("dt", { text: k }), el("dd", {}, v)); };
+  add("Title", r.title);
+  add("Fix", r.fix);
+  add("Advisory", r.url ? safeLink(r.url, r.advisories.length ? r.advisories.join(", ") : r.url) : (r.advisories.join(", ") || null));
+  add("Score from", r.score_source);
+  add("Reported by", r.sources.join(", "));
+  add("First seen", r.first_seen ? new Date(r.first_seen).toUTCString() : null);
+  return el("tr", { class: "detail" }, el("td", { colspan: 7 }, dl));
+}
+
+function fillSelect(id, values) {
+  const s = $(id);
+  for (const v of [...values].sort((a, b) => a.localeCompare(b))) s.append(el("option", { value: v, text: v }));
+}
+
+async function main() {
+  try {
+    const res = await fetch("findings.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const d = await res.json();
+    data = d.findings.map(r => ({ ...r, _search: [r.cve, r.product, r.title, ...r.vendors, ...r.advisories].join(" ").toLowerCase() }));
+    $("c-total").textContent = fmtInt(d.total);
+    $("c-act").textContent = fmtInt(d.actionable);
+    $("c-exp").textContent = fmtInt(d.exploited);
+    $("c-crit").textContent = fmtInt(data.filter(r => r.severity === "Critical").length);
+    $("updated").textContent = "Last updated " + new Date(d.generated_at).toUTCString() + ".";
+    fillSelect("vendor", new Set(data.flatMap(r => r.vendors)));
+    fillSelect("source", new Set(data.flatMap(r => r.sources)));
+    apply();
+  } catch (e) {
+    $("rows").replaceChildren(el("tr", {}, el("td", { colspan: 7, class: "state", text: "Could not load findings.json." })));
+  }
+}
+
+let t;
+$("q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(apply, 150); });
+for (const id of ["vendor", "sev", "source", "exp", "act"]) $(id).addEventListener("change", apply);
+$("more").addEventListener("click", () => { shown += PAGE; render(); });
+document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
+  const k = th.dataset.k;
+  if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === "cve" || k === "vendor" || k === "product" ? 1 : -1; }
+  document.querySelectorAll("th[data-k]").forEach(h => h.removeAttribute("aria-sort"));
+  th.setAttribute("aria-sort", sortDir === 1 ? "ascending" : "descending");
+  apply();
+}));
+main();
+</script>
+</body>
+</html>
