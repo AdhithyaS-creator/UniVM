@@ -5,9 +5,11 @@ use chrono::{DateTime, Duration as Age, Utc};
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 use std::time::Duration;
+use univm::email::{self, EmailConfig};
 use univm::enrich;
 use univm::findings::{self, ChangeKind, Finding};
 use univm::model::Advisory;
+use univm::report::Digest;
 use univm::sources;
 use univm::store::Store;
 
@@ -58,6 +60,14 @@ enum Command {
         /// Maximum CVE records to look up per run (for findings without a score).
         #[arg(long, default_value_t = 500)]
         max_lookups: usize,
+        /// Write a digest of what changed to this directory (title.txt and
+        /// body.md), e.g. for posting as a GitHub issue. Nothing is written
+        /// when nothing changed or on the first (baseline) run.
+        #[arg(long)]
+        report_dir: Option<PathBuf>,
+        /// Also email the digest, if SMTP is configured (see README).
+        #[arg(long)]
+        email: bool,
     },
     /// Show stored findings (one per vulnerability, merged across sources).
     List {
@@ -129,6 +139,8 @@ async fn main() -> Result<()> {
             output,
             no_enrich,
             max_lookups,
+            report_dir,
+            email,
         } => {
             let mut store = Store::open(&db)?;
             let first_run = store.count()? == 0;
@@ -158,6 +170,39 @@ async fn main() -> Result<()> {
             );
             if first_run && !output.json {
                 eprintln!("first run: everything counts as new; showing the most urgent");
+            }
+
+            // The first run only records a baseline: reporting thousands of
+            // "new" findings at once would bury anything useful.
+            if !first_run && !changed.is_empty() && (report_dir.is_some() || email) {
+                let digest = Digest {
+                    date: now.date_naive(),
+                    changes: &changed,
+                    total_findings: after.len(),
+                };
+                if let Some(dir) = &report_dir {
+                    std::fs::create_dir_all(dir)?;
+                    std::fs::write(dir.join("title.txt"), digest.title())?;
+                    std::fs::write(dir.join("body.md"), digest.markdown())?;
+                    eprintln!("digest written to {}", dir.display());
+                }
+                if email {
+                    match EmailConfig::from_env()? {
+                        None => {
+                            tracing::info!("email not configured (UNIVM_SMTP_HOST unset), skipping")
+                        }
+                        Some(cfg) => match email::send(&cfg, &digest.title(), &digest.plain_text())
+                            .await
+                        {
+                            Ok(()) => tracing::info!(recipients = cfg.to.len(), "digest emailed"),
+                            // Don't fail the run: the database is already
+                            // updated and other channels may still deliver.
+                            Err(e) => tracing::error!(error = %format!("{e:#}"), "email failed"),
+                        },
+                    }
+                }
+            } else if first_run && (report_dir.is_some() || email) {
+                eprintln!("baseline run: no digest sent");
             }
 
             if output.json {
