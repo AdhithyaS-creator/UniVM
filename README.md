@@ -4,7 +4,7 @@
 
 UniVM collects security advisories from IT and OT (operational technology) vendors, converts them into one common format, and reports the ones that need action: **Critical and High severity issues, and anything known to be exploited in the wild**.
 
-> **Status:** early development. Three sources (CISA KEV, Siemens, Cisco), storage and change detection work end to end; alerts are next (see [Roadmap](#roadmap)).
+> **Status:** early development. Three sources (CISA KEV, Siemens, Cisco), storage, change detection and CVSS/EPSS enrichment work end to end; alerts are next (see [Roadmap](#roadmap)).
 
 ## Why
 
@@ -58,6 +58,15 @@ After each update UniVM compares findings before and after and reports only what
 
 Exploited findings are listed first, then by severity.
 
+## Enrichment
+
+Sources don't always give the full picture, so `univm update` adds two facts per CVE and caches them in the database:
+
+- **CVSS score from the official CVE record**, when no source provided one (CISA's KEV list has no scores). Records come from the CVE Program's [`cvelistV5`](https://github.com/CVEProject/cvelistV5) repository: the score from the CNA (usually the vendor), else one added by CISA ("CISA-ADP"). Each finding records where its score came from. A source's own score always wins over enrichment.
+- **EPSS** from [FIRST](https://www.first.org/epss/): the probability that a CVE is exploited in the next 30 days, from a model trained on real exploitation data. When many findings are High or Critical, EPSS ranks which to patch first.
+
+Lookups are cached: missing scores are rechecked every 3 days (CNAs and CISA often add scores later), EPSS is refreshed daily, and at most 500 CVE records are looked up per run (`--max-lookups`). If EPSS is unreachable, UniVM gives up after 3 failed batches and retries next run. The first time a finding gets a score from enrichment does not count as "SEVERITY UP".
+
 ## Usage
 
 ```bash
@@ -87,8 +96,8 @@ Set `RUST_LOG=univm=debug` for more detail.
 | CISA Known Exploited Vulnerabilities | JSON | ✅ Working |
 | Siemens ProductCERT | CSAF (ROLIE feed) | ✅ Working |
 | Cisco PSIRT | CSAF (directory + `changes.csv`) | ✅ Working |
-| NVD (CVSS enrichment) | API | Planned |
-| FIRST EPSS (exploit probability) | API | Planned |
+| CVE records (CVSS enrichment) | CVE JSON 5 via `cvelistV5` | ✅ Working |
+| FIRST EPSS (exploit probability) | API | ✅ Working |
 
 ## Roadmap
 
@@ -99,7 +108,7 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] Live source check workflow
 - [x] SQLite storage with history; one finding per CVE across sources
 - [x] Change detection: new, now-exploited, severity raised
-- [ ] NVD and EPSS enrichment
+- [x] CVSS enrichment from official CVE records; EPSS scores
 - [ ] Email digest (instant alerts for Critical)
 - [ ] Scheduled runs on GitHub Actions
 - [ ] RSS feed and dashboard on GitHub Pages
