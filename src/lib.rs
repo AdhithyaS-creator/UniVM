@@ -6,6 +6,7 @@
 pub mod csaf;
 pub mod email;
 pub mod enrich;
+pub mod export;
 pub mod findings;
 pub mod model;
 pub mod report;

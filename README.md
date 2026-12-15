@@ -1,10 +1,13 @@
 # UniVM — Unified Vulnerability Manager
 
 [![CI](https://github.com/AdhithyaS-creator/UniVM/actions/workflows/ci.yml/badge.svg)](https://github.com/AdhithyaS-creator/UniVM/actions/workflows/ci.yml)
+[![Update](https://github.com/AdhithyaS-creator/UniVM/actions/workflows/update.yml/badge.svg)](https://github.com/AdhithyaS-creator/UniVM/actions/workflows/update.yml)
+
+**Live dashboard: https://adhithyas-creator.github.io/UniVM/** · [RSS feed](https://adhithyas-creator.github.io/UniVM/feed.xml) · [Alerts](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert)
 
 UniVM collects security advisories from IT and OT (operational technology) vendors, converts them into one common format, and reports the ones that need action: **Critical and High severity issues, and anything known to be exploited in the wild**.
 
-> **Status:** runs automatically every 6 hours on GitHub Actions and posts new alerts as [issues](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert). Sources: CISA KEV, Siemens, Cisco; enrichment: CVE records and EPSS. Next: RSS feed and dashboard (see [Roadmap](#roadmap)).
+> **Status:** runs automatically every 6 hours on GitHub Actions, posts new alerts as [issues](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert), and publishes a [dashboard](https://adhithyas-creator.github.io/UniVM/) and [RSS feed](https://adhithyas-creator.github.io/UniVM/feed.xml). Sources: CISA KEV, Siemens, Cisco; enrichment: CVE records and EPSS.
 
 ## Why
 
@@ -89,9 +92,18 @@ Digest text comes from third-party feeds, so it is treated as untrusted: Markdow
 
 Email delivery is tested in CI against a throwaway [Mailpit](https://mailpit.axllent.org/) SMTP server.
 
+## Dashboard and RSS feed
+
+Every scheduled run publishes to GitHub Pages:
+
+- **[Dashboard](https://adhithyas-creator.github.io/UniVM/)**: every finding, searchable and filterable by vendor, severity, source and exploited status, ranked exploited → severity → EPSS. Click a row for the fix, advisory link, score source and the sources that reported it. A single static page with no external scripts.
+- **[RSS feed](https://adhithyas-creator.github.io/UniVM/feed.xml)**: the 50 newest actionable findings, for any feed reader.
+
+`univm export --out site` writes the data behind both (`findings.json`, `feed.xml`). Feed text is untrusted, so the dashboard only inserts it as text (never HTML), creates only `https://` links, and sets a restrictive Content Security Policy; the RSS feed escapes everything as XML.
+
 ## Running on GitHub
 
-The [Update workflow](.github/workflows/update.yml) runs every 6 hours, and on demand with **Run workflow** in the Actions tab (or `gh workflow run update.yml`). It restores the database from the previous run, runs `univm update`, posts any digest as an issue, and saves the database for next time. Each run's page shows a summary of what it found.
+The [Update workflow](.github/workflows/update.yml) runs every 6 hours, and on demand with **Run workflow** in the Actions tab (or `gh workflow run update.yml`). It restores the database from the previous run, runs `univm update`, posts any digest as an issue, publishes the dashboard and feed, and saves the database for next time. Each run's page shows a summary of what it found.
 
 ## Usage
 
@@ -100,6 +112,7 @@ cargo run -- update                          # fetch, store in univm.db, show wh
 cargo run -- update --report-dir out --email # also write a digest (and email it, if configured)
 cargo run -- list --vendor siemens           # stored findings for one vendor
 cargo run -- list --all --json               # everything, as JSON
+cargo run -- export --out site               # dashboard data + RSS feed (open site/index.html via a local web server)
 cargo run -- sources                         # list sources
 cargo run -- fetch                           # fetch and print only, no database
 cargo run -- fetch --vendor cisco --limit 5  # filter by vendor
@@ -138,7 +151,7 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] CVSS enrichment from official CVE records; EPSS scores
 - [x] Digest of changes as GitHub issues; optional email (tested against a local SMTP server)
 - [x] Scheduled runs on GitHub Actions, database kept between runs
-- [ ] RSS feed and dashboard on GitHub Pages
+- [x] Dashboard and RSS feed on GitHub Pages
 - [ ] Asset-inventory matching (only alert on products you own)
 - [ ] HTML/PDF scrapers with layout-change detection for vendors without structured feeds
 
