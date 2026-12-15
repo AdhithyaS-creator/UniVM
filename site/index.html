@@ -98,8 +98,10 @@
     <input type="search" id="q" placeholder="Search CVE, vendor, product…" aria-label="Search">
     <select id="vendor" aria-label="Vendor"><option value="">All vendors</option></select>
     <select id="sev" aria-label="Minimum severity">
-      <option value="0">Any severity</option>
-      <option value="3" >High and above</option>
+      <option value="-1">Any severity</option>
+      <option value="1">Low and above</option>
+      <option value="2">Medium and above</option>
+      <option value="3">High and above</option>
       <option value="4">Critical only</option>
     </select>
     <select id="source" aria-label="Source"><option value="">All sources</option></select>
@@ -174,7 +176,7 @@ function apply() {
   view = data.filter(r =>
     (!actOnly || r.actionable) && (!expOnly || r.exploited) &&
     (!vendor || r.vendors.includes(vendor)) && (!source || r.sources.includes(source)) &&
-    (minSev === 0 || (SEV[r.severity] ?? -1) >= minSev) &&
+    (minSev < 0 || (SEV[r.severity] ?? -1) >= minSev) &&
     (!q || r._search.includes(q)));
   if (sortKey) {
     const k = keyOf[sortKey];
@@ -256,7 +258,13 @@ async function main() {
 
 let t;
 $("q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(apply, 150); });
-for (const id of ["vendor", "sev", "source", "exp", "act"]) $(id).addEventListener("change", apply);
+for (const id of ["vendor", "source", "exp", "act"]) $(id).addEventListener("change", apply);
+// "Needs attention" hides most findings below High, so choosing a lower
+// severity threshold switches it off; otherwise the choice would look broken.
+$("sev").addEventListener("change", () => {
+  if (+$("sev").value >= 0 && +$("sev").value < 3) $("act").checked = false;
+  apply();
+});
 $("more").addEventListener("click", () => { shown += PAGE; render(); });
 document.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
   const k = th.dataset.k;
