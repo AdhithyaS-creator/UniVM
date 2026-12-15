@@ -100,6 +100,8 @@ struct FullProductName {
 
 #[derive(Deserialize)]
 struct Relationship {
+    /// The product being combined (e.g. the software).
+    product_reference: String,
     full_product_name: FullProductName,
 }
 
@@ -160,50 +162,95 @@ struct Remediation {
 
 /// Information about each product, keyed by `product_id`.
 struct ProductInfo {
-    /// Full display name, e.g. "Cisco IOS 12.2SE 12.2(55)SE".
+    /// Full display name, e.g. "Cisco NX-OS Software 9.3(7)".
     name: String,
-    /// The product line it belongs to, e.g. "IOS", taken from the nearest
-    /// `product_name` branch. Falls back to the full name.
+    /// The product line it belongs to, e.g. "Cisco NX-OS Software".
     family: String,
 }
 
+/// Build a lookup from `product_id` to a readable name and product line.
+///
+/// Vendors structure the tree differently, so this is defensive:
+/// - The product line is the nearest `product_name` branch, else the nearest
+///   `product_family` branch, else the product's own name.
+/// - Some vendors (Cisco) name leaf products by version only ("9.3(7)"); if
+///   the leaf name doesn't mention its product line, the line is prefixed.
+/// - Products built from `relationships` ("X installed on Y") belong to X's
+///   product line.
 fn index_products(tree: &ProductTree) -> HashMap<String, ProductInfo> {
-    fn walk(branch: &Branch, family: Option<&str>, out: &mut HashMap<String, ProductInfo>) {
-        let family = if branch.category == "product_name" {
-            Some(branch.name.as_str())
+    fn walk(
+        branch: &Branch,
+        name: Option<&str>,
+        family: Option<&str>,
+        out: &mut HashMap<String, ProductInfo>,
+    ) {
+        let name = if branch.category == "product_name" {
+            Some(branch.name.trim())
+        } else {
+            name
+        };
+        let family = if branch.category == "product_family" {
+            Some(branch.name.trim())
         } else {
             family
         };
         if let Some(p) = &branch.product {
+            let leaf = p.name.trim();
+            let line = name.or(family).unwrap_or(leaf);
+            let full = if leaf.contains(line) {
+                leaf.to_string()
+            } else {
+                format!("{line} {leaf}")
+            };
             out.insert(
                 p.product_id.clone(),
                 ProductInfo {
-                    name: p.name.clone(),
-                    family: family.unwrap_or(&p.name).to_string(),
+                    name: full,
+                    family: line.to_string(),
                 },
             );
         }
         for child in &branch.branches {
-            walk(child, family, out);
+            walk(child, name, family, out);
         }
     }
 
     let mut out = HashMap::new();
     for b in &tree.branches {
-        walk(b, None, &mut out);
+        walk(b, None, None, &mut out);
     }
-    for p in tree
-        .full_product_names
-        .iter()
-        .chain(tree.relationships.iter().map(|r| &r.full_product_name))
-    {
+    for p in &tree.full_product_names {
         out.entry(p.product_id.clone())
             .or_insert_with(|| ProductInfo {
-                name: p.name.clone(),
-                family: p.name.clone(),
+                name: p.name.trim().to_string(),
+                family: p.name.trim().to_string(),
+            });
+    }
+    for r in &tree.relationships {
+        let family = out
+            .get(&r.product_reference)
+            .map(|p| p.family.clone())
+            .unwrap_or_else(|| r.full_product_name.name.trim().to_string());
+        out.entry(r.full_product_name.product_id.clone())
+            .or_insert_with(|| ProductInfo {
+                name: r.full_product_name.name.trim().to_string(),
+                family,
             });
     }
     out
+}
+
+/// How many product lines to name in the summary before "and N more".
+const MAX_FAMILIES: usize = 3;
+
+fn summarise(families: BTreeSet<String>) -> String {
+    let n = families.len();
+    let shown: Vec<String> = families.into_iter().take(MAX_FAMILIES).collect();
+    if n > MAX_FAMILIES {
+        format!("{} and {} more", shown.join(", "), n - MAX_FAMILIES)
+    } else {
+        shown.join(", ")
+    }
 }
 
 /// Parse "2018-03-28T16:00:00Z" (or any RFC 3339 timestamp) to a date.
@@ -359,7 +406,7 @@ pub fn parse(json: &str, source: &str, vendor: &str) -> Result<Vec<Advisory>> {
             source: source.to_string(),
             cves: v.cve.into_iter().collect(),
             vendor: vendor.to_string(),
-            product: families.into_iter().collect::<Vec<_>>().join(", "),
+            product: summarise(families),
             affected_products: names.into_iter().collect(),
             title: v.title.unwrap_or_else(|| doc.document.title.clone()),
             description: clip(&description),
@@ -446,6 +493,50 @@ mod tests {
             assert_eq!(adv.severity, Some(Severity::Critical));
             assert!(adv.url.as_deref().unwrap().contains("RHSA-2021:5186"));
         }
+    }
+
+    #[test]
+    fn product_family_versions_and_relationships() {
+        // Shaped like Cisco's real documents: versions under a product_family
+        // branch, named by version only, plus an "installed on" relationship.
+        let doc = r#"{
+          "document": {"title": "T", "tracking": {"id": "cisco-sa-x",
+            "initial_release_date": "2026-11-20T00:00:00Z", "current_release_date": "2026-11-21T00:00:00Z"}},
+          "product_tree": {
+            "branches": [{"category": "vendor", "name": "Cisco", "branches": [
+              {"category": "product_family", "name": "Cisco NX-OS Software", "branches": [
+                {"category": "product_version", "name": "9.3", "branches": [
+                  {"category": "service_pack", "name": "9.3(7)", "product": {"product_id": "P1", "name": "9.3(7)"}}]}]},
+              {"category": "product_family", "name": "Cisco IOS XR Software ",
+                "product": {"product_id": "P2", "name": "Cisco IOS XR Software "}},
+              {"category": "product_family", "name": "Cisco Nexus 9000 Series Switches",
+                "product": {"product_id": "HW", "name": "Cisco Nexus 9000 Series Switches"}}]}],
+            "relationships": [{"category": "installed_on", "product_reference": "P1",
+              "relates_to_product_reference": "HW",
+              "full_product_name": {"product_id": "P1-HW",
+                "name": "Cisco NX-OS Software 9.3(7) when installed on Cisco Nexus 9000 Series Switches"}}]
+          },
+          "vulnerabilities": [{"cve": "CVE-2026-1", "product_status": {"known_affected": ["P1", "P2", "P1-HW"]}}]
+        }"#;
+        let a = &parse(doc, "cisco", "Cisco").unwrap()[0];
+        assert_eq!(
+            a.affected_products,
+            vec![
+                "Cisco IOS XR Software",
+                "Cisco NX-OS Software 9.3(7)",
+                "Cisco NX-OS Software 9.3(7) when installed on Cisco Nexus 9000 Series Switches",
+            ]
+        );
+        assert_eq!(a.product, "Cisco IOS XR Software, Cisco NX-OS Software");
+    }
+
+    #[test]
+    fn summary_is_capped() {
+        let f: BTreeSet<String> = ["A", "B", "C", "D", "E"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        assert_eq!(summarise(f), "A, B, C and 2 more");
     }
 
     #[test]
