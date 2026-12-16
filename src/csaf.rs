@@ -21,7 +21,7 @@ use crate::model::{Advisory, Severity};
 use anyhow::{Context, Result};
 use chrono::{DateTime, NaiveDate};
 use serde::Deserialize;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 // ---------------------------------------------------------------------------
 // Raw CSAF structures. Only fields UniVM uses are declared; serde ignores the
@@ -166,6 +166,8 @@ struct ProductInfo {
     name: String,
     /// The product line it belongs to, e.g. "Cisco NX-OS Software".
     family: String,
+    /// The nearest `vendor` branch, e.g. "Schneider Electric".
+    vendor: Option<String>,
 }
 
 /// Build a lookup from `product_id` to a readable name and product line.
@@ -176,27 +178,34 @@ struct ProductInfo {
 /// - Some vendors (Cisco) name leaf products by version only ("9.3(7)"); if
 ///   the leaf name doesn't mention its product line, the line is prefixed.
 /// - Products built from `relationships` ("X installed on Y") belong to X's
-///   product line.
+///   product line and vendor.
 fn index_products(tree: &ProductTree) -> HashMap<String, ProductInfo> {
-    fn walk(
-        branch: &Branch,
-        name: Option<&str>,
-        family: Option<&str>,
-        out: &mut HashMap<String, ProductInfo>,
-    ) {
-        let name = if branch.category == "product_name" {
-            Some(branch.name.trim())
-        } else {
-            name
-        };
-        let family = if branch.category == "product_family" {
-            Some(branch.name.trim())
-        } else {
-            family
+    struct Ctx<'a> {
+        name: Option<&'a str>,
+        family: Option<&'a str>,
+        vendor: Option<&'a str>,
+    }
+    fn walk<'a>(branch: &'a Branch, ctx: &Ctx<'a>, out: &mut HashMap<String, ProductInfo>) {
+        let here = Ctx {
+            name: if branch.category == "product_name" {
+                Some(branch.name.trim())
+            } else {
+                ctx.name
+            },
+            family: if branch.category == "product_family" {
+                Some(branch.name.trim())
+            } else {
+                ctx.family
+            },
+            vendor: if branch.category == "vendor" {
+                Some(branch.name.trim())
+            } else {
+                ctx.vendor
+            },
         };
         if let Some(p) = &branch.product {
             let leaf = p.name.trim();
-            let line = name.or(family).unwrap_or(leaf);
+            let line = here.name.or(here.family).unwrap_or(leaf);
             let full = if leaf.contains(line) {
                 leaf.to_string()
             } else {
@@ -207,34 +216,42 @@ fn index_products(tree: &ProductTree) -> HashMap<String, ProductInfo> {
                 ProductInfo {
                     name: full,
                     family: line.to_string(),
+                    vendor: here.vendor.map(str::to_string),
                 },
             );
         }
         for child in &branch.branches {
-            walk(child, name, family, out);
+            walk(child, &here, out);
         }
     }
 
     let mut out = HashMap::new();
+    let root = Ctx {
+        name: None,
+        family: None,
+        vendor: None,
+    };
     for b in &tree.branches {
-        walk(b, None, None, &mut out);
+        walk(b, &root, &mut out);
     }
     for p in &tree.full_product_names {
         out.entry(p.product_id.clone())
             .or_insert_with(|| ProductInfo {
                 name: p.name.trim().to_string(),
                 family: p.name.trim().to_string(),
+                vendor: None,
             });
     }
     for r in &tree.relationships {
-        let family = out
+        let (family, vendor) = out
             .get(&r.product_reference)
-            .map(|p| p.family.clone())
-            .unwrap_or_else(|| r.full_product_name.name.trim().to_string());
+            .map(|p| (p.family.clone(), p.vendor.clone()))
+            .unwrap_or_else(|| (r.full_product_name.name.trim().to_string(), None));
         out.entry(r.full_product_name.product_id.clone())
             .or_insert_with(|| ProductInfo {
                 name: r.full_product_name.name.trim().to_string(),
                 family,
+                vendor,
             });
     }
     out
@@ -287,10 +304,12 @@ fn clip(s: &str) -> String {
 
 /// Parse one CSAF document into advisories, one per vulnerability.
 ///
-/// `source` and `vendor` come from the provider configuration, so vendor
-/// names stay consistent across sources (e.g. "Siemens" rather than
-/// "Siemens ProductCERT").
-pub fn parse(json: &str, source: &str, vendor: &str) -> Result<Vec<Advisory>> {
+/// `vendor` comes from the provider configuration when the publisher is the
+/// vendor itself, so names stay consistent across sources ("Siemens" rather
+/// than "Siemens ProductCERT"). Coordinators such as CISA publish advisories
+/// for many vendors; pass `None` and the vendor is read from the product
+/// tree of each vulnerability's affected products.
+pub fn parse(json: &str, source: &str, vendor: Option<&str>) -> Result<Vec<Advisory>> {
     let doc: Doc = serde_json::from_str(json).context("document is not valid CSAF")?;
     let products = index_products(&doc.product_tree);
 
@@ -344,11 +363,15 @@ pub fn parse(json: &str, source: &str, vendor: &str) -> Result<Vec<Advisory>> {
             .chain(&status.last_affected);
         let mut names = BTreeSet::new();
         let mut families = BTreeSet::new();
+        let mut tree_vendors: BTreeMap<String, usize> = BTreeMap::new();
         for id in affected_ids {
             match products.get(id) {
                 Some(p) => {
                     names.insert(p.name.clone());
                     families.insert(p.family.clone());
+                    if let Some(v) = &p.vendor {
+                        *tree_vendors.entry(v.clone()).or_default() += 1;
+                    }
                 }
                 None => {
                     names.insert(id.clone());
@@ -405,7 +428,16 @@ pub fn parse(json: &str, source: &str, vendor: &str) -> Result<Vec<Advisory>> {
             id,
             source: source.to_string(),
             cves: v.cve.into_iter().collect(),
-            vendor: vendor.to_string(),
+            vendor: match vendor {
+                Some(v) => v.to_string(),
+                // Most common vendor among the affected products.
+                None => tree_vendors
+                    .iter()
+                    .max_by_key(|(_, n)| **n)
+                    .map(|(v, _)| v.clone())
+                    .or_else(|| products.values().find_map(|p| p.vendor.clone()))
+                    .unwrap_or_else(|| "Unknown".into()),
+            },
             product: summarise(families),
             affected_products: names.into_iter().collect(),
             title: v.title.unwrap_or_else(|| doc.document.title.clone()),
@@ -435,7 +467,12 @@ mod tests {
 
     #[test]
     fn cisco_example() {
-        let a = parse(&fixture("cisco-sa-20180328-smi2.json"), "cisco", "Cisco").unwrap();
+        let a = parse(
+            &fixture("cisco-sa-20180328-smi2.json"),
+            "cisco",
+            Some("Cisco"),
+        )
+        .unwrap();
         assert_eq!(a.len(), 1);
         let a = &a[0];
         assert_eq!(a.id, "cisco-sa-20180328-smi2/CVE-2018-0171");
@@ -469,7 +506,7 @@ mod tests {
 
     #[test]
     fn cvss_from_csaf_2_0_scores() {
-        let a = parse(&fixture("bsi-2022-0001.json"), "bsi", "BSI").unwrap();
+        let a = parse(&fixture("bsi-2022-0001.json"), "bsi", Some("BSI")).unwrap();
         assert_eq!(a[0].cvss_score, Some(6.1));
         assert_eq!(a[0].severity, Some(Severity::Medium));
         assert!(!a[0].is_actionable(), "medium severity is not reported");
@@ -478,7 +515,7 @@ mod tests {
 
     #[test]
     fn cvss_from_csaf_2_1_metrics() {
-        let a = parse(&fixture("bsi-2022-0001-csaf21.json"), "bsi", "BSI").unwrap();
+        let a = parse(&fixture("bsi-2022-0001-csaf21.json"), "bsi", Some("BSI")).unwrap();
         assert_eq!(a[0].cvss_score, Some(6.1));
     }
 
@@ -486,7 +523,7 @@ mod tests {
     fn aggregate_severity_fallback_and_relationships() {
         // Red Hat example: no CVSS scores, "Critical" aggregate severity,
         // products defined via relationships, two vulnerabilities.
-        let a = parse(&fixture("rhsa-2021_5186.json"), "redhat", "Red Hat").unwrap();
+        let a = parse(&fixture("rhsa-2021_5186.json"), "redhat", Some("Red Hat")).unwrap();
         assert_eq!(a.len(), 2);
         for adv in &a {
             assert_eq!(adv.cvss_score, None);
@@ -518,7 +555,7 @@ mod tests {
           },
           "vulnerabilities": [{"cve": "CVE-2026-1", "product_status": {"known_affected": ["P1", "P2", "P1-HW"]}}]
         }"#;
-        let a = &parse(doc, "cisco", "Cisco").unwrap()[0];
+        let a = &parse(doc, "cisco", Some("Cisco")).unwrap()[0];
         assert_eq!(
             a.affected_products,
             vec![
@@ -540,9 +577,27 @@ mod tests {
     }
 
     #[test]
+    fn coordinator_document_vendor_from_tree() {
+        // Real CISA ICS advisory (Schneider Electric), parsed without a fixed
+        // vendor: the vendor comes from the product tree.
+        let a = parse(&fixture("cisa-icsa-26-349-04.json"), "cisa-ics", None).unwrap();
+        assert!(!a.is_empty());
+        for adv in &a {
+            assert_eq!(adv.vendor, "Schneider Electric");
+            assert!(adv.id.starts_with("ICSA-26-349-04/"), "{}", adv.id);
+            assert!(
+                adv.affected_products.iter().any(|p| p.contains("Modicon")),
+                "{:?}",
+                adv.affected_products
+            );
+        }
+        assert_eq!(a[0].severity, Some(Severity::Critical));
+    }
+
+    #[test]
     fn rejects_non_csaf() {
-        assert!(parse(r#"{"hello":"world"}"#, "x", "X").is_err());
-        assert!(parse("not json", "x", "X").is_err());
+        assert!(parse(r#"{"hello":"world"}"#, "x", Some("X")).is_err());
+        assert!(parse("not json", "x", Some("X")).is_err());
     }
 
     #[test]

@@ -2,12 +2,13 @@
 //!
 //! Discovery follows the CSAF standard:
 //!
-//! 1. Fetch the provider's `provider-metadata.json`.
+//! 1. Fetch the provider's `provider-metadata.json` (or, for publishers
+//!    that only offer a directory, start from the directory directly).
 //! 2. It lists one or more *distributions*:
 //!    - a **ROLIE feed** (a JSON index with one entry per advisory and its
 //!      last-updated time), used by Siemens, or
 //!    - a **directory** containing `changes.csv` (one line per advisory:
-//!      path and last-updated time, newest first), used by Cisco.
+//!      path and last-updated time, newest first), used by Cisco and CISA.
 //! 3. Pick advisories updated within the last N days and fetch them.
 //! 4. Parse each document with [`crate::csaf::parse`].
 //!
@@ -28,10 +29,20 @@ use serde::Deserialize;
 /// How many documents to download at the same time from one provider.
 const CONCURRENCY: usize = 4;
 
+/// Where a provider's advisory list starts.
+pub enum Discovery {
+    /// A CSAF `provider-metadata.json` listing ROLIE feeds and/or directories.
+    Metadata(&'static str),
+    /// A CSAF directory with `changes.csv` (trailing slash required).
+    Directory(&'static str),
+}
+
 pub struct CsafProvider {
     pub name: &'static str,
-    pub vendor: &'static str,
-    pub metadata_url: &'static str,
+    /// Fixed vendor name for vendor PSIRTs; `None` for coordinators that
+    /// publish for many vendors (the vendor is read from each document).
+    pub vendor: Option<&'static str>,
+    pub discovery: Discovery,
     pub lookback_days: i64,
     pub max_documents: usize,
 }
@@ -40,8 +51,10 @@ impl CsafProvider {
     pub fn siemens(lookback_days: i64) -> Self {
         Self {
             name: "siemens",
-            vendor: "Siemens",
-            metadata_url: "https://cert-portal.siemens.com/productcert/csaf/provider-metadata.json",
+            vendor: Some("Siemens"),
+            discovery: Discovery::Metadata(
+                "https://cert-portal.siemens.com/productcert/csaf/provider-metadata.json",
+            ),
             lookback_days,
             max_documents: 50,
         }
@@ -50,10 +63,28 @@ impl CsafProvider {
     pub fn cisco(lookback_days: i64) -> Self {
         Self {
             name: "cisco",
-            vendor: "Cisco",
-            metadata_url: "https://www.cisco.com/.well-known/csaf/provider-metadata.json",
+            vendor: Some("Cisco"),
+            discovery: Discovery::Metadata(
+                "https://www.cisco.com/.well-known/csaf/provider-metadata.json",
+            ),
             lookback_days,
             max_documents: 50,
+        }
+    }
+
+    /// CISA's ICS advisories: industrial control system and medical device
+    /// advisories for many OT vendors (Schneider Electric, Rockwell
+    /// Automation, ABB, Hitachi Energy, Mitsubishi Electric, …), published
+    /// as CSAF in the `cisagov/CSAF` repository and updated daily.
+    pub fn cisa_ics(lookback_days: i64) -> Self {
+        Self {
+            name: "cisa-ics",
+            vendor: None,
+            discovery: Discovery::Directory(
+                "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/",
+            ),
+            lookback_days,
+            max_documents: 150,
         }
     }
 }
@@ -65,12 +96,23 @@ impl Source for CsafProvider {
     }
 
     async fn fetch(&self, client: &reqwest::Client) -> Result<Vec<Advisory>> {
-        let base = Url::parse(self.metadata_url)?;
-        let metadata: ProviderMetadata = get_json(client, base.as_str()).await?;
-
         // Collect (document URL, last updated) from every public distribution.
         let mut listed = Vec::new();
-        for dist in &metadata.distributions {
+        let (base, distributions) = match self.discovery {
+            Discovery::Metadata(url) => {
+                let base = Url::parse(url)?;
+                let metadata: ProviderMetadata = get_json(client, base.as_str()).await?;
+                (base, metadata.distributions)
+            }
+            Discovery::Directory(url) => (
+                Url::parse(url)?,
+                vec![Distribution {
+                    directory_url: Some(url.to_string()),
+                    rolie: None,
+                }],
+            ),
+        };
+        for dist in &distributions {
             if let Some(rolie) = &dist.rolie {
                 for feed in rolie.feeds.iter().filter(|f| is_public(&f.tlp_label)) {
                     let text = get_text(client, &feed.url).await?;

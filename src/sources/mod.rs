@@ -27,5 +27,6 @@ pub fn all(lookback_days: i64) -> Vec<Box<dyn Source>> {
         Box::new(cisa_kev::CisaKev::default()),
         Box::new(csaf_provider::CsafProvider::siemens(lookback_days)),
         Box::new(csaf_provider::CsafProvider::cisco(lookback_days)),
+        Box::new(csaf_provider::CsafProvider::cisa_ics(lookback_days)),
     ]
 }

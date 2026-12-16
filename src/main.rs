@@ -197,12 +197,33 @@ async fn main() -> Result<()> {
             let inventory = inventory.map(Inventory::load).transpose()?;
             let mut store = Store::open(&db)?;
             let first_run = store.count()? == 0;
-            let before = findings::merge(store.all()?, &store.enrichment()?);
+            let known_sources = store.sources()?;
 
             let client = http_client()?;
             let advisories = fetch_all(&client, &fetch).await?;
             let now = Utc::now();
-            let stats = store.upsert(&advisories, now)?;
+
+            // A source seen for the first time (newly added to UniVM) brings
+            // its whole backlog. Record that as a baseline before taking the
+            // "before" snapshot, so it isn't reported as new.
+            let (baseline, regular): (Vec<Advisory>, Vec<Advisory>) = advisories
+                .into_iter()
+                .partition(|a| !first_run && !known_sources.contains(&a.source));
+            let mut stats = store.upsert(&baseline, now)?;
+            if !baseline.is_empty() {
+                let new_sources: std::collections::BTreeSet<&str> =
+                    baseline.iter().map(|a| a.source.as_str()).collect();
+                eprintln!(
+                    "new source(s) {}: {} records recorded as baseline, not reported",
+                    new_sources.into_iter().collect::<Vec<_>>().join(", "),
+                    baseline.len()
+                );
+            }
+            let before = findings::merge(store.all()?, &store.enrichment()?);
+            let rest = store.upsert(&regular, now)?;
+            stats.inserted += rest.inserted;
+            stats.updated += rest.updated;
+            stats.unchanged += rest.unchanged;
             if !no_enrich {
                 enrich_store(&mut store, &client, now, max_lookups).await?;
             }

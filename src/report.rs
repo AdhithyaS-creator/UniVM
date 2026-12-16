@@ -130,7 +130,7 @@ impl Digest<'_> {
         }
         out.push_str(
             "\n---\n*Posted automatically by [UniVM](https://github.com/AdhithyaS-creator/UniVM). \
-             Sources: CISA KEV, Siemens ProductCERT, Cisco PSIRT; scores from CVE records and FIRST EPSS.*\n",
+             Sources: CISA KEV, CISA ICS advisories, Siemens ProductCERT, Cisco PSIRT; scores from CVE records and FIRST EPSS.*\n",
         );
         out
     }

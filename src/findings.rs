@@ -30,6 +30,23 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 /// preferred over these for descriptive fields.
 const AGGREGATORS: &[&str] = &["cisa-kev"];
 
+/// Sources that publish full advisories on behalf of many vendors (CISA's
+/// ICS advisories). They count as vendor advisories for vendors and products,
+/// but a vendor's own advisory is preferred for descriptive fields.
+const COORDINATORS: &[&str] = &["cisa-ics"];
+
+/// Order for choosing descriptive fields: the vendor's own advisory, then a
+/// coordinator's, then an aggregator's.
+fn source_rank(source: &str) -> u8 {
+    if AGGREGATORS.contains(&source) {
+        2
+    } else if COORDINATORS.contains(&source) {
+        1
+    } else {
+        0
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Finding {
     /// CVE ID, or "source/id" for records without one.
@@ -88,13 +105,8 @@ pub fn merge(records: Vec<Stored>, enrichment: &HashMap<String, Enrichment>) -> 
     let mut out: Vec<Finding> = groups
         .into_iter()
         .map(|(key, mut group)| {
-            // Vendor advisories first, then aggregators; stable within each.
-            group.sort_by_key(|r| {
-                (
-                    AGGREGATORS.contains(&r.advisory.source.as_str()),
-                    r.advisory.source.clone(),
-                )
-            });
+            // Vendor advisories first, then coordinators, then aggregators.
+            group.sort_by_key(|r| (source_rank(&r.advisory.source), r.advisory.source.clone()));
             let primary = &group[0].advisory;
             let is_vendor_record = |r: &&Stored| !AGGREGATORS.contains(&r.advisory.source.as_str());
             let has_vendor_record = group.iter().any(|r| is_vendor_record(&r));
@@ -394,6 +406,21 @@ mod tests {
         );
         let after = merge(kev, &e);
         assert!(changes(&before, &after).is_empty());
+    }
+
+    #[test]
+    fn vendor_advisory_preferred_over_coordinator() {
+        let mut ics = rec("cisa-ics", "ICSA-26-1/CVE-2026-8", Some("CVE-2026-8"));
+        let mut sie = rec("siemens", "SSA-9/CVE-2026-8", Some("CVE-2026-8"));
+        ics.advisory.vendor = "Siemens".into();
+        sie.advisory.vendor = "Siemens".into();
+        let f = &merge(vec![ics, sie], &none())[0];
+        assert_eq!(
+            f.product, "siemens product",
+            "Siemens' own text wins over CISA's copy"
+        );
+        assert_eq!(f.vendors, vec!["Siemens"]);
+        assert_eq!(f.advisory_ids, vec!["ICSA-26-1", "SSA-9"]);
     }
 
     #[test]

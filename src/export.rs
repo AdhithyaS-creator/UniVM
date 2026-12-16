@@ -217,8 +217,8 @@ pub fn rss(findings: &[Finding], site_url: &str, now: DateTime<Utc>) -> String {
         xml(site_url)
     ));
     out.push_str(
-        "  <description>Critical, High and known-exploited vulnerabilities from CISA KEV, Siemens and Cisco, \
-         collected by UniVM.</description>\n",
+        "  <description>Critical, High and known-exploited vulnerabilities from CISA KEV, CISA ICS advisories, \
+         Siemens and Cisco, collected by UniVM.</description>\n",
     );
     out.push_str(&format!(
         "  <lastBuildDate>{}</lastBuildDate>\n",
