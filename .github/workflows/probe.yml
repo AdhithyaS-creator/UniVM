@@ -18,20 +18,21 @@ jobs:
             code=$(curl -sL -A "$UA" -o "probe/$1" -w "%{http_code} %{content_type} %{size_download}" --max-time 30 "$2" || echo "ERR")
             echo "$1 $code $2" | tee -a probe/summary.txt
           }
-          get schneider-csaf https://www.se.com/.well-known/csaf/provider-metadata.json
-          get rockwell-csaf https://www.rockwellautomation.com/.well-known/csaf/provider-metadata.json
-          get abb-csaf https://www.abb.com/.well-known/csaf/provider-metadata.json
-          get fortinet-csaf https://www.fortinet.com/.well-known/csaf/provider-metadata.json
-          get moxa-csaf https://www.moxa.com/.well-known/csaf/provider-metadata.json
-          get fortinet-rss https://filestore.fortinet.com/fortiguard/rss/ir.xml
-          get fortinet-psirt https://www.fortiguard.com/psirt
+          rm -f probe/*
+          get moxa-detail-1 https://www.moxa.com/en/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers
+          get moxa-detail-2 https://www.moxa.com/en/support/product-support/security-advisory/mpsa-267410-cve-2026-46333-ssh-keysign-pwn-vulnerability-in-linux-kernel
           get moxa-list https://www.moxa.com/en/support/product-support/security-advisory/security-advisories-all
-          get rockwell-list https://www.rockwellautomation.com/en-us/trust-center/security-advisories.html
-          get schneider-list https://www.se.com/ww/en/work/support/cybersecurity/security-notifications.jsp
-          get abb-list https://global.abb/group/en/technology/cyber-security/alerts-and-notifications
+          get fortinet-rss https://filestore.fortinet.com/fortiguard/rss/ir.xml
+          get fortinet-csaf-1 https://filestore.fortinet.com/fortiguard/psirt/csaf_concurrent-execution-using-shared-resource-with-improper-synchronization-in-httpd_fg-ir-26-292.json
+          get schneider-changes https://www.se.com/.well-known/csaf/changes.csv
+          head -5 probe/schneider-changes > probe/schneider-changes.head; rm -f probe/schneider-changes
+          f=$(head -1 probe/schneider-changes.head | cut -d, -f1 | tr -d '"')
+          get schneider-doc "https://www.se.com/.well-known/csaf/$f"
           find probe -size +3M -delete
       - name: commit
         run: |
           git config user.name "probe"
           git config user.email "probe@users.noreply.github.com"
           git add probe && git commit -m "probe results" && git push
+
+# run 2
