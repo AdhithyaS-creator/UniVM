@@ -6,6 +6,7 @@
 
 pub mod cisa_kev;
 pub mod csaf_provider;
+pub mod moxa;
 
 use crate::model::Advisory;
 use anyhow::Result;
@@ -28,5 +29,8 @@ pub fn all(lookback_days: i64) -> Vec<Box<dyn Source>> {
         Box::new(csaf_provider::CsafProvider::siemens(lookback_days)),
         Box::new(csaf_provider::CsafProvider::cisco(lookback_days)),
         Box::new(csaf_provider::CsafProvider::cisa_ics(lookback_days)),
+        Box::new(csaf_provider::CsafProvider::schneider(lookback_days)),
+        Box::new(csaf_provider::CsafProvider::fortinet(lookback_days)),
+        Box::new(moxa::Moxa::new(lookback_days)),
     ]
 }

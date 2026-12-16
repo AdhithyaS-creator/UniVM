@@ -35,6 +35,9 @@ pub enum Discovery {
     Metadata(&'static str),
     /// A CSAF directory with `changes.csv` (trailing slash required).
     Directory(&'static str),
+    /// An RSS feed whose items link to CSAF documents (`csaf:link`), as
+    /// Fortinet publishes them.
+    Rss(&'static str),
 }
 
 pub struct CsafProvider {
@@ -67,6 +70,31 @@ impl CsafProvider {
             discovery: Discovery::Metadata(
                 "https://www.cisco.com/.well-known/csaf/provider-metadata.json",
             ),
+            lookback_days,
+            max_documents: 50,
+        }
+    }
+
+    /// Schneider Electric CPCERT (CSAF directory via provider metadata).
+    pub fn schneider(lookback_days: i64) -> Self {
+        Self {
+            name: "schneider",
+            vendor: Some("Schneider Electric"),
+            discovery: Discovery::Metadata(
+                "https://www.se.com/.well-known/csaf/provider-metadata.json",
+            ),
+            lookback_days,
+            max_documents: 50,
+        }
+    }
+
+    /// Fortinet PSIRT: an RSS feed of advisories, each linking to a CSAF
+    /// document.
+    pub fn fortinet(lookback_days: i64) -> Self {
+        Self {
+            name: "fortinet",
+            vendor: Some("Fortinet"),
+            discovery: Discovery::Rss("https://filestore.fortinet.com/fortiguard/rss/ir.xml"),
             lookback_days,
             max_documents: 50,
         }
@@ -111,6 +139,12 @@ impl Source for CsafProvider {
                     rolie: None,
                 }],
             ),
+            Discovery::Rss(url) => {
+                let base = Url::parse(url)?;
+                let text = get_text(client, base.as_str()).await?;
+                listed.extend(parse_rss_csaf_links(&text, &base)?);
+                (base, Vec::new())
+            }
         };
         for dist in &distributions {
             if let Some(rolie) = &dist.rolie {
@@ -262,6 +296,39 @@ pub fn parse_rolie_feed(json: &str, provider: &Url) -> Result<Vec<(Url, DateTime
     Ok(out)
 }
 
+// --- RSS with CSAF links --------------------------------------------------------
+
+const CSAF_RSS_NS: &str = "https://fortiguard.fortinet.com/rss/ns/csaf";
+
+/// List (CSAF document URL, published) from an RSS feed whose items carry a
+/// `csaf:link` element.
+pub fn parse_rss_csaf_links(xml: &str, provider: &Url) -> Result<Vec<(Url, DateTime<Utc>)>> {
+    let doc = roxmltree::Document::parse(xml).context("RSS feed is not valid XML")?;
+    let mut out = Vec::new();
+    for item in doc.descendants().filter(|n| n.has_tag_name("item")) {
+        let link = item
+            .children()
+            .find(|c| {
+                c.tag_name().name() == "link" && c.tag_name().namespace() == Some(CSAF_RSS_NS)
+            })
+            .and_then(|c| c.text());
+        let date = item
+            .children()
+            .find(|c| c.has_tag_name("pubDate"))
+            .and_then(|c| c.text())
+            .and_then(|d| DateTime::parse_from_rfc2822(d.trim()).ok());
+        let (Some(link), Some(date)) = (link, date) else {
+            tracing::warn!("skipping RSS item without a CSAF link or date");
+            continue;
+        };
+        match Url::parse(link.trim()) {
+            Ok(u) if allowed(&u, provider) => out.push((u, date.with_timezone(&Utc))),
+            _ => tracing::warn!(link, "skipping CSAF link outside the provider's host"),
+        }
+    }
+    Ok(out)
+}
+
 // --- changes.csv ---------------------------------------------------------------
 
 /// List (document URL, last updated) from a directory's `changes.csv`.
@@ -383,6 +450,25 @@ not a valid line
             .map(|(u, _)| u.path().to_string())
             .collect();
         assert_eq!(picked, vec!["/b.json", "/c.json"]);
+    }
+
+    #[test]
+    fn fortinet_rss_links() {
+        let xml = include_str!("../../tests/fixtures/fortinet-rss.xml");
+        let base = url("https://filestore.fortinet.com/fortiguard/rss/ir.xml");
+        let docs = parse_rss_csaf_links(xml, &base).unwrap();
+        assert_eq!(docs.len(), 50);
+        assert!(
+            docs.iter()
+                .all(|(u, _)| u.host_str() == Some("filestore.fortinet.com")
+                    && u.path().ends_with(".json"))
+        );
+        // Links on another host are refused.
+        assert!(
+            parse_rss_csaf_links(xml, &url("https://elsewhere.example/feed.xml"))
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]

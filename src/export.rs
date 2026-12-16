@@ -218,7 +218,7 @@ pub fn rss(findings: &[Finding], site_url: &str, now: DateTime<Utc>) -> String {
     ));
     out.push_str(
         "  <description>Critical, High and known-exploited vulnerabilities from CISA KEV, CISA ICS advisories, \
-         Siemens and Cisco, collected by UniVM.</description>\n",
+         Siemens, Cisco, Schneider Electric, Fortinet and Moxa, collected by UniVM.</description>\n",
     );
     out.push_str(&format!(
         "  <lastBuildDate>{}</lastBuildDate>\n",

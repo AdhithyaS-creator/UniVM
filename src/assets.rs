@@ -428,6 +428,25 @@ fn version_verdict(name: &str, asset_product: &str, version: &str) -> Verdict {
         }
     }
 
+    // "v2.3 and earlier", "V1.15 and before", "4.0 or later" (Moxa and others)
+    for i in 0..words.len().saturating_sub(2) {
+        let (v, conj, dir) = (
+            words[i],
+            words[i + 1].to_lowercase(),
+            words[i + 2].to_lowercase(),
+        );
+        let dir = dir.trim_end_matches([',', '.', ')']);
+        if !version_like(v) || !(conj == "and" || conj == "or") {
+            continue;
+        }
+        if matches!(dir, "earlier" | "before" | "prior" | "older" | "below") {
+            return verdict(cmp_versions(version, v) != Ordering::Greater);
+        }
+        if matches!(dir, "later" | "after" | "above" | "higher" | "newer") {
+            return verdict(cmp_versions(version, v) != Ordering::Less);
+        }
+    }
+
     // Ranges "13.8.1 – 13.8.2", "1.0 - 2.0", "1.0 to 2.0"
     for i in 1..words.len().saturating_sub(1) {
         if matches!(words[i], "–" | "-" | "—" | "to")
@@ -870,6 +889,21 @@ mod tests {
             v("RTU500 series CMU Firmware version 13.9.2", "13.9.3"),
             Verdict::NotAffected
         );
+    }
+
+    #[test]
+    fn moxa_phrases() {
+        let v = |n: &str, ver: &str| version_verdict(n, "", ver);
+        let n = "NPort 6100/6200 Series Firmware v2.3 and earlier";
+        assert_eq!(v(n, "2.3"), Verdict::Affected);
+        assert_eq!(v(n, "2.2.1"), Verdict::Affected);
+        assert_eq!(v(n, "2.4"), Verdict::NotAffected);
+        assert_eq!(
+            v("UC-2100 MIL1 V1.15 and before", "1.16"),
+            Verdict::NotAffected
+        );
+        assert_eq!(v("Foo firmware 4.0 or later", "4.1"), Verdict::Affected);
+        assert_eq!(v("Foo firmware 4.0 or later", "3.9"), Verdict::NotAffected);
     }
 
     #[test]

@@ -206,11 +206,29 @@ fn index_products(tree: &ProductTree) -> HashMap<String, ProductInfo> {
         if let Some(p) = &branch.product {
             let leaf = p.name.trim();
             let line = here.name.or(here.family).unwrap_or(leaf);
-            let full = if leaf.contains(line) {
+            let mut full = if leaf.contains(line) {
                 leaf.to_string()
             } else {
                 format!("{line} {leaf}")
             };
+            // Version ranges often live only in the branch name, not the
+            // product name: Siemens "vers:intdot/<3.0.2", Fortinet
+            // "FortiAnalyzer/>=8.0.0|<=8.0.2". Attach them so version
+            // matching can use them.
+            if branch.category == "product_version_range" {
+                let range = branch.name.trim();
+                let range = if range.starts_with("vers:") {
+                    range
+                } else {
+                    range
+                        .split_once('/')
+                        .map(|(_, r)| r.trim())
+                        .unwrap_or(range)
+                };
+                if !range.is_empty() && !full.contains(range) {
+                    full = format!("{full} {range}");
+                }
+            }
             out.insert(
                 p.product_id.clone(),
                 ProductInfo {
@@ -271,10 +289,17 @@ fn summarise(families: BTreeSet<String>) -> String {
 }
 
 /// Parse "2018-03-28T16:00:00Z" (or any RFC 3339 timestamp) to a date.
+/// Some publishers (Fortinet) omit the timezone ("2026-12-09T00:00:00");
+/// the date part is used then.
 fn date_of(ts: &str) -> Option<NaiveDate> {
+    let ts = ts.trim();
     DateTime::parse_from_rfc3339(ts)
         .ok()
         .map(|d| d.date_naive())
+        .or_else(|| {
+            ts.get(..10)
+                .and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok())
+        })
 }
 
 /// Map a CSAF `aggregate_severity` text to a severity, where it uses a
@@ -450,7 +475,48 @@ pub fn parse(json: &str, source: &str, vendor: Option<&str>) -> Result<Vec<Advis
             url: url.clone(),
         });
     }
-    Ok(out)
+    Ok(merge_same_id(out))
+}
+
+/// Some vendors (Fortinet) repeat a CVE once per product within one
+/// document. Records are stored by ID, so combine them instead of letting
+/// one overwrite another: union of products, highest score, all fixes.
+fn merge_same_id(advisories: Vec<Advisory>) -> Vec<Advisory> {
+    let mut merged: Vec<Advisory> = Vec::new();
+    for a in advisories {
+        match merged.iter_mut().find(|m| m.id == a.id) {
+            None => merged.push(a),
+            Some(m) => {
+                for p in a.affected_products {
+                    if !m.affected_products.contains(&p) {
+                        m.affected_products.push(p);
+                    }
+                }
+                m.affected_products.sort();
+                let mut lines: BTreeSet<String> =
+                    m.product.split(", ").map(str::to_string).collect();
+                lines.extend(a.product.split(", ").map(str::to_string));
+                lines.retain(|l| !l.is_empty() && !l.contains(" more"));
+                m.product = summarise(lines);
+                if a.cvss_score > m.cvss_score {
+                    m.cvss_score = a.cvss_score;
+                }
+                m.severity = m.severity.max(a.severity);
+                if let Some(fix) = a.mitigation
+                    && !m
+                        .mitigation
+                        .as_deref()
+                        .is_some_and(|x| x.contains(fix.as_str()))
+                {
+                    m.mitigation = Some(clip(&match m.mitigation.take() {
+                        Some(x) => format!("{x}\n{fix}"),
+                        None => fix,
+                    }));
+                }
+            }
+        }
+    }
+    merged
 }
 
 #[cfg(test)]
@@ -591,6 +657,62 @@ mod tests {
                 adv.affected_products
             );
         }
+        assert_eq!(a[0].severity, Some(Severity::Critical));
+    }
+
+    #[test]
+    fn fortinet_repeated_cve_and_branch_ranges() {
+        // Real Fortinet document: one CVE listed once per product, with the
+        // affected ranges only in product_version_range branch names.
+        let a = parse(
+            &fixture("fortinet-fg-ir-26-292.json"),
+            "fortinet",
+            Some("Fortinet"),
+        )
+        .unwrap();
+        assert_eq!(
+            a.len(),
+            1,
+            "one record per CVE: {:?}",
+            a.iter().map(|x| &x.id).collect::<Vec<_>>()
+        );
+        let a = &a[0];
+        assert!(
+            a.affected_products
+                .contains(&"FortiAnalyzer >=8.0.0|<=8.0.2".to_string()),
+            "{:?}",
+            a.affected_products
+        );
+        assert!(
+            a.affected_products
+                .iter()
+                .any(|p| p.starts_with("FortiManager Cloud"))
+        );
+        assert!(
+            a.product.contains("FortiAnalyzer") && a.product.contains("FortiManager"),
+            "{}",
+            a.product
+        );
+        assert_eq!(a.severity, Some(Severity::High));
+        assert!(a.mitigation.as_deref().unwrap().contains("FortiManager"));
+        assert_eq!(
+            a.published,
+            NaiveDate::from_ymd_opt(2026, 12, 9),
+            "timestamp without timezone"
+        );
+    }
+
+    #[test]
+    fn schneider_document() {
+        let a = parse(
+            &fixture("schneider-sevd-2026-341-01.json"),
+            "schneider",
+            Some("Schneider Electric"),
+        )
+        .unwrap();
+        assert!(!a.is_empty());
+        assert_eq!(a[0].vendor, "Schneider Electric");
+        assert!(a[0].id.starts_with("SEVD-2026-341-01/"));
         assert_eq!(a[0].severity, Some(Severity::Critical));
     }
 

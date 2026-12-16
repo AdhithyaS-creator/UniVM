@@ -7,7 +7,7 @@
 
 UniVM collects security advisories from IT and OT (operational technology) vendors, converts them into one common format, and reports the ones that need action: **Critical and High severity issues, and anything known to be exploited in the wild**.
 
-> **Status:** runs automatically every 6 hours on GitHub Actions, posts new alerts as [issues](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert), and publishes a [dashboard](https://adhithyas-creator.github.io/UniVM/) and [RSS feed](https://adhithyas-creator.github.io/UniVM/feed.xml). Sources: CISA KEV, CISA ICS advisories (dozens of OT vendors), Siemens, Cisco; enrichment: CVE records and EPSS.
+> **Status:** runs automatically every 6 hours on GitHub Actions, posts new alerts as [issues](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert), and publishes a [dashboard](https://adhithyas-creator.github.io/UniVM/) and [RSS feed](https://adhithyas-creator.github.io/UniVM/feed.xml). Sources: CISA KEV, CISA ICS advisories (dozens of OT vendors), Siemens, Cisco, Schneider Electric, Fortinet, and Moxa (HTML scraper); enrichment: CVE records and EPSS.
 
 [![UniVM dashboard](https://adhithyas-creator.github.io/UniVM/screenshot.png)](https://adhithyas-creator.github.io/UniVM/)
 
@@ -25,7 +25,9 @@ flowchart LR
         KEV["CISA KEV<br/>(JSON)"]
         ICS["CISA ICS advisories<br/>(CSAF · many OT vendors)"]
         SIE["Siemens<br/>(CSAF · ROLIE feed)"]
-        CIS["Cisco<br/>(CSAF · changes.csv)"]
+        CIS["Cisco · Schneider<br/>(CSAF · changes.csv)"]
+        FTN["Fortinet<br/>(RSS → CSAF)"]
+        MOX["Moxa<br/>(HTML scraper)"]
     end
     subgraph UniVM
         COL["Collectors<br/>retry · backoff · size cap<br/>HTTPS same-host checks"]
@@ -40,7 +42,7 @@ flowchart LR
         WEB["Dashboard<br/>(GitHub Pages)"]
         RSS["RSS feed"]
     end
-    KEV & ICS & SIE & CIS --> COL --> NORM --> DB --> MERGE
+    KEV & ICS & SIE & CIS & FTN & MOX --> COL --> NORM --> DB --> MERGE
     ENR <--> DB
     MERGE --> ISS & MAIL & WEB & RSS
 ```
@@ -61,6 +63,17 @@ Most large vendors now publish advisories in **CSAF** (Common Security Advisory 
 4. Parse each document: resolve product IDs through the product tree into readable names, take the highest CVSS score, and order remediations as fix → mitigation → workaround. For coordinators that publish for many vendors (CISA), the vendor is read from each document's product tree; when a vendor's own advisory and CISA's copy cover the same CVE, the vendor's text is preferred.
 
 Safety checks: only public (TLP:WHITE/CLEAR) feeds are read, and document URLs must be HTTPS on the vendor's own host, so a tampered feed can't send UniVM to other servers. A vendor whose feed suddenly lists nothing is reported as an error, not as "no advisories".
+
+## Scraping vendors without CSAF
+
+Not every vendor publishes machine-readable advisories. Moxa (industrial networking) only has web pages, so UniVM scrapes them:
+
+1. The advisory list page: a table of the newest advisories (ID, title, last updated).
+2. Each recent advisory page: a summary block (ID, release date), a **Vulnerability Scoring Details** table (CVE, CVSS, severity) and an **Affected Products and Solutions** table (product series, affected versions such as "Firmware v2.3 and earlier", fix).
+
+**Layout-change detection.** A scraper that silently returns nothing after a site redesign is worse than no scraper. Every page is checked for those landmarks; a missing one is an error naming what's missing ("no vulnerability scoring table"), the advisory is skipped, and if *every* page fails the source fails, which shows up as a warning on the scheduled run. Tables are found by what their headers say (case-insensitive), not by position, so reordered columns or capitalisation changes don't break parsing. Tests mutate saved real pages (renamed headings, removed tables) to check that each change is detected.
+
+Some vendors that look like scraping targets turned out not to need it: Schneider Electric publishes CSAF, and Fortinet's RSS feed links to a CSAF document per advisory. Vendors that block automated access (Rockwell Automation) or didn't respond (ABB) are covered through CISA's ICS advisories instead of working around their blocking.
 
 ## Storage and findings
 
@@ -132,7 +145,7 @@ Each finding's affected-product names are compared with each asset in three laye
 
 1. **Exact**: one of the asset's identifiers (e.g. a Siemens order number) appears in the vendor's product name. If the asset has identifiers and the vendor names a *different* order number, it's a different hardware variant and doesn't match.
 2. **Likely**: same vendor, and after removing filler words and the vendor name, one product name's words are contained in the other's. This covers both specific entries ("SCALANCE XR552-12M (…)") and generic ones (CISA's "Windows" for an asset "Windows Server 2022").
-3. **Version**: if the asset's version is given, the vendor's version conditions are checked, in every notation seen in real advisories: comparators (`< V4.2`, `>= V3.1.7`, `: <=10.97.3`), branch ranges (`V3.20 < V3.20.17.1`), [VERS](https://github.com/package-url/vers-spec) (`vers:intdot/>=7.80|<11.0`, `vers:all/*`), "Versions prior to 2.36.3", "versions 13.8.1 – 13.8.2", "All versions", `< V17 Update 9`, and explicit versions (`Cisco IOS XE Software 16.7.1`, `NX-OS 10.6(3)`). Advisories that clearly don't apply to that version are dropped.
+3. **Version**: if the asset's version is given, the vendor's version conditions are checked, in every notation seen in real advisories: comparators (`< V4.2`, `>= V3.1.7`, `: <=10.97.3`), branch ranges (`V3.20 < V3.20.17.1`), [VERS](https://github.com/package-url/vers-spec) (`vers:intdot/>=7.80|<11.0`, `vers:all/*`), "Versions prior to 2.36.3", "versions 13.8.1 – 13.8.2", "v2.3 and earlier", "4.0 or later", "All versions", `< V17 Update 9`, and explicit versions (`Cisco IOS XE Software 16.7.1`, `NX-OS 10.6(3)`). Advisories that clearly don't apply to that version are dropped.
 
 Matches are labelled honestly: "likely" or "confirm version" means a human should check, for example when CISA's generic name "IOS" could mean classic IOS or IOS XE.
 
@@ -188,6 +201,9 @@ Set `RUST_LOG=univm=debug` for more detail.
 | CISA Known Exploited Vulnerabilities | JSON | ✅ Working |
 | Siemens ProductCERT | CSAF (ROLIE feed) | ✅ Working |
 | Cisco PSIRT | CSAF (directory + `changes.csv`) | ✅ Working |
+| Schneider Electric CPCERT | CSAF (directory + `changes.csv`) | ✅ Working |
+| Fortinet PSIRT | RSS feed linking to CSAF documents | ✅ Working |
+| Moxa | **HTML scraper** (no machine-readable feed) | ✅ Working |
 | CISA ICS advisories: Schneider Electric, Rockwell Automation, ABB, Hitachi Energy, Mitsubishi Electric, Johnson Controls, WAGO, medical devices and more | CSAF (directory in [`cisagov/CSAF`](https://github.com/cisagov/CSAF)) | ✅ Working |
 | CVE records (CVSS enrichment) | CVE JSON 5 via `cvelistV5` | ✅ Working |
 | FIRST EPSS (exploit probability) | API | ✅ Working |
@@ -209,7 +225,7 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] Retries with backoff, response size cap, HTTPS-only redirects
 - [x] Supply-chain hardening: SHA-pinned actions, cargo-audit, Dependabot
 - [x] CISA ICS advisories: dozens of OT vendors via CSAF
-- [ ] HTML/PDF scrapers with layout-change detection for vendors without structured feeds
+- [x] Schneider Electric (CSAF), Fortinet (RSS → CSAF), Moxa (HTML scraper with layout-change detection)
 
 ## Development
 
