@@ -264,6 +264,15 @@ impl Store {
         Ok(())
     }
 
+    /// Sources that have stored at least one record.
+    pub fn sources(&self) -> Result<std::collections::BTreeSet<String>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT DISTINCT source FROM advisories")?;
+        let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
     pub fn count(&self) -> Result<usize> {
         Ok(self
             .conn
@@ -338,6 +347,24 @@ mod tests {
             stored_a.first_seen,
             t(1),
             "first_seen must not move on update"
+        );
+    }
+
+    #[test]
+    fn lists_sources() {
+        let mut s = Store::in_memory().unwrap();
+        assert!(s.sources().unwrap().is_empty());
+        s.upsert(
+            &[
+                adv("a", "CVE-2026-1", Severity::High),
+                adv("b", "CVE-2026-2", Severity::High),
+            ],
+            t(1),
+        )
+        .unwrap();
+        assert_eq!(
+            s.sources().unwrap().into_iter().collect::<Vec<_>>(),
+            vec!["a", "b"]
         );
     }
 

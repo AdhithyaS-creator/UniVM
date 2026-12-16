@@ -100,7 +100,7 @@ After each run, findings that need attention (NEW, NOW EXPLOITED, SEVERITY UP) g
 - **GitHub issues.** The scheduled workflow posts the digest as an issue labelled [`univm-alert`](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert). Watch the repository to receive them by email from GitHub.
 - **Email (optional).** Set the SMTP environment variables below and pass `--email`. In GitHub Actions, add them as repository secrets; without them email is simply skipped.
 
-The first run with an empty database only records a **baseline** and sends nothing; otherwise the first digest would list thousands of existing issues.
+The first run with an empty database only records a **baseline** and sends nothing; otherwise the first digest would list thousands of existing issues. The same applies when a new source is added later: its existing advisories become part of the baseline, and only what it publishes afterwards is reported.
 
 Digest text comes from third-party feeds, so it is treated as untrusted: Markdown is escaped (no injected links, images or broken tables), `@mentions` are neutralised so a feed can't ping GitHub users, only HTTPS links are kept, and length is capped.
 
