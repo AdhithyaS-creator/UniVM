@@ -289,10 +289,17 @@ fn summarise(families: BTreeSet<String>) -> String {
 }
 
 /// Parse "2018-03-28T16:00:00Z" (or any RFC 3339 timestamp) to a date.
+/// Some publishers (Fortinet) omit the timezone ("2026-12-09T00:00:00");
+/// the date part is used then.
 fn date_of(ts: &str) -> Option<NaiveDate> {
+    let ts = ts.trim();
     DateTime::parse_from_rfc3339(ts)
         .ok()
         .map(|d| d.date_naive())
+        .or_else(|| {
+            ts.get(..10)
+                .and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok())
+        })
 }
 
 /// Map a CSAF `aggregate_severity` text to a severity, where it uses a
@@ -688,6 +695,11 @@ mod tests {
         );
         assert_eq!(a.severity, Some(Severity::High));
         assert!(a.mitigation.as_deref().unwrap().contains("FortiManager"));
+        assert_eq!(
+            a.published,
+            NaiveDate::from_ymd_opt(2026, 12, 9),
+            "timestamp without timezone"
+        );
     }
 
     #[test]

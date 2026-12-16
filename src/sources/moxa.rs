@@ -176,6 +176,14 @@ pub fn parse_list(html: &str, base: &Url) -> Result<Vec<ListEntry>> {
     Ok(out)
 }
 
+/// Phrases Moxa uses when a third-party CVE doesn't affect its products.
+const NOT_AFFECTED: &[&str] = &[
+    "none of our products are affected",
+    "no moxa products are affected",
+    "moxa products are not affected",
+    "our products are not affected",
+];
+
 fn severity_word(s: &str) -> Option<Severity> {
     match s.trim().to_ascii_lowercase().as_str() {
         "critical" => Some(Severity::Critical),
@@ -240,6 +248,25 @@ pub fn parse_advisory(html: &str, url: &str) -> Result<Vec<Advisory>> {
 
     let tables: Vec<(ElementRef, Vec<String>)> =
         doc.select(&sel("table")).map(|t| (t, headers(t))).collect();
+
+    // "Response" notices for third-party CVEs that state no Moxa product is
+    // affected have no scoring or products table. That's not a layout
+    // change: return nothing, quietly.
+    let has_scoring = tables
+        .iter()
+        .any(|(_, h)| column(h, "cve").is_some() && column(h, "base score").is_some());
+    if !has_scoring {
+        let body = doc
+            .select(&sel("div.text-editor"))
+            .map(text)
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase();
+        if NOT_AFFECTED.iter().any(|p| body.contains(p)) {
+            tracing::debug!(%id, "notice: no Moxa products affected");
+            return Ok(Vec::new());
+        }
+    }
 
     // Scoring table: CVE ID + Base Score (+ Severity).
     let (scoring, sh) = tables
@@ -476,6 +503,20 @@ mod tests {
         // List page without the table.
         let base = Url::parse(LIST_URL).unwrap();
         assert!(parse_list("<html><body>Maintenance</body></html>", &base).is_err());
+    }
+
+    #[test]
+    fn not_affected_notice_is_not_a_layout_change() {
+        let html = r#"<html><body>
+          <h3 class="module-block__title">Moxa's Response Regarding CVE-2026-114938 (Java4Shell)</h3>
+          <ul class="module-block__details"><li>Security Advisory ID: MPSA-260003</li><li>Release Date: Nov 24, 2026</li></ul>
+          <div class="text-editor"><p>After investigation, none of our products are affected by this vulnerability.</p>
+          <table><thead><tr><th>VERSION</th><th>DESCRIPTION</th><th>RELEASE DATE</th></tr></thead></table></div>
+        </body></html>"#;
+        assert!(parse_advisory(html, "u").unwrap().is_empty());
+        // Without that statement, the same page is a layout problem.
+        let broken = html.replace("none of our products are affected", "see below");
+        assert!(parse_advisory(&broken, "u").is_err());
     }
 
     #[test]
