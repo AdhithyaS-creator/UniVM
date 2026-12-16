@@ -1,0 +1,37 @@
+name: probe (temporary)
+on:
+  push:
+    branches: [scrapers]
+    paths: [".github/workflows/probe.yml"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: fetch candidates
+        run: |
+          mkdir -p probe
+          UA="univm/0.1 (+https://github.com/AdhithyaS-creator/UniVM)"
+          get() { # name url
+            code=$(curl -sL -A "$UA" -o "probe/$1" -w "%{http_code} %{content_type} %{size_download}" --max-time 30 "$2" || echo "ERR")
+            echo "$1 $code $2" | tee -a probe/summary.txt
+          }
+          get schneider-csaf https://www.se.com/.well-known/csaf/provider-metadata.json
+          get rockwell-csaf https://www.rockwellautomation.com/.well-known/csaf/provider-metadata.json
+          get abb-csaf https://www.abb.com/.well-known/csaf/provider-metadata.json
+          get fortinet-csaf https://www.fortinet.com/.well-known/csaf/provider-metadata.json
+          get moxa-csaf https://www.moxa.com/.well-known/csaf/provider-metadata.json
+          get fortinet-rss https://filestore.fortinet.com/fortiguard/rss/ir.xml
+          get fortinet-psirt https://www.fortiguard.com/psirt
+          get moxa-list https://www.moxa.com/en/support/product-support/security-advisory/security-advisories-all
+          get rockwell-list https://www.rockwellautomation.com/en-us/trust-center/security-advisories.html
+          get schneider-list https://www.se.com/ww/en/work/support/cybersecurity/security-notifications.jsp
+          get abb-list https://global.abb/group/en/technology/cyber-security/alerts-and-notifications
+          find probe -size +3M -delete
+      - name: commit
+        run: |
+          git config user.name "probe"
+          git config user.email "probe@users.noreply.github.com"
+          git add probe && git commit -m "probe results" && git push
