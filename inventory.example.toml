@@ -6,7 +6,7 @@
 #
 # Fields per asset:
 #   name         unique label shown in alerts
-#   vendor       must match the vendor name UniVM uses (e.g. "Siemens", "Cisco", "Microsoft")
+#   vendor       must match the vendor name UniVM uses (e.g. "Siemens", "Cisco", "Schneider Electric", "Microsoft")
 #   product      product name as the vendor writes it (`univm products --vendor X` lists them)
 #   ids          optional exact identifiers, e.g. Siemens order numbers (MLFB); best precision
 #   version      optional installed version; lets UniVM drop advisories that don't apply
@@ -57,6 +57,29 @@ vendor = "Siemens"
 product = "RUGGEDCOM APE1808"
 location = "OT/IT boundary"
 criticality = "high"
+
+[[asset]]
+name = "Pump station controller"
+vendor = "Schneider Electric"
+product = "Modicon M262"
+version = "5.2"
+location = "Pump station"
+criticality = "high"
+
+[[asset]]
+name = "Substation RTU"
+vendor = "Hitachi Energy"
+product = "RTU500 series CMU Firmware"
+version = "13.8.2"
+location = "Main substation"
+criticality = "high"
+
+[[asset]]
+name = "PLC engineering workstation"
+vendor = "Mitsubishi Electric"
+product = "GX Works3"
+location = "Engineering office"
+criticality = "medium"
 
 [[asset]]
 name = "Energy monitoring"

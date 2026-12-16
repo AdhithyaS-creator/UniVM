@@ -7,7 +7,7 @@
 
 UniVM collects security advisories from IT and OT (operational technology) vendors, converts them into one common format, and reports the ones that need action: **Critical and High severity issues, and anything known to be exploited in the wild**.
 
-> **Status:** runs automatically every 6 hours on GitHub Actions, posts new alerts as [issues](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert), and publishes a [dashboard](https://adhithyas-creator.github.io/UniVM/) and [RSS feed](https://adhithyas-creator.github.io/UniVM/feed.xml). Sources: CISA KEV, Siemens, Cisco; enrichment: CVE records and EPSS.
+> **Status:** runs automatically every 6 hours on GitHub Actions, posts new alerts as [issues](https://github.com/AdhithyaS-creator/UniVM/issues?q=label%3Aunivm-alert), and publishes a [dashboard](https://adhithyas-creator.github.io/UniVM/) and [RSS feed](https://adhithyas-creator.github.io/UniVM/feed.xml). Sources: CISA KEV, CISA ICS advisories (dozens of OT vendors), Siemens, Cisco; enrichment: CVE records and EPSS.
 
 [![UniVM dashboard](https://adhithyas-creator.github.io/UniVM/screenshot.png)](https://adhithyas-creator.github.io/UniVM/)
 
@@ -23,6 +23,7 @@ OT systems often can't be patched quickly, so teams need to know early which adv
 flowchart LR
     subgraph Sources
         KEV["CISA KEV<br/>(JSON)"]
+        ICS["CISA ICS advisories<br/>(CSAF · many OT vendors)"]
         SIE["Siemens<br/>(CSAF · ROLIE feed)"]
         CIS["Cisco<br/>(CSAF · changes.csv)"]
     end
@@ -39,7 +40,7 @@ flowchart LR
         WEB["Dashboard<br/>(GitHub Pages)"]
         RSS["RSS feed"]
     end
-    KEV & SIE & CIS --> COL --> NORM --> DB --> MERGE
+    KEV & ICS & SIE & CIS --> COL --> NORM --> DB --> MERGE
     ENR <--> DB
     MERGE --> ISS & MAIL & WEB & RSS
 ```
@@ -55,9 +56,9 @@ flowchart LR
 Most large vendors now publish advisories in **CSAF** (Common Security Advisory Framework), an OASIS standard JSON format. UniVM discovers and reads them the standard way:
 
 1. Fetch the vendor's `provider-metadata.json`.
-2. Follow its distribution: a **ROLIE feed** (Siemens) or a **directory with `changes.csv`** (Cisco). Both list every advisory with its last-updated time.
+2. Follow its distribution: a **ROLIE feed** (Siemens) or a **directory with `changes.csv`** (Cisco, CISA). Both list every advisory with its last-updated time.
 3. Download advisories updated in the last N days (`--days`, default 30), a few at a time.
-4. Parse each document: resolve product IDs through the product tree into readable names, take the highest CVSS score, and order remediations as fix → mitigation → workaround.
+4. Parse each document: resolve product IDs through the product tree into readable names, take the highest CVSS score, and order remediations as fix → mitigation → workaround. For coordinators that publish for many vendors (CISA), the vendor is read from each document's product tree; when a vendor's own advisory and CISA's copy cover the same CVE, the vendor's text is preferred.
 
 Safety checks: only public (TLP:WHITE/CLEAR) feeds are read, and document URLs must be HTTPS on the vendor's own host, so a tampered feed can't send UniVM to other servers. A vendor whose feed suddenly lists nothing is reported as an error, not as "no advisories".
 
@@ -131,7 +132,7 @@ Each finding's affected-product names are compared with each asset in three laye
 
 1. **Exact**: one of the asset's identifiers (e.g. a Siemens order number) appears in the vendor's product name. If the asset has identifiers and the vendor names a *different* order number, it's a different hardware variant and doesn't match.
 2. **Likely**: same vendor, and after removing filler words and the vendor name, one product name's words are contained in the other's. This covers both specific entries ("SCALANCE XR552-12M (…)") and generic ones (CISA's "Windows" for an asset "Windows Server 2022").
-3. **Version**: if the asset's version is given, the vendor's version conditions are checked: Siemens-style ranges (`< V4.2`, `>= V3.1.7`, `V3.20 < V3.20.17.1`, `< V17 Update 9`, `All versions`) and Cisco-style explicit versions (`Cisco IOS XE Software 16.7.1`, `NX-OS 10.6(3)`). Advisories that clearly don't apply to that version are dropped.
+3. **Version**: if the asset's version is given, the vendor's version conditions are checked, in every notation seen in real advisories: comparators (`< V4.2`, `>= V3.1.7`, `: <=10.97.3`), branch ranges (`V3.20 < V3.20.17.1`), [VERS](https://github.com/package-url/vers-spec) (`vers:intdot/>=7.80|<11.0`, `vers:all/*`), "Versions prior to 2.36.3", "versions 13.8.1 – 13.8.2", "All versions", `< V17 Update 9`, and explicit versions (`Cisco IOS XE Software 16.7.1`, `NX-OS 10.6(3)`). Advisories that clearly don't apply to that version are dropped.
 
 Matches are labelled honestly: "likely" or "confirm version" means a human should check, for example when CISA's generic name "IOS" could mean classic IOS or IOS XE.
 
@@ -187,6 +188,7 @@ Set `RUST_LOG=univm=debug` for more detail.
 | CISA Known Exploited Vulnerabilities | JSON | ✅ Working |
 | Siemens ProductCERT | CSAF (ROLIE feed) | ✅ Working |
 | Cisco PSIRT | CSAF (directory + `changes.csv`) | ✅ Working |
+| CISA ICS advisories: Schneider Electric, Rockwell Automation, ABB, Hitachi Energy, Mitsubishi Electric, Johnson Controls, WAGO, medical devices and more | CSAF (directory in [`cisagov/CSAF`](https://github.com/cisagov/CSAF)) | ✅ Working |
 | CVE records (CVSS enrichment) | CVE JSON 5 via `cvelistV5` | ✅ Working |
 | FIRST EPSS (exploit probability) | API | ✅ Working |
 
@@ -206,6 +208,7 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] Asset-inventory matching: order numbers, product names and version ranges
 - [x] Retries with backoff, response size cap, HTTPS-only redirects
 - [x] Supply-chain hardening: SHA-pinned actions, cargo-audit, Dependabot
+- [x] CISA ICS advisories: dozens of OT vendors via CSAF
 - [ ] HTML/PDF scrapers with layout-change detection for vendors without structured feeds
 
 ## Development

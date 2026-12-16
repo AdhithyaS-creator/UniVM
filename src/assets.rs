@@ -259,37 +259,192 @@ enum Verdict {
     Unknown,
 }
 
-/// Interpret version information in a vendor product name for `version`.
-fn version_verdict(name: &str, asset_product: &str, version: &str) -> Verdict {
-    let lower = name.to_lowercase();
-    if lower.contains("all versions") {
-        return Verdict::Affected;
-    }
-    // Siemens style: optional branch "V3.20" then "< V3.20.17.1", or ">= V3.1.7", "<= V2".
-    if let Some(pos) = name.find(['<', '>']) {
-        let (before, cond) = name.split_at(pos);
-        let (op, rest) = if let Some(r) = cond.strip_prefix(">=") {
-            (">=", r)
-        } else if let Some(r) = cond.strip_prefix("<=") {
-            ("<=", r)
-        } else if let Some(r) = cond.strip_prefix('<') {
-            ("<", r)
-        } else {
-            (">", &cond[1..])
-        };
-        let Some(bound) = rest.split_whitespace().next() else {
-            return Verdict::Unknown;
-        };
-        // Include "Update N" / "SP N" that follows the bound ("< V17 Update 9").
+/// One version constraint, e.g. `< 4.2` or `= 16.7.1`.
+#[derive(Debug, Clone, PartialEq)]
+enum Bound {
+    Lt(String),
+    Le(String),
+    Gt(String),
+    Ge(String),
+    Eq(String),
+}
+
+fn version_like(w: &str) -> bool {
+    let w = w.trim_start_matches(['v', 'V']);
+    w.starts_with(|c: char| c.is_ascii_digit())
+}
+
+/// Parse comparator lists such as `<4.2`, `>=10.97|<=10.97.2`,
+/// `< V17 Update 9` or `>= V3.1.7`. Parts are separated by `|` or `,`.
+fn parse_bounds(expr: &str) -> Vec<Bound> {
+    let mut out = Vec::new();
+    for part in expr.split(['|', ',']) {
+        let part = part.trim();
+        let (op, rest) = [
+            ("<=", 0),
+            (">=", 1),
+            ("!=", 2),
+            ("<", 3),
+            (">", 4),
+            ("=", 5),
+        ]
+        .iter()
+        .find_map(|(op, k)| part.strip_prefix(op).map(|r| (*k, r)))
+        .unwrap_or((6, part));
         let mut words = rest.split_whitespace();
-        let mut bound = bound.to_string();
-        words.next();
+        let Some(first) = words.next() else { continue };
+        if !version_like(first) {
+            continue;
+        }
+        let mut v = first.to_string();
+        // "< V17 Update 9", "< V2.0 SP1"
         if let (Some(w), Some(n)) = (words.next(), words.next())
             && matches!(w.to_lowercase().as_str(), "update" | "sp")
             && n.chars().all(|c| c.is_ascii_digit())
         {
-            bound = format!("{bound} {w} {n}");
+            v = format!("{v} {w} {n}");
         }
+        out.push(match op {
+            0 => Bound::Le(v),
+            1 => Bound::Ge(v),
+            2 => continue, // "!=" exclusions are rare; ignore
+            3 => Bound::Lt(v),
+            4 => Bound::Gt(v),
+            _ => Bound::Eq(v),
+        });
+    }
+    out
+}
+
+/// Does `version` fall in the ranges described by `bounds`?
+///
+/// Follows the VERS idea: a lower bound followed by an upper bound forms one
+/// interval; a lone upper bound is open below, a lone lower bound open
+/// above; `=` is an exact version. Matching any interval means affected.
+fn in_bounds(version: &str, bounds: &[Bound]) -> bool {
+    let cmp = |b: &str| cmp_versions(version, b);
+    let lower_ok = |b: &Bound| match b {
+        Bound::Gt(x) => cmp(x) == Ordering::Greater,
+        Bound::Ge(x) => cmp(x) != Ordering::Less,
+        _ => true,
+    };
+    let upper_ok = |b: &Bound| match b {
+        Bound::Lt(x) => cmp(x) == Ordering::Less,
+        Bound::Le(x) => cmp(x) != Ordering::Greater,
+        _ => true,
+    };
+    let mut i = 0;
+    while i < bounds.len() {
+        match &bounds[i] {
+            Bound::Eq(x) => {
+                if same_version(version, x) {
+                    return true;
+                }
+                i += 1;
+            }
+            lo @ (Bound::Gt(_) | Bound::Ge(_)) => {
+                if let Some(hi @ (Bound::Lt(_) | Bound::Le(_))) = bounds.get(i + 1) {
+                    if lower_ok(lo) && upper_ok(hi) {
+                        return true;
+                    }
+                    i += 2;
+                } else {
+                    if lower_ok(lo) {
+                        return true;
+                    }
+                    i += 1;
+                }
+            }
+            hi => {
+                if upper_ok(hi) {
+                    return true;
+                }
+                i += 1;
+            }
+        }
+    }
+    false
+}
+
+/// Interpret version information in a vendor product name for `version`.
+///
+/// Handles the notations seen in real advisories:
+/// - "All versions", `vers:all/*`
+/// - VERS (`vers:intdot/<4.2`, `vers:intdot/>=7.80|<11.0`)
+/// - "Versions prior to 2.36.3", "before 1.2"
+/// - ranges "versions 13.8.1 – 13.8.2"
+/// - comparators (`< V4.2`, `>= V3.1.7`, `: <=10.97.3`,
+///   `>=10.97|<=10.97.2`, `< V17 Update 9`), including Siemens branch
+///   prefixes ("WinCC OA V3.20 < V3.20.17.1" covers only 3.20.x)
+/// - explicit versions (Cisco "IOS XE Software 16.7.1"), with "11.1 All"
+///   meaning the whole 11.1 branch
+fn version_verdict(name: &str, asset_product: &str, version: &str) -> Verdict {
+    let lower = name.to_lowercase();
+    let verdict = |hit: bool| {
+        if hit {
+            Verdict::Affected
+        } else {
+            Verdict::NotAffected
+        }
+    };
+
+    if lower.contains("all versions") || lower.contains("vers:all/") || lower.contains("vers:*/") {
+        return Verdict::Affected;
+    }
+
+    // VERS: "vers:<scheme>/<constraints>"
+    if let Some(pos) = lower.find("vers:") {
+        let rest = &name[pos + 5..];
+        if let Some(slash) = rest.find('/') {
+            let expr = rest[slash + 1..].split_whitespace().next().unwrap_or("");
+            let bounds = parse_bounds(expr);
+            if !bounds.is_empty() {
+                return verdict(in_bounds(version, &bounds));
+            }
+        }
+        return Verdict::Unknown;
+    }
+
+    let words: Vec<&str> = name.split_whitespace().collect();
+
+    // "prior to X" / "before X"
+    for (i, w) in words.iter().enumerate() {
+        let w = w.to_lowercase();
+        let next = if w == "prior"
+            && words
+                .get(i + 1)
+                .is_some_and(|t| t.eq_ignore_ascii_case("to"))
+        {
+            words.get(i + 2)
+        } else if w == "before" {
+            words.get(i + 1)
+        } else {
+            None
+        };
+        if let Some(v) = next.filter(|v| version_like(v)) {
+            return verdict(
+                cmp_versions(version, v.trim_end_matches([',', ')'])) == Ordering::Less,
+            );
+        }
+    }
+
+    // Ranges "13.8.1 – 13.8.2", "1.0 - 2.0", "1.0 to 2.0"
+    for i in 1..words.len().saturating_sub(1) {
+        if matches!(words[i], "–" | "-" | "—" | "to")
+            && version_like(words[i - 1])
+            && version_like(words[i + 1])
+        {
+            let (lo, hi) = (words[i - 1], words[i + 1].trim_end_matches([',', ')']));
+            return verdict(
+                cmp_versions(version, lo) != Ordering::Less
+                    && cmp_versions(version, hi) != Ordering::Greater,
+            );
+        }
+    }
+
+    // Comparators anywhere in the name.
+    if let Some(pos) = name.find(['<', '>']) {
+        let (before, expr) = name.split_at(pos);
         // A branch prefix like "SIMATIC WinCC OA V3.20 < V3.20.17.1" means the
         // entry only covers 3.20.x.
         if let Some(branch) = before
@@ -303,19 +458,13 @@ fn version_verdict(name: &str, asset_product: &str, version: &str) -> Verdict {
                 return Verdict::NotAffected;
             }
         }
-        let ord = cmp_versions(version, &bound);
-        let hit = match op {
-            "<" => ord == Ordering::Less,
-            "<=" => ord != Ordering::Greater,
-            ">=" => ord != Ordering::Less,
-            _ => ord == Ordering::Greater,
-        };
-        return if hit {
-            Verdict::Affected
-        } else {
-            Verdict::NotAffected
-        };
+        let bounds = parse_bounds(expr);
+        if !bounds.is_empty() {
+            return verdict(in_bounds(version, &bounds));
+        }
+        return Verdict::Unknown;
     }
+
     // Explicit versions in the name, e.g. Cisco "Cisco IOS XE Software 16.7.1"
     // or "NX-OS Software 10.6(3) when installed on …". Words that are part of
     // the asset's own product name are ignored.
@@ -323,9 +472,9 @@ fn version_verdict(name: &str, asset_product: &str, version: &str) -> Verdict {
         .split_whitespace()
         .map(str::to_lowercase)
         .collect();
-    let listed: Vec<String> = name
-        .split_whitespace()
-        .map(|w| w.trim_start_matches('(').trim_end_matches(','))
+    let listed: Vec<String> = words
+        .iter()
+        .map(|w| w.trim_start_matches('(').trim_end_matches([',', ':']))
         .filter(|w| {
             w.starts_with(|c: char| c.is_ascii_digit()) && (w.contains('.') || w.contains('('))
         })
@@ -339,19 +488,14 @@ fn version_verdict(name: &str, asset_product: &str, version: &str) -> Verdict {
     let branches = lower
         .split(|c: char| !c.is_alphanumeric())
         .any(|w| w == "all");
-    let hit = listed.iter().any(|l| {
+    verdict(listed.iter().any(|l| {
         if branches {
             let (b, v) = (segments(l), segments(version));
             v.len() >= b.len() && v[..b.len()] == b[..]
         } else {
             same_version(l, version)
         }
-    });
-    if hit {
-        Verdict::Affected
-    } else {
-        Verdict::NotAffected
-    }
+    }))
 }
 
 // --- matching --------------------------------------------------------------------
@@ -657,6 +801,85 @@ mod tests {
             version_verdict(n, "RUGGEDCOM APE1808", "12.1.0"),
             Verdict::NotAffected
         );
+    }
+
+    #[test]
+    fn cisa_notations() {
+        let v = |n: &str, ver: &str| version_verdict(n, "", ver);
+        assert_eq!(
+            v("Mitsubishi Electric GX Works3: vers:all/*", "1.0"),
+            Verdict::Affected
+        );
+        assert_eq!(v("Foo vers:intdot/<4.2", "4.1.9"), Verdict::Affected);
+        assert_eq!(v("Foo vers:intdot/<4.2", "4.2"), Verdict::NotAffected);
+        assert_eq!(v("Foo vers:intdot/>=7.80|<11.0", "9.1"), Verdict::Affected);
+        assert_eq!(
+            v("Foo vers:intdot/>=7.80|<11.0", "7.5"),
+            Verdict::NotAffected
+        );
+        assert_eq!(
+            v("Foo vers:intdot/>=7.80|<11.0", "11.0"),
+            Verdict::NotAffected
+        );
+        assert_eq!(
+            v(
+                "PowerLogic Engineering Suite (PLES) Versions prior to 2.36.3",
+                "2.36.2"
+            ),
+            Verdict::Affected
+        );
+        assert_eq!(
+            v(
+                "PowerLogic Engineering Suite (PLES) Versions prior to 2.36.3",
+                "2.36.3"
+            ),
+            Verdict::NotAffected
+        );
+        assert_eq!(v("Modicon M262 All Versions", "5.1"), Verdict::Affected);
+        assert_eq!(
+            v(
+                "RTU500 series CMU Firmware versions 13.8.1 – 13.8.2",
+                "13.8.2"
+            ),
+            Verdict::Affected
+        );
+        assert_eq!(
+            v(
+                "RTU500 series CMU Firmware versions 13.8.1 – 13.8.2",
+                "13.8.3"
+            ),
+            Verdict::NotAffected
+        );
+        assert_eq!(
+            v("Mitsubishi Electric MobileHMI: <=10.97.3", "10.97.3"),
+            Verdict::Affected
+        );
+        assert_eq!(
+            v("ICONICS Suite: >=10.97|<=10.97.2", "10.97.1"),
+            Verdict::Affected
+        );
+        assert_eq!(
+            v("ICONICS Suite: >=10.97|<=10.97.2", "10.96"),
+            Verdict::NotAffected
+        );
+        assert_eq!(
+            v("RTU500 series CMU Firmware version 13.9.2", "13.9.2"),
+            Verdict::Affected
+        );
+        assert_eq!(
+            v("RTU500 series CMU Firmware version 13.9.2", "13.9.3"),
+            Verdict::NotAffected
+        );
+    }
+
+    #[test]
+    fn interval_logic() {
+        let b = parse_bounds("<1.0|>=2.0|<3.0|=5.0");
+        assert!(in_bounds("0.9", &b));
+        assert!(!in_bounds("1.5", &b));
+        assert!(in_bounds("2.5", &b));
+        assert!(!in_bounds("4.0", &b));
+        assert!(in_bounds("5.0", &b));
     }
 
     #[test]
