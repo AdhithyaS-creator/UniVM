@@ -10,6 +10,7 @@
 //! the dashboard with `textContent` (never as HTML); the RSS feed escapes all
 //! text as XML.
 
+use crate::assets::{Confidence, Inventory, Match, VersionStatus};
 use crate::enrich::is_cve_id;
 use crate::findings::Finding;
 use chrono::{DateTime, Utc};
@@ -25,7 +26,38 @@ pub struct SiteData<'a> {
     pub actionable: usize,
     pub exploited: usize,
     pub sources: Vec<&'static str>,
+    /// Present when exported with an asset inventory.
+    pub inventory: Option<InventorySummary>,
     pub findings: Vec<Row<'a>>,
+}
+
+#[derive(Serialize)]
+pub struct InventorySummary {
+    pub organisation: String,
+    pub assets: Vec<AssetSummary>,
+}
+
+#[derive(Serialize)]
+pub struct AssetSummary {
+    pub name: String,
+    pub vendor: String,
+    pub product: String,
+    pub version: Option<String>,
+    pub location: Option<String>,
+    pub criticality: Option<String>,
+    /// Findings matched to this asset, and how many need attention / are exploited.
+    pub findings: usize,
+    pub actionable: usize,
+    pub exploited: usize,
+}
+
+/// One asset a finding affects.
+#[derive(Serialize)]
+pub struct AssetHit {
+    pub name: String,
+    pub confidence: Confidence,
+    pub version: VersionStatus,
+    pub product: String,
 }
 
 /// One finding, trimmed to what the dashboard shows.
@@ -47,14 +79,57 @@ pub struct Row<'a> {
     pub url: Option<String>,
     pub sources: &'a [String],
     pub advisories: &'a [String],
+    pub assets: Vec<AssetHit>,
 }
 
 pub fn site_data<'a>(
     findings: &'a [Finding],
     sources: Vec<&'static str>,
+    inventory: Option<(&Inventory, &[Match])>,
     now: DateTime<Utc>,
 ) -> SiteData<'a> {
+    let hits_for = |key: &str| -> Vec<AssetHit> {
+        inventory
+            .map(|(_, ms)| {
+                ms.iter()
+                    .filter(|m| m.finding == key)
+                    .map(|m| AssetHit {
+                        name: m.asset.clone(),
+                        confidence: m.confidence,
+                        version: m.version,
+                        product: m.product.clone(),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let summary = inventory.map(|(inv, ms)| InventorySummary {
+        organisation: inv.organisation.name.clone(),
+        assets: inv
+            .assets
+            .iter()
+            .map(|a| {
+                let mine: Vec<&Finding> = ms
+                    .iter()
+                    .filter(|m| m.asset == a.name)
+                    .filter_map(|m| findings.iter().find(|f| f.key == m.finding))
+                    .collect();
+                AssetSummary {
+                    name: a.name.clone(),
+                    vendor: a.vendor.clone(),
+                    product: a.product.clone(),
+                    version: a.version.clone(),
+                    location: a.location.clone(),
+                    criticality: a.criticality.clone(),
+                    findings: mine.len(),
+                    actionable: mine.iter().filter(|f| f.is_actionable()).count(),
+                    exploited: mine.iter().filter(|f| f.known_exploited).count(),
+                }
+            })
+            .collect(),
+    });
     SiteData {
+        inventory: summary,
         generated_at: now,
         total: findings.len(),
         actionable: findings.iter().filter(|f| f.is_actionable()).count(),
@@ -79,6 +154,7 @@ pub fn site_data<'a>(
                 url: f.url.clone().filter(|u| u.starts_with("https://")),
                 sources: &f.sources,
                 advisories: &f.advisory_ids,
+                assets: hits_for(&f.key),
             })
             .collect(),
     }
@@ -259,12 +335,41 @@ mod tests {
             finding("CVE-2026-1002", 1, Severity::Low, true),
             finding("CVE-2026-1003", 1, Severity::Low, false),
         ];
-        let d = site_data(&fs, vec!["siemens"], Utc::now());
+        let d = site_data(&fs, vec!["siemens"], None, Utc::now());
         assert_eq!((d.total, d.actionable, d.exploited), (3, 2, 1));
         let r = &d.findings[0];
         assert_eq!(r.cvss, Some(9.8));
         assert_eq!(r.epss, Some(0.1235));
         assert_eq!(r.fix.as_deref(), Some("Fix: update"));
         assert_eq!(r.url, None, "non-HTTPS URLs are dropped");
+        assert!(d.inventory.is_none() && r.assets.is_empty());
+    }
+
+    #[test]
+    fn site_data_with_inventory() {
+        let fs = vec![finding("CVE-2026-1001", 1, Severity::Critical, true)];
+        let inv = Inventory::parse(
+            "[organisation]\nname = \"Demo\"\n[[asset]]\nname = \"PLC\"\nvendor = \"Siemens\"\nproduct = \"SIMATIC S7\"",
+        )
+        .unwrap();
+        let ms = vec![Match {
+            asset: "PLC".into(),
+            finding: "CVE-2026-1001".into(),
+            confidence: Confidence::Likely,
+            version: VersionStatus::Unknown,
+            product: "SIMATIC S7".into(),
+        }];
+        let d = site_data(&fs, vec![], Some((&inv, &ms)), Utc::now());
+        let s = d.inventory.as_ref().unwrap();
+        assert_eq!(s.organisation, "Demo");
+        assert_eq!(
+            (
+                s.assets[0].findings,
+                s.assets[0].actionable,
+                s.assets[0].exploited
+            ),
+            (1, 1, 1)
+        );
+        assert_eq!(d.findings[0].assets[0].name, "PLC");
     }
 }

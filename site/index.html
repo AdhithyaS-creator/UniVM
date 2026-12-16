@@ -73,6 +73,21 @@
   .detail dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; margin: 0; }
   .detail dt { color: var(--muted); }
   .detail dd { margin: 0; overflow-wrap: anywhere; }
+  #assets-panel { margin-bottom: 18px; }
+  #assets-panel h2 { font-size: 16px; margin: 0 0 4px; }
+  #assets-panel .note { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .asset { text-align: left; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+  .asset:hover { border-color: var(--accent); }
+  .asset[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .asset .an { font-weight: 600; }
+  .asset .ap { color: var(--muted); font-size: 12px; margin: 2px 0 6px; overflow-wrap: anywhere; }
+  .asset .ac { display: flex; gap: 6px; flex-wrap: wrap; }
+  .asset .zero { color: var(--muted); font-size: 12px; }
+  .crit-high { border-left: 3px solid var(--crit); }
+  .crit-medium { border-left: 3px solid var(--high); }
+  .crit-low { border-left: 3px solid var(--line); }
+  .mine { color: var(--accent); background: var(--none-bg); }
   .more { display: block; margin: 12px auto 0; padding: 8px 16px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; }
   .state { padding: 28px; text-align: center; color: var(--muted); }
   footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
@@ -101,6 +116,12 @@
     <div class="card"><div class="n" id="c-crit">–</div><div class="l">rated Critical</div></div>
   </section>
 
+  <section id="assets-panel" hidden aria-label="Our assets">
+    <h2 id="org"></h2>
+    <div class="note">Advisories matched to this inventory by order number, product name and version. Click an asset to see what affects it. "Confirm" means the match or the version couldn't be fully verified from the vendor's data.</div>
+    <div class="agrid" id="agrid"></div>
+  </section>
+
   <section class="filters" aria-label="Filters">
     <input type="search" id="q" placeholder="Search CVE, vendor, product…" aria-label="Search">
     <select id="vendor" aria-label="Vendor"><option value="">All vendors</option></select>
@@ -113,6 +134,8 @@
       <label class="chip"><input type="checkbox" value="Unscored" checked><span class="badge Unscored">Unscored</span></label>
     </fieldset>
     <select id="source" aria-label="Source"><option value="">All sources</option></select>
+    <select id="asset" aria-label="Asset" hidden><option value="">All assets</option></select>
+    <label class="chk" id="mine-wrap" hidden><input type="checkbox" id="mine"> Affects our assets</label>
     <label class="chk"><input type="checkbox" id="exp"> Exploited only</label>
     <label class="chk"><input type="checkbox" id="act" checked> Needs attention only</label>
     <span class="count" id="count"></span>
@@ -128,6 +151,7 @@
           <th data-k="exploited">Exploited</th>
           <th data-k="vendor">Vendor</th>
           <th data-k="product">Product</th>
+          <th data-k="assets" class="asset-col" hidden>Our assets</th>
           <th data-k="published" class="hide-sm">Published</th>
         </tr>
       </thead>
@@ -149,7 +173,8 @@
 const SEV = { Critical: 4, High: 3, Medium: 2, Low: 1, None: 0 };
 const PAGE = 100;
 let data = [], view = [], shown = PAGE;
-let sortKey = null, sortDir = -1;
+let sortKey = null, sortDir = -1, hasInventory = false;
+const COLS = () => hasInventory ? 8 : 7;
 
 const $ = id => document.getElementById(id);
 function el(tag, props = {}, ...children) {
@@ -174,17 +199,19 @@ function defaultOrder(a, b) {
 const keyOf = {
   cve: r => r.cve, sev: r => (SEV[r.severity] ?? -1) * 100 + (r.cvss ?? 0), epss: r => r.epss ?? -1,
   exploited: r => r.exploited ? 1 : 0, vendor: r => r.vendors.join(", ").toLowerCase(),
-  product: r => r.product.toLowerCase(), published: r => r.published ?? "",
+  product: r => r.product.toLowerCase(), published: r => r.published ?? "", assets: r => r.assets.length,
 };
 
 function apply() {
   const q = $("q").value.trim().toLowerCase();
-  const vendor = $("vendor").value, source = $("source").value;
+  const vendor = $("vendor").value, source = $("source").value, asset = $("asset").value;
+  const mineOnly = $("mine").checked;
   const sevs = new Set([...document.querySelectorAll("#sevs input:checked")].map(i => i.value));
   const expOnly = $("exp").checked, actOnly = $("act").checked;
   view = data.filter(r =>
     (!actOnly || r.actionable) && (!expOnly || r.exploited) &&
     (!vendor || r.vendors.includes(vendor)) && (!source || r.sources.includes(source)) &&
+    (!mineOnly || r.assets.length > 0) && (!asset || r.assets.some(a => a.name === asset)) &&
     sevs.has(r.severity ?? "Unscored") &&
     (!q || r._search.includes(q)));
   if (sortKey) {
@@ -198,7 +225,7 @@ function apply() {
 function render() {
   const tbody = $("rows");
   tbody.replaceChildren();
-  if (!view.length) tbody.append(el("tr", {}, el("td", { colspan: 7, class: "state", text: "No findings match these filters." })));
+  if (!view.length) tbody.append(el("tr", {}, el("td", { colspan: COLS(), class: "state", text: "No findings match these filters." })));
   for (const r of view.slice(0, shown)) tbody.append(row(r));
   $("count").textContent = `${fmtInt(Math.min(shown, view.length))} of ${fmtInt(view.length)} shown`;
   $("more").hidden = shown >= view.length;
@@ -218,6 +245,8 @@ function row(r) {
     el("td", {}, r.exploited ? el("span", { class: "badge exp", text: "Exploited" }) : null),
     el("td", { text: r.vendors.join(", ") }),
     el("td", { class: "prod", text: r.product }),
+    hasInventory ? el("td", {}, r.assets.length ? el("span", { class: "badge mine", title: r.assets.map(a => a.name).join(", "),
+      text: r.assets.length === 1 ? r.assets[0].name : `${r.assets[0].name} +${r.assets.length - 1}` }) : null) : null,
     el("td", { class: "num muted hide-sm", text: r.published ?? "" }));
   const toggle = () => {
     const next = tr.nextElementSibling;
@@ -232,13 +261,22 @@ function row(r) {
 function detail(r) {
   const dl = el("dl");
   const add = (k, v) => { if (v != null && v !== "") dl.append(el("dt", { text: k }), el("dd", {}, v)); };
+  if (r.assets.length) {
+    const ul = el("div");
+    for (const a of r.assets) {
+      const how = a.confidence === "exact" ? "exact match" : "likely match";
+      const ver = a.version === "affected" ? "installed version affected" : "confirm version";
+      ul.append(el("div", { text: `${a.name}: ${how}, ${ver} (vendor product: ${a.product})` }));
+    }
+    add("Affects our assets", ul);
+  }
   add("Title", r.title);
   add("Fix", r.fix);
   add("Advisory", r.url ? safeLink(r.url, r.advisories.length ? r.advisories.join(", ") : r.url) : (r.advisories.join(", ") || null));
   add("Score from", r.score_source);
   add("Reported by", r.sources.join(", "));
   add("First seen", r.first_seen ? new Date(r.first_seen).toUTCString() : null);
-  return el("tr", { class: "detail" }, el("td", { colspan: 7 }, dl));
+  return el("tr", { class: "detail" }, el("td", { colspan: COLS() }, dl));
 }
 
 function fillSelect(id, values) {
@@ -257,17 +295,49 @@ async function main() {
     $("c-exp").textContent = fmtInt(d.exploited);
     $("c-crit").textContent = fmtInt(data.filter(r => r.severity === "Critical").length);
     $("updated").textContent = "Last updated " + new Date(d.generated_at).toUTCString() + ".";
+    if (d.inventory) showInventory(d.inventory);
     fillSelect("vendor", new Set(data.flatMap(r => r.vendors)));
     fillSelect("source", new Set(data.flatMap(r => r.sources)));
     apply();
   } catch (e) {
-    $("rows").replaceChildren(el("tr", {}, el("td", { colspan: 7, class: "state", text: "Could not load findings.json." })));
+    $("rows").replaceChildren(el("tr", {}, el("td", { colspan: COLS(), class: "state", text: "Could not load findings.json." })));
   }
+}
+
+function showInventory(inv) {
+  hasInventory = true;
+  $("assets-panel").hidden = false;
+  $("asset").hidden = false;
+  $("mine-wrap").hidden = false;
+  document.querySelector("th.asset-col").hidden = false;
+  $("org").textContent = "Our assets: " + (inv.organisation || "inventory");
+  const grid = $("agrid");
+  for (const a of inv.assets) {
+    $("asset").append(el("option", { value: a.name, text: a.name }));
+    const counts = el("div", { class: "ac" });
+    if (a.actionable) counts.append(el("span", { class: "badge High", text: `${a.actionable} need attention` }));
+    if (a.exploited) counts.append(el("span", { class: "badge exp", text: `${a.exploited} exploited` }));
+    if (!a.actionable && !a.exploited) counts.append(el("span", { class: "zero", text: a.findings ? `${a.findings} lower-severity` : "no matches" }));
+    const card = el("button", { class: "asset crit-" + (a.criticality || "low").toLowerCase(), type: "button", "aria-pressed": "false" },
+      el("div", { class: "an", text: a.name }),
+      el("div", { class: "ap", text: [a.vendor, a.product, a.version].filter(Boolean).join(" · ") + (a.location ? " — " + a.location : "") }),
+      counts);
+    card.addEventListener("click", () => selectAsset($("asset").value === a.name ? "" : a.name));
+    grid.append(card);
+  }
+}
+
+function selectAsset(name) {
+  $("asset").value = name;
+  document.querySelectorAll(".asset").forEach(c => c.setAttribute("aria-pressed", String(c.querySelector(".an").textContent === name)));
+  if (name) { $("act").checked = false; }
+  apply();
 }
 
 let t;
 $("q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(apply, 150); });
-for (const id of ["vendor", "source", "exp", "act"]) $(id).addEventListener("change", apply);
+for (const id of ["vendor", "source", "exp", "act", "mine"]) $(id).addEventListener("change", apply);
+$("asset").addEventListener("change", () => selectAsset($("asset").value));
 // "Needs attention" hides most findings below High, so when only lower
 // levels are selected it is switched off; otherwise the view would look empty.
 $("sevs").addEventListener("change", () => {

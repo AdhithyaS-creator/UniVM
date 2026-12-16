@@ -114,6 +114,35 @@ Digest text comes from third-party feeds, so it is treated as untrusted: Markdow
 
 Email delivery is tested in CI against a throwaway [Mailpit](https://mailpit.axllent.org/) SMTP server.
 
+## Asset matching
+
+Without an inventory, UniVM reports everything serious from its sources. With one, it shows **which findings affect equipment you own**. The demo uses a fictional water-treatment plant, [`inventory.example.toml`](inventory.example.toml): real product names and order numbers, made-up plant.
+
+```toml
+[[asset]]
+name = "Filtration PLC (MFP controller)"
+vendor = "Siemens"
+product = "SIMATIC S7-1500 CPU 1518-4 PN/DP MFP"
+ids = ["6ES7518-4AX00-1AB0"]   # optional: exact order numbers
+version = "3.1.7"              # optional: drops advisories that don't apply
+```
+
+Each finding's affected-product names are compared with each asset in three layers:
+
+1. **Exact**: one of the asset's identifiers (e.g. a Siemens order number) appears in the vendor's product name. If the asset has identifiers and the vendor names a *different* order number, it's a different hardware variant and doesn't match.
+2. **Likely**: same vendor, and after removing filler words and the vendor name, one product name's words are contained in the other's. This covers both specific entries ("SCALANCE XR552-12M (…)") and generic ones (CISA's "Windows" for an asset "Windows Server 2022").
+3. **Version**: if the asset's version is given, the vendor's version conditions are checked: Siemens-style ranges (`< V4.2`, `>= V3.1.7`, `V3.20 < V3.20.17.1`, `< V17 Update 9`, `All versions`) and Cisco-style explicit versions (`Cisco IOS XE Software 16.7.1`, `NX-OS 10.6(3)`). Advisories that clearly don't apply to that version are dropped.
+
+Matches are labelled honestly: "likely" or "confirm version" means a human should check, for example when CISA's generic name "IOS" could mean classic IOS or IOS XE.
+
+```bash
+cargo run -- assets --inventory inventory.example.toml      # what affects each asset
+cargo run -- products --vendor siemens --search s7-1500     # exact vendor names, for writing an inventory
+cargo run -- update --inventory my.toml --assets-only       # only alert on changes that affect your assets
+```
+
+With an inventory, alerts get a "Your assets" column, and the dashboard shows an asset panel: click an asset to see what affects it.
+
 ## Dashboard and RSS feed
 
 Every scheduled run publishes to GitHub Pages:
@@ -174,7 +203,7 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] Digest of changes as GitHub issues; optional email (tested against a local SMTP server)
 - [x] Scheduled runs on GitHub Actions, database kept between runs
 - [x] Dashboard and RSS feed on GitHub Pages
-- [ ] Asset-inventory matching (only alert on products you own)
+- [x] Asset-inventory matching: order numbers, product names and version ranges
 - [x] Retries with backoff, response size cap, HTTPS-only redirects
 - [x] Supply-chain hardening: SHA-pinned actions, cargo-audit, Dependabot
 - [ ] HTML/PDF scrapers with layout-change detection for vendors without structured feeds
