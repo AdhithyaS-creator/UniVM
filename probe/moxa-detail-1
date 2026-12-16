@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html   lang="en-us">
+<head id="head"><meta charset="UTF-8" /> 
+<meta charset="utf-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<!--TrustArc 29 Jan 2024-->
+<script src="https://consent.trustarc.com/v2/notice/yuyxxf"></script>
+<script src="https://consent.trustarc.com/v2/autoblockasset/core.min.js?cmId=yuyxxf"></script>
+<script src="https://consent.trustarc.com/v2/autoblock?cmId=yuyxxf"></script>
+<!--End: -TrustArc 29 Jan 2024-->
+
+<link href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/css/moxa/moxa-min.css?v=20.81" type="text/css" rel="stylesheet" />
+<!-- <link href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/css/moxa/style-min.css?v=5.1" type="text/css" rel="stylesheet" /> -->
+<link href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/css/moxa/print-min.css?v=20.81" type="text/css" rel="stylesheet" media="print" />
+
+<!-- <link href="/CMSPages/GetResource.ashx?stylesheetname=AdditionStyle" rel="stylesheet"> -->
+<link href="/CMSPages/GetResource.ashx?stylesheetname=ColorPalette" type="text/css" rel="stylesheet">
+<link href="/CMSPages/GetResource.ashx?stylesheetname=StyleOverrides&v=1.1" type="text/css" rel="stylesheet">
+
+<!-- Favicons -->
+<link rel="manifest" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Moxa/SiteMeta/site.webmanifest">
+<link rel="icon" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Moxa/SiteMeta/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" sizes="180x180" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Moxa/SiteMeta/apple-touch-icon.png">
+<link rel="mask-icon" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Moxa/SiteMeta/safari-pinned-tab.svg" color="#008787">
+<link rel="icon" type="image/png" sizes="16x16" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Moxa/SiteMeta/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Moxa/SiteMeta/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Moxa/SiteMeta/android-chrome-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Moxa/SiteMeta/android-chrome-512x512.png">
+<meta name="msapplication-config" content="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Moxa/SiteMeta/browserconfig.xml" /> 
+<link href="/CMSPages/BotDetectCaptcha.ashx?get=layout-stylesheet" rel="stylesheet" type="text/css" /><!--[www.moxa.com]//-->
+<!--[https://www.moxa.com/en/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers]//-->
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push(
+{'gtm.start': new Date().getTime(),event:'gtm.js'}
+);var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PV2WQQ6');</script>
+<!-- End Google Tag Manager -->
+<title> 
+  CVE-2026-10831: Improper Authorization Vulnerability in Serial Device Servers | Moxa
+</title>
+<!-- meta -->
+
+<meta name="description" content="CVE-2026-10831: Improper Authorization Vulnerability in Serial Device Servers"/>
+<!-- meta FB-->
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="en_US"/>
+<meta property="og:title" content="CVE-2026-10831: Improper Authorization Vulnerability in Serial Device Servers | Moxa"/><meta name="twitter:title" content="CVE-2026-10831: Improper Authorization Vulnerability in Serial Device Servers | Moxa"/>
+<meta property="og:description" content="CVE-2026-10831: Improper Authorization Vulnerability in Serial Device Servers"/><meta name="twitter:description" content="CVE-2026-10831: Improper Authorization Vulnerability in Serial Device Servers"/>
+<meta property="og:url" content="https://www.moxa.com/en/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers"/>
+<meta property="og:site_name" content="Moxa"/>
+
+  <meta property="og:image" content="https://www.moxa.com/Moxa/media/Global/Brand/logo.svg?ext=.svg"/>
+  <meta name="twitter:image" content="https://www.moxa.com/Moxa/media/Global/Brand/logo.svg?ext=.svg"/>
+
+<meta name="twitter:card" content="summary_large_image"/>
+<!-- canonical -->
+<link rel="canonical" href="https://www.moxa.com/en/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers"/>
+
+
+<meta http-equiv="content-language" content="en-US">
+<link rel="alternate" href="https://www.moxa.com/jp/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers" hreflang="ja-JP" />
+<link rel="alternate" href="https://www.moxa.com.cn/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers" hreflang="zh-CN" />
+<link rel="alternate" href="https://www.moxa.com/tw/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers" hreflang="zh-TW" />
+<link rel="alternate" href="https://www.moxa.com/en/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers" hreflang="en" /><meta name="google-site-verification" content="R5TY2391baQIWJCZG0o7pcm3K6ubVLGx0Egh82gB0NY" />
+<meta name="msvalidate.01" content="89D9F897CC25697D36B46FF5D9600F0B" /><link href="/CMSPages/GetResource.ashx?stylesheetfile=/css/moxa/print.css" type="text/css" rel="stylesheet" media="print"/><style type="text/css">.rss-list__btn>a{text-transform:lowercase}.rss-list__btn>a>img{margin-left:10px;width:18px;height:18px}.rss-list__item{padding:24px 0 24px 0;width:80%}.modal{opacity:0;visibility:hidden}.mobile-nav,.submenu,.tooltip{opacity:0}</style><!-- MAIN CSS PRELOAD -->
+<link rel="stylesheet" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/css/moxa/style-min.css?v=20.81" type="text/css">
+<!-- <link href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Style-min/style-min.css?v=1.2" type="text/css" rel="stylesheet"> --><!-- FOOTER CWV CSS PRELOAD -->
+<link rel="stylesheet" href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/css/moxa/cwv/layout/footer-min.css?v=20.81" />
+<!-- <link href="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/App_Themes/Style-min/footer-min.css?v=20.81" type="text/css" rel="stylesheet"> -->
+</head>
+<body class="LTR Unknown ENUS ContentBody"  data-page-type="moxa.faqssecurityadvisory" data-page-template="moxasupportproductfaqadvisorydetails">
+    
+    <form method="post" action="/en/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers" id="KenticoForm">
+<input type="hidden" name="__CMSCsrfToken" id="__CMSCsrfToken" value="Jn8G5P3Pi2alhKg8XKcZF85CtZivmmc1NXjmH+wJN/2VcD5rJBrecy6IV3eQLIo8fuiNZg/qGPro+EBokBCeu1lyV+w9EV3ElkRotgCC0g4=" />
+
+
+
+<script type="text/javascript">
+	//<![CDATA[
+function GetUtmValue_p_lt_ctl08_MoxaFeedbackForm(){document.getElementById('p_lt_ctl08_MoxaFeedbackForm_hidGAClientID').value = window.formkey;document.getElementById('p_lt_ctl08_MoxaFeedbackForm_hidUtmCampaign').value = localStorage.getItem('session_campaign');document.getElementById('p_lt_ctl08_MoxaFeedbackForm_hidUtmMedium').value = localStorage.getItem('session_medium');document.getElementById('p_lt_ctl08_MoxaFeedbackForm_hidUtmSource').value = localStorage.getItem('session_source');document.getElementById('p_lt_ctl08_MoxaFeedbackForm_hidUtmContent').value = localStorage.getItem('session_content');document.getElementById('p_lt_ctl08_MoxaFeedbackForm_hidUtmTerm').value = localStorage.getItem('session_term');}
+//]]>
+</script>
+<script type="text/javascript">
+	//<![CDATA[
+function GetUtmValue_p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget(){document.getElementById('p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidGAClientID').value = window.formkey;document.getElementById('p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmCampaign').value = localStorage.getItem('session_campaign');document.getElementById('p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmMedium').value = localStorage.getItem('session_medium');document.getElementById('p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmSource').value = localStorage.getItem('session_source');document.getElementById('p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmContent').value = localStorage.getItem('session_content');document.getElementById('p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmTerm').value = localStorage.getItem('session_term');}
+//]]>
+</script>
+<script type="text/javascript">
+	//<![CDATA[
+
+                function UpdateLabel_p_lt_ctl05_pageplaceholder_p_lt_ctl02_MoxaLoginModal(content, context) {
+                    var lbl = document.getElementById(context);
+                    if(lbl)
+                    {       
+                        lbl.innerHTML = content;
+                        lbl.className = "InfoLabel";
+                    }
+                }
+//]]>
+</script><input type="hidden" name="lng" id="lng" value="en-US" />
+<script src="/CMSPages/GetResource.ashx?scriptfile=%7e%2fCMSScripts%2fWebServiceCall.js" type="text/javascript"></script>
+<script type="text/javascript">
+	//<![CDATA[
+
+function PM_Postback(param) { if (window.top.HideScreenLockWarningAndSync) { window.top.HideScreenLockWarningAndSync(1080); } if(window.CMSContentManager) { CMSContentManager.allowSubmit = true; }; __doPostBack('m$am',param); }
+function PM_Callback(param, callback, ctx) { if (window.top.HideScreenLockWarningAndSync) { window.top.HideScreenLockWarningAndSync(1080); }if (window.CMSContentManager) { CMSContentManager.storeContentChangedStatus(); };WebForm_DoCallback('m$am',param,callback,ctx,null,true); }
+//]]>
+</script>
+<script src="/ScriptResource.axd?d=uHIkleVeDJf4xS50Krz-yCZ85M6Ec78EMX19AGyzAgsNCRi5NRDicVOOjHT_x1cBG4rZOa_KAGYlHv2ttaZCyUWVylhxCqMaBdKjIzlWt5TuE8fQid-aCXkH3JZckQJvuk5lsQv7jRBUvIRUz2xhArQo8pbqmTuPIE7OntrP7Q01&amp;t=1aa034c7" type="text/javascript"></script>
+<script type="text/javascript">
+	//<![CDATA[
+
+var CMS = CMS || {};
+CMS.Application = {
+  "language": "en",
+  "imagesUrl": "/CMSPages/GetResource.ashx?image=%5bImages.zip%5d%2f",
+  "isDebuggingEnabled": false,
+  "applicationUrl": "/",
+  "isDialog": false,
+  "isRTL": "false"
+};
+
+//]]>
+</script>
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="A5343185" />
+        
+        <div id="ctxM">
+
+</div>
+        <!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PV2WQQ6"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div class="ie-warning justify-content-center bg-orange-light hide">
+  <i class="icon icon-info-2"></i>
+  <span>As of June 15, 2022, this site no longer supports Internet Explorer. Please use another browser for the best experience on our site.</span>
+  <script>
+    window.addEventListener('DOMContentLoaded', function (e) {
+      if (checkIfIE()) {
+        var message = document.querySelector('.ie-warning');
+        
+        if (message) {
+          message.classList.remove('hide');
+          syncHeaderPosWithMessageHeight(message);
+          window.addEventListener('resize', function (e) {
+            syncHeaderPosWithMessageHeight(message);
+          });
+        }
+      }
+    })
+      function syncHeaderPosWithMessageHeight(message) {
+        var header = document.querySelector('header');
+        var messageHeight = message.clientHeight;
+        if (header) {
+          if(window.matchMedia('(max-width: 1024px)').matches) {
+            header.style.top = messageHeight + 'px';
+          } else {
+            header.style.top = '';
+          }
+        }
+      }
+    function checkIfIE() {
+      var ua = window.navigator.userAgent;
+      var msie = ua.indexOf("MSIE ");
+      
+      return msie > 0 || !!navigator.userAgent.match(/Trident.*rv\:11\./);
+    }
+  </script>
+</div>
+<header class="print--display-none">
+  <div class="container">
+    <div class="header__top">
+       <ul class="header__top-list">
+<li class="header__top-item">
+  <a href="/contact-us" >Contact Us</a>
+</li>
+<li class="header__top-item">
+  <a href="https://partnerzone.moxa.com/" >Partner Zone</a>
+</li>
+<li class="header__top-item">
+  <a href="/en/membership/my-account/profile/personal-info" >My Moxa</a>
+</li>
+
+ </ul>
+
+<div class="header__profile-link">
+    <a id="p_lt_ctl02_MoxaSignOutButton_signInID" draggable="false" href="../../../../membership/sign-in">Sign In</a>
+    
+</div>
+
+    </div>  
+    <div class="header__main">
+      <button class="header__mobile-menu" type="button"><i class="icon-hamburger"></i></button><a class="header__logo" href="/en">
+  <img alt="Moxa" class="header__img" height="30" src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/Moxa/media/Global/logo.svg?ext=.svg" title="Moxa" width="25" />
+</a>
+<ul class="header__list"><li class="header__item">
+  
+  
+    <div class='header__link'>Products</div>
+   
+  
+     
+  
+  <div class="submenu">
+    <div class="container">
+      <div class="submenu__container">
+        <div class="submenu__main ">         
+          <div class='submenu__block'>
+  <a href="/en/products/industrial-network-infrastructure">      
+  <span class="submenu__subheading">Industrial Network Infrastructure</span>
+  </a>      
+  <ul class='submenu__list'>
+    
+  <li class="submenu__item">
+    <a href="/en/products/industrial-network-infrastructure/ethernet-switches" target="" class="submenu__link">Ethernet Switches</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-network-infrastructure/secure-routers" target="" class="submenu__link">Secure Routers</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-network-infrastructure/wireless-ap-bridge-client" target="" class="submenu__link">Wireless AP/Bridge/Client</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-network-infrastructure/cellular-gateways-routers-modems" target="" class="submenu__link">Cellular Gateways/Routers</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-network-infrastructure/ethernet-media-converters" target="" class="submenu__link">Ethernet Media Converters</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-network-infrastructure/network-management-software" target="" class="submenu__link">Network Management Software</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-network-infrastructure/secure-remote-access" target="" class="submenu__link">Secure Remote Access</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-network-infrastructure/network-security-appliance" target="" class="submenu__link">Network Security Appliance</a>
+  </li>
+
+
+  </ul>
+</div><div class='submenu__block'>
+  <a href="/en/products/industrial-edge-connectivity">      
+  <span class="submenu__subheading">Industrial Edge Connectivity</span>
+  </a>      
+  <ul class='submenu__list'>
+    
+  <li class="submenu__item">
+    <a href="/en/products/industrial-edge-connectivity/serial-device-servers" target="" class="submenu__link">Serial Device Servers</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-edge-connectivity/serial-converters" target="" class="submenu__link">Serial Converters</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-edge-connectivity/protocol-gateways" target="" class="submenu__link">Protocol Gateways</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-edge-connectivity/usb-to-serial-converters-usb-hubs" target="" class="submenu__link">USB-to-Serial Converters/USB Hubs</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-edge-connectivity/multiport-serial-boards" target="" class="submenu__link">Multiport Serial Boards</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-edge-connectivity/controllers-and-ios" target="" class="submenu__link">Controllers & I/Os</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-edge-connectivity/opc-ua-software" target="" class="submenu__link">OPC UA Software</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-edge-connectivity/ip-cameras-and-video-servers" target="" class="submenu__link">IP Cameras & Video Servers</a>
+  </li>
+
+
+  </ul>
+</div><div class='submenu__block'>
+  <a href="/en/products/industrial-computing">      
+  <span class="submenu__subheading">Industrial <br>Computing</span>
+  </a>      
+  <ul class='submenu__list'>
+    
+  <li class="submenu__item">
+    <a href="/en/products/industrial-computing/x86-computers" target="" class="submenu__link">x86 Computers</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-computing/arm-based-computers" target="" class="submenu__link">Arm-Based Computers</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-computing/panel-pcs" target="_self" class="submenu__link">Panel PCs</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-computing/iiot-gateways" target="_self" class="submenu__link">IIoT Gateways</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/products/industrial-computing/system-software" target="" class="submenu__link">System Software</a>
+  </li>
+
+
+  </ul>
+</div>   
+          
+            <a class="arrow-btn arrow-btn--m arrow-btn--main submenu__arrow-btn" href="/en/products">
+              <span class="arrow-btn__text">See all products</span>
+              <i class="arrow-btn__icon icon-arrow-right"></i>
+            </a>
+          
+        </div>        
+                       
+      </div>
+    </div>
+  </div>
+</li>          <li class="header__item">
+  
+   
+  
+  <a href='/en/solutions' target='' class='header__link'>Solutions</a>   
+  
+  <div class="submenu">
+    <div class="container">
+      <div class="submenu__container">
+        <div class="submenu__main ">         
+          <div class='submenu__block'>
+        
+  <span class="submenu__subheading">Industry Focus</span>
+        
+  <ul class='submenu__list'>
+    
+  <li class="submenu__item">
+    <a href="/en/solutions/manufacturing" target="" class="submenu__link">Manufacturing</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/solutions/rail" target="" class="submenu__link">Rail</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/solutions/power" target="" class="submenu__link">Power</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/solutions/oil-and-gas" target="" class="submenu__link">Oil & Gas</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/solutions/marine" target="" class="submenu__link">Marine</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/solutions/intelligent-transportation" target="" class="submenu__link">Intelligent Transportation</a>
+  </li>
+
+
+  </ul>
+</div><div class='submenu__block'>
+        
+  <span class="submenu__subheading">Technology Focus</span>
+        
+  <ul class='submenu__list'>
+    
+  <li class="submenu__item">
+    <a href="https://www.moxa.com/en/spotlight/portfolio/industrial-network-security/index.htm" target="_blank" class="submenu__link">Network Security & Cybersecurity</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/technologies/tsn" target="_self" class="submenu__link">Time-sensitive Networking (TSN)</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/technologies/single-pair-ethernet" target="_self" class="submenu__link">Single-pair Ethernet (SPE)</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/technologies/ethernet-apl" target="_self" class="submenu__link">Ethernet-APL</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/technologies/private-5g-networks" target="_self" class="submenu__link">Private 5G Networks</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="https://www.moxa.com/en/spotlight/corporate/connect-ot-data/index.htm" target="_blank" class="submenu__link">Harnessing OT Data</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="https://www.moxa.com/en/spotlight/industrial-computing/solution-iiot/index.htm" target="_blank" class="submenu__link">IIoT</a>
+  </li>
+
+
+  </ul>
+</div><div class="submenu__block">
+  <span class="submenu__subheading">Don't Miss Out</span>
+  <div class="header-card-wrap">
+    <div class="header-card header-card--one-col header-card--carousel">
+      <div data-header-card-carousel data-carousel-speed="2000">
+        <div class="header-card__inner">
+  <img class="header-card__icon" src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/Moxa/media/Solutions/power/icon-bess.svg?ext=.svg" alt="Harness the Flow for Enduring BESS Solutions">
+  <span class="header-card__heading">Harness the Flow for Enduring BESS Solutions</span>
+  <p class="header-card__paragraph">Discover how BESS is driving the transition to a cleaner, more sustainable energy landscape.</p>    
+  <a class="arrow-btn arrow-btn--s arrow-btn--main" href="/en/spotlight/integrated-solutions/power/battery-energy-storage-system" target="_blank">
+    <span class="arrow-btn__text">Learn More</span>
+    <i class="arrow-btn__icon icon-arrow-right"></i>
+  </a>    
+</div><div class="header-card__inner">
+  <img class="header-card__icon" src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/Moxa/media/Global/Brand/cybersecurity.png?ext=.png" alt="Secure Your OT Networks">
+  <span class="header-card__heading">Secure Your OT Networks</span>
+  <p class="header-card__paragraph">Explore our article library for a wealth of expert advice on improving your industrial network security.</p>    
+  <a class="arrow-btn arrow-btn--s arrow-btn--main" href="https://www.moxa.com/en/articles?tag=cybersecurity" target="_blank">
+    <span class="arrow-btn__text">Learn More</span>
+    <i class="arrow-btn__icon icon-arrow-right"></i>
+  </a>    
+</div><div class="header-card__inner">
+  <img class="header-card__icon" src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/Moxa/media/Solutions/Artboard.svg?ext=.svg" alt="Unlock the Secrets of Your OT Data">
+  <span class="header-card__heading">Unlock the Secrets of Your OT Data</span>
+  <p class="header-card__paragraph">Learn how to unlock the secrets of your OT data to succeed with your industrial digital transformation.</p>    
+  <a class="arrow-btn arrow-btn--s arrow-btn--main" href="https://www.moxa.com/en/literature-library/ot-data-revolution" target="_blank">
+    <span class="arrow-btn__text">Learn More</span>
+    <i class="arrow-btn__icon icon-arrow-right"></i>
+  </a>    
+</div>
+      </div>
+    </div>
+  </div>
+</div>   
+          
+        </div>        
+                       
+      </div>
+    </div>
+  </div>
+</li>          <li class="header__item">
+  
+   
+  
+  <a href='/en/support' target='' class='header__link'>Support</a>   
+  
+  <div class="submenu">
+    <div class="container">
+      <div class="submenu__container">
+        <div class="submenu__main ">         
+          <div class='submenu__block'>
+        
+  <span class="submenu__subheading">Product Support</span>
+        
+  <ul class='submenu__list'>
+    
+  <li class="submenu__item">
+    <a href="/en/support/product-support/software-and-documentation" target="" class="submenu__link">Software & Documentation</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/support/product-support/product-faq" target="" class="submenu__link">Product FAQs</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/support/product-support/security-advisory" target="" class="submenu__link">Security Advisories</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="https://license.moxa.com/" target="_blank" class="submenu__link">Software License Management</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/support/product-support/product-life-cycle-management-policy" target="_self" class="submenu__link">Product Life-cycle Management Policy</a>
+  </li>
+
+
+  </ul>
+</div><div class='submenu__block'>
+        
+  <span class="submenu__subheading">Repair & Warranty</span>
+        
+  <ul class='submenu__list'>
+    
+  <li class="submenu__item">
+    <a href="/en/support/repair-and-warranty/product-repair-service" target="" class="submenu__link">Product Repair Service/RMA</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/support/repair-and-warranty/warranty-policy" target="" class="submenu__link">Warranty Policy</a>
+  </li>
+
+
+  </ul>
+</div><div class='submenu__block'>
+        
+  <span class="submenu__subheading">Resources</span>
+        
+  <ul class='submenu__list'>
+    
+  <li class="submenu__item">
+    <a href="/en/literature-library" target="" class="submenu__link">Literature Library</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/case-studies" target="" class="submenu__link">Case Studies</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/articles" target="" class="submenu__link">Article Library</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/videos" target="_self" class="submenu__link">Video Library</a>
+  </li>
+
+
+  </ul>
+</div>   
+          
+        </div>        
+        
+          <div class="submenu__bottom">
+            <p class="submenu__note">Still need assistance with your Moxa product?</p>            
+            <a class="arrow-btn arrow-btn--s arrow-btn--main" href="/en/support/technical-support">
+              <span class="arrow-btn__text">Contact Us</span>
+              <i class="arrow-btn__icon icon-arrow-right"></i>
+            </a>          
+          </div>
+                       
+      </div>
+    </div>
+  </div>
+</li>          <li class="header__item">
+  
+   
+  
+  <a href='/en/how-to-buy/find-a-distributor' target='' class='header__link'>How to Buy</a>   
+  
+  <div class="submenu">
+    <div class="container">
+      <div class="submenu__container">
+        <div class="submenu__main ">         
+          <span class="submenu__subheading">Get in Touch</span>
+<ul class='submenu__list'>
+  
+<li class="submenu__icon-item">
+  <a class="submenu__link" href="/en/how-to-buy/find-a-distributor" target="">
+    <img class="submenu__icon" src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/Moxa/media/Global/Brand/distributor.svg?ext=.svg" alt="Find a Distributor" width="36" height="36">
+    <span class="submenu__text">Find a Distributor </span>
+  </a>
+</li>
+<li class="submenu__icon-item">
+  <a class="submenu__link" href="/en/contact-us/contact-form" target="">
+    <img class="submenu__icon" src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/Moxa/media/Global/Brand/mail.svg?ext=.svg" alt="Email a Representative" width="36" height="36">
+    <span class="submenu__text">Email a Representative </span>
+  </a>
+</li>
+</ul>   
+          
+        </div>        
+                       
+      </div>
+    </div>
+  </div>
+</li>          <li class="header__item">
+  
+   
+  
+  <a href='/en/about-us' target='' class='header__link'>About Us</a>   
+  
+  <div class="submenu">
+    <div class="container">
+      <div class="submenu__container">
+        <div class="submenu__main ">         
+          <div class='submenu__block'>
+        
+  <span class="submenu__subheading">About Us</span>
+        
+  <ul class='submenu__list'>
+    
+  <li class="submenu__item">
+    <a href="/en/about-us/company-profile" target="" class="submenu__link">Company Profile</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/about-us/innovations-milestones" target="_self" class="submenu__link">Innovations and Milestones</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/about-us/transforming-with-customers" target="_self" class="submenu__link">Customer Success</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/about-us/sustainability" target="_self" class="submenu__link">Sustainability</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/about-us/policies" target="_self" class="submenu__link">Policies</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/about-us/core-values-code-of-conduct" target="_self" class="submenu__link">Core Values & Code of Conduct</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/about-us/careers" target="" class="submenu__link">Careers</a>
+  </li>
+
+
+  <li class="submenu__item">
+    <a href="/en/about-us/news-events" target="" class="submenu__link">News & Events</a>
+  </li>
+
+
+  </ul>
+</div><div class='submenu__block block--2'>
+  <span class="submenu__subheading">Get to Know Moxa</span>
+  <div class='header-card-wrap'>
+    
+  <div class="header-card">
+    <img class="header-card__icon" src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/Moxa/media/Solutions/IIoT/green-core.svg?ext=.svg" alt="Create Value That Lasts">
+    <span class="header-card__heading">Create Value That Lasts</span>
+    <p class="header-card__paragraph">We strive to implement environmental practices that have a positive impact.</p>    
+    <a class="arrow-btn arrow-btn--s arrow-btn--main" href="/en/about-us/sustainability/hazardous-substance-policies" target="_self">
+      <span class="arrow-btn__text">Learn More</span>
+      <i class="arrow-btn__icon icon-arrow-right"></i>
+    </a>    
+  </div>
+ 
+ 
+
+  <div class="header-card">
+    <img class="header-card__icon" src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/Moxa/media/Solutions/IIoT/target.svg?ext=.svg" alt="Convert Your Passion Into New Possibilities">
+    <span class="header-card__heading">Convert Your Passion Into New Possibilities</span>
+    <p class="header-card__paragraph">Bringing out the best in our people is how we grow and succeed together.</p>    
+    <a class="arrow-btn arrow-btn--s arrow-btn--main" href="/en/about-us/careers" target="">
+      <span class="arrow-btn__text">Learn More</span>
+      <i class="arrow-btn__icon icon-arrow-right"></i>
+    </a>    
+  </div>
+ 
+ 
+
+  </div>
+</div>   
+          
+        </div>        
+                       
+      </div>
+    </div>
+  </div>
+</li>          </ul>
+<div class="mobile-nav">
+  <ul class="mobile-nav__lv1">
+
+  <li>  
+    <div class="mobile-nav__list-wrap">
+        
+            <a class="mobile-nav__link" href="/en/products" target="">
+                Products
+            </a>
+             
+      
+        <button type="button" class="mobile-nav__next">
+            <i class="icon-arrow-right"></i>
+            <span>Back</span>
+        </button>
+    </div>  
+    <ul class="mobile-nav__lv2"><li>    
+  <div class='mobile-nav__btn-wrapper'><a href='/en/products/industrial-network-infrastructure' class='mobile-nav__link'><span>Industrial Network Infrastructure</span></a><button type='button' class='mobile-nav__accordion mobile-nav__accordion--btn-only'><i class='icon-minus'></i></button></div>
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/products/industrial-network-infrastructure/ethernet-switches" class="mobile-nav__link">Ethernet Switches</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-network-infrastructure/secure-routers" class="mobile-nav__link">Secure Routers</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-network-infrastructure/wireless-ap-bridge-client" class="mobile-nav__link">Wireless AP/Bridge/Client</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-network-infrastructure/cellular-gateways-routers-modems" class="mobile-nav__link">Cellular Gateways/Routers</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-network-infrastructure/ethernet-media-converters" class="mobile-nav__link">Ethernet Media Converters</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-network-infrastructure/network-management-software" class="mobile-nav__link">Network Management Software</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-network-infrastructure/secure-remote-access" class="mobile-nav__link">Secure Remote Access</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-network-infrastructure/network-security-appliance" class="mobile-nav__link">Network Security Appliance</a>
+  </li>  
+ 
+  </ul>
+</li><li>    
+  <div class='mobile-nav__btn-wrapper'><a href='/en/products/industrial-edge-connectivity' class='mobile-nav__link'><span>Industrial Edge Connectivity</span></a><button type='button' class='mobile-nav__accordion mobile-nav__accordion--btn-only'><i class='icon-minus'></i></button></div>
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/products/industrial-edge-connectivity/serial-device-servers" class="mobile-nav__link">Serial Device Servers</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-edge-connectivity/serial-converters" class="mobile-nav__link">Serial Converters</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-edge-connectivity/protocol-gateways" class="mobile-nav__link">Protocol Gateways</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-edge-connectivity/usb-to-serial-converters-usb-hubs" class="mobile-nav__link">USB-to-Serial Converters/USB Hubs</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-edge-connectivity/multiport-serial-boards" class="mobile-nav__link">Multiport Serial Boards</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-edge-connectivity/controllers-and-ios" class="mobile-nav__link">Controllers & I/Os</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-edge-connectivity/opc-ua-software" class="mobile-nav__link">OPC UA Software</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-edge-connectivity/ip-cameras-and-video-servers" class="mobile-nav__link">IP Cameras & Video Servers</a>
+  </li>  
+ 
+  </ul>
+</li><li>    
+  <div class='mobile-nav__btn-wrapper'><a href='/en/products/industrial-computing' class='mobile-nav__link'><span>Industrial Computing</span></a><button type='button' class='mobile-nav__accordion mobile-nav__accordion--btn-only'><i class='icon-minus'></i></button></div>
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/products/industrial-computing/x86-computers" class="mobile-nav__link">x86 Computers</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-computing/arm-based-computers" class="mobile-nav__link">Arm-Based Computers</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-computing/panel-pcs" class="mobile-nav__link">Panel PCs</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-computing/iiot-gateways" class="mobile-nav__link">IIoT Gateways</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/products/industrial-computing/system-software" class="mobile-nav__link">System Software</a>
+  </li>  
+ 
+  </ul>
+</li></ul>  
+  </li>
+ 
+  <li>  
+    <div class="mobile-nav__list-wrap">
+        
+            <a class="mobile-nav__link" href="/en/solutions" target="">
+                Solutions
+            </a>
+             
+      
+        <button type="button" class="mobile-nav__next">
+            <i class="icon-arrow-right"></i>
+            <span>Back</span>
+        </button>
+    </div>  
+    <ul class="mobile-nav__lv2"><li>    
+  <button type='button' class='mobile-nav__accordion'><span>Industry Focus</span><i class='icon-minus'></i></button>
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/solutions/manufacturing" class="mobile-nav__link">Manufacturing</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/solutions/rail" class="mobile-nav__link">Rail</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/solutions/power" class="mobile-nav__link">Power</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/solutions/oil-and-gas" class="mobile-nav__link">Oil & Gas</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/solutions/marine" class="mobile-nav__link">Marine</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/solutions/intelligent-transportation" class="mobile-nav__link">Intelligent Transportation</a>
+  </li>  
+ 
+  </ul>
+</li><li>    
+  <button type='button' class='mobile-nav__accordion'><span>Technology Focus</span><i class='icon-minus'></i></button>
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="https://www.moxa.com/en/spotlight/portfolio/industrial-network-security/index.htm" class="mobile-nav__link">Network Security & Cybersecurity</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/technologies/tsn" class="mobile-nav__link">Time-sensitive Networking (TSN)</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/technologies/single-pair-ethernet" class="mobile-nav__link">Single-pair Ethernet (SPE)</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/technologies/ethernet-apl" class="mobile-nav__link">Ethernet-APL</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/technologies/private-5g-networks" class="mobile-nav__link">Private 5G Networks</a>
+  </li>  
+ 
+  <li>
+    <a href="https://www.moxa.com/en/spotlight/corporate/connect-ot-data/index.htm" class="mobile-nav__link">Harnessing OT Data</a>
+  </li>  
+ 
+  <li>
+    <a href="https://www.moxa.com/en/spotlight/industrial-computing/solution-iiot/index.htm" class="mobile-nav__link">IIoT</a>
+  </li>  
+ 
+  </ul>
+</li><li>    
+  <button type='button' class='mobile-nav__accordion'><span>Don't Miss Out</span><i class='icon-minus'></i></button>
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/spotlight/integrated-solutions/power/battery-energy-storage-system" class="mobile-nav__link">Harness the Flow for Enduring BESS Solutions</a>
+  </li>  
+ 
+  <li>
+    <a href="https://www.moxa.com/en/articles?tag=cybersecurity" class="mobile-nav__link">Secure Your OT Networks</a>
+  </li>  
+ 
+  <li>
+    <a href="https://www.moxa.com/en/literature-library/ot-data-revolution" class="mobile-nav__link">Unlock the Secrets of Your OT Data</a>
+  </li>  
+ 
+  </ul>
+</li></ul>  
+  </li>
+ 
+  <li>  
+    <div class="mobile-nav__list-wrap">
+        
+            <a class="mobile-nav__link" href="/en/support" target="">
+                Support
+            </a>
+             
+      
+        <button type="button" class="mobile-nav__next">
+            <i class="icon-arrow-right"></i>
+            <span>Back</span>
+        </button>
+    </div>  
+    <ul class="mobile-nav__lv2"><li>    
+  <button type='button' class='mobile-nav__accordion'><span>Product Support</span><i class='icon-minus'></i></button>
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/support/product-support/software-and-documentation" class="mobile-nav__link">Software & Documentation</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/support/product-support/product-faq" class="mobile-nav__link">Product FAQs</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/support/product-support/security-advisory" class="mobile-nav__link">Security Advisories</a>
+  </li>  
+ 
+  <li>
+    <a href="https://license.moxa.com/" class="mobile-nav__link">Software License Management</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/support/product-support/product-life-cycle-management-policy" class="mobile-nav__link">Product Life-cycle Management Policy</a>
+  </li>  
+ 
+  </ul>
+</li><li>    
+  <button type='button' class='mobile-nav__accordion'><span>Repair & Warranty</span><i class='icon-minus'></i></button>
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/support/repair-and-warranty/product-repair-service" class="mobile-nav__link">Product Repair Service/RMA</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/support/repair-and-warranty/warranty-policy" class="mobile-nav__link">Warranty Policy</a>
+  </li>  
+ 
+  </ul>
+</li><li>    
+  <button type='button' class='mobile-nav__accordion'><span>Resources</span><i class='icon-minus'></i></button>
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/literature-library" class="mobile-nav__link">Literature Library</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/case-studies" class="mobile-nav__link">Case Studies</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/articles" class="mobile-nav__link">Article Library</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/videos" class="mobile-nav__link">Video Library</a>
+  </li>  
+ 
+  </ul>
+</li></ul>  
+  </li>
+ 
+  <li>  
+    <div class="mobile-nav__list-wrap">
+        
+            <a class="mobile-nav__link" href="/en/how-to-buy/find-a-distributor" target="">
+                How to Buy
+            </a>
+             
+      
+        <button type="button" class="mobile-nav__next">
+            <i class="icon-arrow-right"></i>
+            <span>Back</span>
+        </button>
+    </div>  
+    <ul class="mobile-nav__lv2"><li>    
+  
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/how-to-buy/find-a-distributor" class="mobile-nav__link">Find a Distributor</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/contact-us/contact-form" class="mobile-nav__link">Email a Representative</a>
+  </li>  
+ 
+  </ul>
+</li></ul>  
+  </li>
+ 
+  <li>  
+    <div class="mobile-nav__list-wrap">
+        
+            <a class="mobile-nav__link" href="/en/about-us" target="">
+                About Us
+            </a>
+             
+      
+        <button type="button" class="mobile-nav__next">
+            <i class="icon-arrow-right"></i>
+            <span>Back</span>
+        </button>
+    </div>  
+    <ul class="mobile-nav__lv2"><li>    
+  
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/about-us/company-profile" class="mobile-nav__link">Company Profile</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/about-us/innovations-milestones" class="mobile-nav__link">Innovations and Milestones</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/about-us/transforming-with-customers" class="mobile-nav__link">Customer Success</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/about-us/sustainability" class="mobile-nav__link">Sustainability</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/about-us/policies" class="mobile-nav__link">Policies</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/about-us/core-values-code-of-conduct" class="mobile-nav__link">Core Values & Code of Conduct</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/about-us/careers" class="mobile-nav__link">Careers</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/about-us/news-events" class="mobile-nav__link">News & Events</a>
+  </li>  
+ 
+  </ul>
+</li><li>    
+  
+  
+  <ul class="mobile-nav__lv3">
+    
+  <li>
+    <a href="/en/about-us/sustainability/hazardous-substance-policies" class="mobile-nav__link">Create Value That Lasts</a>
+  </li>  
+ 
+  <li>
+    <a href="/en/about-us/careers" class="mobile-nav__link">Convert Your Passion Into New Possibilities</a>
+  </li>  
+ 
+  </ul>
+</li></ul>  
+  </li>
+ 
+
+<li>
+  <a href="/contact-us" class="mobile-nav__link">Contact Us</a>
+</li>
+<li>
+  <a href="https://partnerzone.moxa.com/" class="mobile-nav__link">Partner Zone</a>
+</li>
+<li>
+  <a href="/en/membership/my-account/profile/personal-info" class="mobile-nav__link">My Moxa</a>
+</li>
+
+</ul>
+</div><a href="/en/products/quotation-list" id="p_lt_ctl03_ProductQuotationBag1_lnkQuotationLink" class="header__mobile-bag">
+    <span class="header__bag-note" style="display: none;"></span>
+    
+    <div id="p_lt_ctl03_ProductQuotationBag1_pnlNewIcon">
+	
+        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 100 100" fill="white">
+          <path d="M80.4,25h-13.5l1.5-12.2c0-.7-.2-1.4-.7-1.8l-6.7-4.8h0s0,0,0,0v-.2h-17.7c-.2,0-.5,0-.7.3l-7.6,4.6c-.6.4-1,1-1.1,1.8l-1.5,12.3h-12.2l-8.8,66.7h75.5l-6.5-66.7ZM79.6,87.6h-12.6l6.3-6.2,6.3,6.2ZM71.5,63.5v14.3l-6.7,6.6,5.5-55.3h6.3l5.5,55.3-6.7-6.6v-14.3h-4ZM66.4,28.6h0s0,0,0,0h0ZM59.7,25l1.6-13.1,2.6,1.8-1.4,11.3h-2.8ZM43.4,25l1.1-8.8h12l-1.1,8.8h-12ZM36.3,25l1.4-11.1,3-1.8-1.6,12.9h-2.8ZM45,12l.2-1.9h12l-.2,1.9h-12ZM65.9,28.6l-5.8,59H15.9l8.2-58.9h-.5c0,0,42.3,0,42.3,0Z"></path><path d="M24.9,62.1h0l4.7.2c.6,0,.7-.4.7-.6l1.2-7.8,4.8,8.2h0s0,.2,0,.2c.2.2.4.3.7.3h3.3c.2,0,.4,0,.5,0l.4-.2,8.5-8.8-1.3,8.5c0,.2,0,.4.1.5.1.2.4.3.6.3h0l6,.2c.4,0,.8-.3.8-.6l2.4-15.2c0-.2,0-.4-.1-.5-.1-.2-.4-.3-.6-.3h0l-7.3.3h0c-.3.2-.5.3-.6.5l-10,10.7-6.1-10.2c0,0-.3-.4-.8-.4h0l-5.8.2c-.3,0-.7.3-.7.6l-2.1,13.1c0,0,0,.3.1.6.1.1.3.2.5.2Z"></path>
+        </svg>
+    
+</div>
+  </a>
+  
+  
+  
+  
+  <script>
+    if(sessionStorage.getItem("quotationBag") =="" || sessionStorage.getItem("quotationBag") ===null)
+      document.getElementsByClassName('header__bag-note')[0].style.dispay = 'none'; 
+    else document.getElementsByClassName('header__bag-note')[0].style.display = 'block'; 
+  </script>
+
+
+<button class="header__search-trigger" type="button"><i class="header__search-icon icon-magnifier"></i></button>
+
+<div id="p_lt_ctl03_MoxaSearch_pnlSearch" class="header__search">
+	
+    <i class="icon-magnifier"></i>
+    <div class="search-input__line"></div>
+
+    <!--AutoPostBack="true"   -->
+    <input name="p$lt$ctl03$MoxaSearch$txtSearch" type="text" id="p_lt_ctl03_MoxaSearch_txtSearch" class="search-input" data-required="true" autocomplete="off" onfocus="this.value = this.value;" placeholder="Search moxa.com" />
+
+    
+    <input type="submit" name="p$lt$ctl03$MoxaSearch$btnSearch" value="Search" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;p$lt$ctl03$MoxaSearch$btnSearch&quot;, &quot;&quot;, true, &quot;search&quot;, &quot;&quot;, false, false))" id="p_lt_ctl03_MoxaSearch_btnSearch" style="display: none;" />
+    <div class="header__search-result-block column column--3">
+        <div class="loading-spinner">
+            <span class="loading-spinner__spinner"></span>
+        </div>
+        <div class="column__item--2 flex-grow">
+        </div>
+        <div class="column__item header-card-container">
+        </div>
+    </div>
+
+</div>
+
+    </div>
+  </div>  
+</header>
+
+<div class="overlay"></div>
+<div class="body-section">
+  <div id="p_lt_ctl05_MoxaBreadcrumb_breadcrumbID" class="breadcrumb breadcrumb--dark">
+    <div class="container">
+        
+                <a id="p_lt_ctl05_MoxaBreadcrumb_breadcrumbRepeater_ctl00_linkId" class="breadcrumb__link" draggable="false" href="https://www.moxa.com/en/">Home</a>
+                <i id="p_lt_ctl05_MoxaBreadcrumb_breadcrumbRepeater_ctl00_iconId" class="breadcrumb__icon icon-arrow-right"></i>
+                
+            
+                <a id="p_lt_ctl05_MoxaBreadcrumb_breadcrumbRepeater_ctl01_linkId" class="breadcrumb__link" draggable="false" href="https://www.moxa.com/en/support">Support</a>
+                <i id="p_lt_ctl05_MoxaBreadcrumb_breadcrumbRepeater_ctl01_iconId" class="breadcrumb__icon icon-arrow-right"></i>
+                
+            
+                <a id="p_lt_ctl05_MoxaBreadcrumb_breadcrumbRepeater_ctl02_linkId" class="breadcrumb__link" draggable="false" href="https://www.moxa.com/en/support/product-support/security-advisory">Security Advisories</a>
+                <i id="p_lt_ctl05_MoxaBreadcrumb_breadcrumbRepeater_ctl02_iconId" class="breadcrumb__icon icon-arrow-right"></i>
+                
+            
+                
+                
+                <span id="p_lt_ctl05_MoxaBreadcrumb_breadcrumbRepeater_ctl03_spanId" class="breadcrumb__current">
+                    CVE-2026-10831: Improper Authorization Vulnerability in Serial Device Servers
+                </span>
+            
+    </div>
+</div>
+
+
+
+<div id="p_lt_ctl05_pageplaceholder_p_lt_ctl01_TopBanner1_viewElem">
+
+</div>
+
+<div class="hero-banner hero-banner--l hero-banner--white"  >
+  <div class="container">
+     <h3 class='hero-banner__subheading'>Product support</h3>
+     <h2 class='hero-banner__heading'>Security Advisories</h2>
+    
+     
+    
+    
+    
+  </div>
+</div>
+
+
+
+
+<section class="main-section main-section--blue-gray">
+  <div class="container">
+    <div class="side-section">
+      <div class="side-section__main">
+  
+        <div class="modal" data-modal="sign-in-form">
+            <div class="container">
+                <div id="p_lt_ctl05_pageplaceholder_p_lt_ctl02_MoxaLoginModal_Login1_UpdatePanel1">
+	
+                        <div class="wrapper-xs">
+                            <div class="modal__wrap">
+                                <button type="button" class="modal__close js-modal-close">
+                                    <i class="modal__icon icon-cross"></i>
+                                </button>
+                                <div class="modal__container">
+                                    <h2 class="modal__heading">
+                                        Please sign in</h2>
+                                    <div class="js-form-group contact-form">
+                                        <fieldset class="contact-form__top">
+                                            <div class="column">
+                                                <div class="basic-form__group">
+                                                    <label class="basic-form__label">
+                                                        Email Address*
+                                                    </label>
+                                                    <input name="p$lt$ctl05$pageplaceholder$p$lt$ctl02$MoxaLoginModal$Login1$UserName" type="text" id="p_lt_ctl05_pageplaceholder_p_lt_ctl02_MoxaLoginModal_Login1_UserName" class="basic-form__input" data-required="true" autocomplete="off" />
+                                                    
+                                                    
+                                                </div>
+                                                <div class="basic-form__group basic-form__group--margin-bottom">
+                                                    <label class="basic-form__label">
+                                                        Password*
+                                                    </label>
+                                                    <input name="p$lt$ctl05$pageplaceholder$p$lt$ctl02$MoxaLoginModal$Login1$Password" type="password" id="p_lt_ctl05_pageplaceholder_p_lt_ctl02_MoxaLoginModal_Login1_Password" class="basic-form__input" data-required="true" autocomplete="new-password" />
+                                                    
+                                                    <a id="p_lt_ctl05_pageplaceholder_p_lt_ctl02_MoxaLoginModal_Login1_lnkPasswdRetrieval" class="basic-form__link" href="../../../../membership/forgot-password" target="_self">Forgot your password?</a>
+                                                    
+                                                </div>
+                                            </div>
+                                            <a id="p_lt_ctl05_pageplaceholder_p_lt_ctl02_MoxaLoginModal_Login1_lnbkSignIn" class="contact-form__submit gradient-btn gradient-btn--main gradient-btn--full" draggable="false" href="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;p$lt$ctl05$pageplaceholder$p$lt$ctl02$MoxaLoginModal$Login1$lnbkSignIn&quot;, &quot;&quot;, true, &quot;login&quot;, &quot;&quot;, false, true))">Sign In</a>
+                                            <div class="basic-form__checkbox-wrap">
+                                                <input name="p$lt$ctl05$pageplaceholder$p$lt$ctl02$MoxaLoginModal$Login1$chkRememberMe" type="checkbox" id="p_lt_ctl05_pageplaceholder_p_lt_ctl02_MoxaLoginModal_Login1_chkRememberMe" class="basic-form__checkbox" />
+                                                <div class="basic-form__checkbox-label"></div>
+                                                <span class="basic-form__checkbox-text basic-form__checkbox-text--bold">
+                                                    Remember Me.
+                                                </span>
+                                            </div>
+                                            
+                                        </fieldset>
+                                        <fieldset class="contact-form__bottom contact-form__bottom--white contact-form__bottom--small contact-form__bottom--with-border text--center">
+                                            <span>
+                                                Not a member?
+                                            </span>
+                                            <a id="p_lt_ctl05_pageplaceholder_p_lt_ctl02_MoxaLoginModal_Login1_lnkRegister" class="contact-form__link" href="../../../membership/registration" target="_self">Sign up now</a>
+                                        </fieldset>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    
+</div>
+            </div>
+        </div>
+    
+<div id="p_lt_ctl05_pageplaceholder_p_lt_ctl02_BasicRepeater_ctl00_ctl00_ctl00_plcAnalytics" style="visibility:hidden;">
+ 
+  </div>
+
+<div class="module-block-bar">
+  <h6 class="module-block-bar__heading">SUMMARY</h6>
+</div>
+<div class="module-block module-block--white">
+  <h3 class="module-block__title">CVE-2026-10831: Improper Authorization Vulnerability in Serial Device Servers</h3>
+    
+  <ul class="module-block__details">
+    <li>Security Advisory ID: MPSA-262370</li>
+    
+	<li>Version: V1.1</li>
+	<li>Release Date: Jun 16, 2026</li>
+	<li>Reference: <p class="bullet-list__item"><a href="https://www.cve.org/CVERecord?id=CVE-2026-10831" rel="nofollow">CVE-2026-10831 (CNA: Moxa)</a></p>
+</li>
+	
+  </ul>
+  
+  <div class="text-editor"><p>This security advisory addresses one vulnerability identified in Serial Device Servers.</p>
+
+<p><strong>CVE-2026-10831</strong></p>
+
+<p>Improper Authorization of Break Signal Commands in Devices&nbsp;</p>
+
+<p>A denial-of-service vulnerability exists in NPort devices because of improper access control on the command port. The command interface does not properly validate whether a sender is associated with a valid data port session before accepting break signal commands. A remote attacker with network access can send crafted requests to disrupt serial communication for an active user session.</p>
+
+<p>Because the issue is assessed as medium severity, users can evaluate their environment and schedule the update in the next maintenance or update cycle.</p>
+
+<p>&nbsp;</p>
+
+<p><strong>The Identified Vulnerability Type and Potential Impact&nbsp;</strong></p>
+
+<table>
+	<thead>
+		<tr>
+			<th>CVE ID</th>
+			<th>Vulnerability Type</th>
+			<th>Impact</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>CVE-2026-10831</td>
+			<td>
+			<p>CWE-862: Missing Authorization</p>
+			</td>
+			<td>CAPEC-212: Functionality Misuse</td>
+		</tr>
+	</tbody>
+</table>
+
+<p><strong>Vulnerability Scoring Details&nbsp;</strong></p>
+
+<table>
+	<thead>
+		<tr>
+			<th scope="col">
+			<div>CVE ID</div>
+			</th>
+			<th scope="col">
+			<div>Base Score</div>
+			</th>
+			<th scope="col">
+			<div>Vector</div>
+			</th>
+			<th scope="col">Severity</th>
+			<th scope="col">
+			<p>Unauthenticated</p>
+
+			<p>Remote Exploits</p>
+			</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td>CVE-2026-10831</td>
+			<td>CVSS 4.0: 6.9</td>
+			<td>
+			<p>AV:N/AC:L/AT:N/PR:N/UI:N/</p>
+
+			<p>VC:N/VI:L/VA:L/SC:N/SI:N/SA:L</p>
+			</td>
+			<td>Medium</td>
+			<td>Yes</td>
+		</tr>
+	</tbody>
+</table>
+</div>
+ 
+</div>
+<div class="module-block-bar">
+  <h6 class="module-block-bar__heading">AFFECTED PRODUCTS AND SOLUTIONS</h6>
+</div>
+<div class="module-block module-block--white">
+  <div class="text-editor"><h2>Solutions</h2>
+
+<p>Moxa has developed appropriate solutions to address these vulnerabilities.&nbsp;The solutions for the affected products are listed in the following table:&nbsp;</p>
+
+<div class="module-block__table">
+<table class="border-table" style="width: 697px;">
+	<thead class="border-table__thead">
+		<tr class="border-table__tr" style="height: 18px;">
+			<th class="border-table__th" style="width: 313.033px; text-align: left; height: 18px;">Product Series</th>
+			<th class="border-table__th" style="width: 313.033px; text-align: left; height: 18px;">Affected Versions</th>
+			<th class="border-table__th" style="width: 363px; text-align: left; height: 18px;">Solutions</th>
+		</tr>
+	</thead>
+	<tbody class="border-table__tbody">
+		<tr class="border-table__tr" style="height: 18px;">
+			<td style="vertical-align: top;">
+			<p>NPort 6000 Series</p>
+
+			<ul>
+				<li>NPort 6100/6200 Series</li>
+				<li data-uuid="6349ccce-69fd-4f6a-b99c-e28b66335993">NPort 6400/6600 Series</li>
+			</ul>
+			</td>
+			<td style="vertical-align: top;">Firmware&nbsp;v2.3 and earlier</td>
+			<td style="vertical-align: top;">Firmware v2.4 or later</td>
+		</tr>
+		<tr class="border-table__tr" style="height: 18px;">
+			<td style="vertical-align: top;">CN2600 Series</td>
+			<td style="vertical-align: top;">Firmware v4.6 and earlier</td>
+			<td style="vertical-align: top;">Please contact&nbsp;<strong><a href="https://www.moxa.com/support/support/technical-support" rel="nofollow">Moxa Technical Support</a></strong>&nbsp;for the security patch (v4.6.11)</td>
+		</tr>
+	</tbody>
+</table>
+
+<p>&nbsp;</p>
+</div>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title></title>
+<style type="text/css">.mitigation-section {
+            margin: 15px 0;
+            font-family: Arial, sans-serif;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 15px;
+            background-color: #f9f9f9;
+        }
+        .mitigation-section h2 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        .mitigation-section p, .mitigation-section ul {
+            font-size: 1em;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+        .mitigation-section ul {
+            margin-left: 20px;
+        }
+</style>
+<div class="mitigation-section">
+<h2><strong>Mitigations</strong></h2>
+
+<p>For users who may not be able to perform a firmware update, we provide the following recommended mitigation measures as an alternative to mitigate the risk associated with the vulnerability.</p>
+
+<ul>
+	<li>Refer to the&nbsp;<strong>General Security Recommendations</strong>&nbsp;section to further strengthen your security context.</li>
+</ul>
+</div>
+
+<p>&nbsp;</p>
+
+<p><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></p>
+<title></title>
+<p>
+<style type="text/css">details {
+            margin: 15px 0;
+            font-family: Arial, sans-serif;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+            background-color: #f9f9f9;
+        }
+        summary {
+            font-weight: bold;
+            font-size: 1.2em;
+            cursor: pointer;
+            list-style: none;
+        }
+        summary::marker {
+            content: "";
+        }
+        summary::before {
+            content: "▶";
+            margin-right: 8px;
+            font-size: 1.2em;
+            vertical-align: middle;
+        }
+        details[open] summary::before {
+            content: "▼";
+        }
+        ul, ol {
+            margin-left: 20px;
+        }
+        li {
+            margin: 5px 0;
+        }
+</style>
+</p>
+
+<details><summary>General Security Recommendations</summary>
+
+<p>To safeguard devices and networks, we recommend implementing the following recommendations to mitigate potential risks:</p>
+
+<ol>
+	<li>Restrict Network Access
+	<ul>
+		<li>Use firewalls or access control lists (ACLs) to limit communication to trusted IP addresses and networks.</li>
+		<li>Segregate operational networks from other networks (e.g., enterprise networks) using VLANs or physical separation.</li>
+	</ul>
+	</li>
+	<li>Minimize Exposure
+	<ul>
+		<li>Avoid exposing devices directly to the Internet.</li>
+		<li>Disable unused network services and ports to reduce the attack surface.</li>
+	</ul>
+	</li>
+	<li>Enhance Device Authentication and Access Control
+	<ul>
+		<li>Implement multi-factor authentication (MFA) for accessing critical systems.</li>
+		<li>Use role-based access control (RBAC) to enforce the principle of least privilege.</li>
+		<li data-uuid="d6eafb55-8ac7-48fb-93e7-acde52c10793">Prohibit the use of weak passwords and enforce a password policy that includes password complexity requirements, periodic password changes, and restrictions on password reuse.</li>
+	</ul>
+	</li>
+	<li>Regularly Update Firmware and Software
+	<ul>
+		<li>Keep devices updated with the latest firmware versions and security patches.</li>
+		<li>Establish a regular patch management schedule to address newly identified vulnerabilities.</li>
+	</ul>
+	</li>
+	<li>Secure Remote Access
+	<ul>
+		<li>Use encrypted communication protocols (e.g., VPN, SSH) for remote access.</li>
+		<li>Restrict remote access to authorized personnel only and enforce strong authentication mechanisms.</li>
+	</ul>
+	</li>
+	<li>Implement Anomaly Detection Techniques
+	<ul>
+		<li>Monitor network traffic and device behavior for unusual or unauthorized activities.</li>
+		<li>Use tools or techniques that can identify anomalies and provide alerts for potential threats.</li>
+	</ul>
+	</li>
+	<li>Implement Logging and Monitoring
+	<ul>
+		<li>Enable event logging and maintain audit trails on devices.</li>
+		<li>Regularly review logs for anomalies and unauthorized access attempts.</li>
+	</ul>
+	</li>
+	<li>Conduct Regular Security Assessments
+	<ul>
+		<li>Perform vulnerability assessments to identify potential risks.</li>
+		<li>Regularly review device configurations to ensure compliance with security policies.</li>
+	</ul>
+	</li>
+</ol>
+</details>
+
+<p>&nbsp;</p>
+
+<h2>Acknowledgement</h2>
+
+<p>We would like to express our gratitude to&nbsp;Artur Witek&nbsp;for reporting the vulnerability, collaborating with us to enhance the security of our products, and contributing to our efforts to deliver better service to our customers.</p>
+
+<p>&nbsp;</p>
+
+<p><strong>Revision History: </strong></p>
+
+<div class="module-block__table">
+<table class="border-table" style="width: 457.133px;">
+	<thead class="border-table__thead">
+		<tr class="border-table__tr">
+			<th class="border-table__th" style="width: 72px; text-align: left;">VERSION</th>
+			<th class="border-table__th" style="width: 205px; text-align: left;">DESCRIPTION</th>
+			<th class="border-table__th" style="width: 157.133px; text-align: left;">RELEASE DATE</th>
+		</tr>
+	</thead>
+	<tbody class="border-table__tbody">
+		<tr class="border-table__tr">
+			<td style="vertical-align: top;">1.0</td>
+			<td style="vertical-align: top;">First release</td>
+			<td style="vertical-align: top;">June 16, 2026</td>
+		</tr>
+		<tr>
+			<td style="vertical-align: top;">1.1</td>
+			<td style="vertical-align: top;">Update the solution for NPort 6000 Series</td>
+			<td style="vertical-align: top;">December 7, 2026</td>
+		</tr>
+	</tbody>
+</table>
+</div>
+</div>
+  <h3 class="module-block__heading">Relevant Products</h3><p class="module-block__paragraph">
+<a href="/en/products/industrial-edge-connectivity/serial-device-servers/terminal-servers/cn2600-series">CN2600 Series</a> ·
+
+<a href="/en/products/industrial-edge-connectivity/serial-device-servers/terminal-servers/nport-6100-6200-series">NPort 6100/6200 Series</a> ·
+
+<a href="/en/products/industrial-edge-connectivity/serial-device-servers/terminal-servers/nport-6400-6600-series">NPort 6400/6600 Series</a> ·
+</p>
+     
+  
+</div>
+
+
+<!--<div class="module-block-footer">
+  <span class="module-block-footer__info">
+    Last Updated:
+    <i class="module-block-footer__note"> Dec 07, 2026</i>
+    ・ Views:
+    <i class="module-block-footer__note"> 1355</i>
+    
+  </span>
+</div>
+-->
+
+
+
+
+
+
+</div>
+      <div class="side-section__side">
+	<ul class="side-section__list">  <li class="side-section__item">
+	<div class="js-print simple-icon-btn simple-icon-btn--black simple-icon-btn--l">
+      <i class="simple-icon-btn__icon icon-print">&nbsp;</i> <span class="simple-icon-btn__text">Print this page</span>
+    </div>
+  </li>
+<li class="side-section__item"><div id="p_lt_ctl05_pageplaceholder_p_lt_ctl03_MoxaSavePage_CMSUpdatePanel1" css="svWbPrtWrppr" class="inline--middle">
+	
+        <div class="js-save-tag simple-icon-btn simple-icon-btn--l simple-icon-btn--tag">
+            <span class="simple-icon-btn__text" data-btn-default="Save" data-btn-select="Saved">
+                <a onclick="return false;" id="p_lt_ctl05_pageplaceholder_p_lt_ctl03_MoxaSavePage_LSaveText" draggable="false" data-modal-id="sign-in-form" class="js-modal-trigger" href="javascript:__doPostBack(&#39;p$lt$ctl05$pageplaceholder$p$lt$ctl03$MoxaSavePage$LSaveText&#39;,&#39;&#39;)" style="color: rgba(32, 32, 32, 0.8);"><i class='simple-icon-btn__icon icon-tag'></i><p style='margin-left: 30px;'>Save</p></a>
+            </span>
+        </div>
+        <span id="p_lt_ctl05_pageplaceholder_p_lt_ctl03_MoxaSavePage_SavedManageContentMessage" class="save-note-block">
+            You can manage and share your saved list in <a href="/en/membership/my-account/saved">My Moxa</a>
+        </span>
+    
+</div>
+
+</li>	</ul>
+</div>
+    </div>
+  </div>
+</section>
+<section id="p_lt_ctl05_pageplaceholder_p_lt_ctl04_RelatedFaq_Advisory_sectionId" class="main-section">
+    <div class="container">
+        <h6 class="main-section__heading main-section__heading--s main-section__heading--left">
+            Related Advisories
+        </h6>
+        <ul class="bullet-list">
+            
+<li class="bullet-list__item text--green"><a href="/en/support/product-support/security-advisory/cn2600-series-multiple-weak-cryptographic-algorithm-vulnerabilities">CN2600 Series Multiple Weak Cryptographic Algorithm Vulnerabilities </a></li>
+
+        </ul>
+    </div>
+</section>
+<section class="main-section main-section--ocean text--center">
+  <div class="container" data-aos="fade-up">
+    
+<div class="wrapper-ss">
+    <h6 class="main-section__heading main-section__heading--white">
+        Let’s get that fixed
+    </h6>
+    <p class="main-section__paragraph main-section__paragraph--white main-section__paragraph--s">
+        If you are concerned about a potential cybersecurity vulnerability, please contact us and one of technical support staff will get in touch with you.
+    </p>
+     <a id="p_lt_ctl05_pageplaceholder_p_lt_ctl04_MoxaSupportResultContactUs_LinkURL" class="border-btn border-btn--l border-btn--white" draggable="false" href="report-a-vulnerability"><span class="border-btn__text">Report a Vulnerability</span></a>   
+</div>
+
+  </div>
+</section>
+
+</div>
+<footer>
+  <div class="footer__main">
+    <div class="container">
+      <div class="footer__container">
+        <div class="footer__block">
+  <ul class="footer__medias">
+  <h3 class="footer__heading">
+    Follow us
+  </h3>
+<li class="footer__media">
+    
+      <a class="footer__media-link" href="https://www.facebook.com/MoxaInc" rel="noopener noreferrer">
+          <i class="footer__media-icon footer__media-icon icon-facebook"></i>
+      </a>
+    
+  
+      
+</li>
+<li class="footer__media">
+    
+      <a class="footer__media-link" href="https://twitter.com/moxainc" rel="noopener noreferrer">
+          <i class="footer__media-icon footer__media-icon icon-twitter"></i>
+      </a>
+    
+  
+      
+</li>
+<li class="footer__media">
+    
+      <a class="footer__media-link" href="https://www.youtube.com/moxainc" rel="noopener noreferrer">
+          <i class="footer__media-icon footer__media-icon icon-youtube"></i>
+      </a>
+    
+  
+      
+</li>
+<li class="footer__media">
+    
+      <a class="footer__media-link" href="https://www.linkedin.com/company/moxa" rel="noopener noreferrer">
+          <i class="footer__media-icon footer__media-icon icon-linkedin"></i>
+      </a>
+    
+  
+      
+</li>
+
+</ul>
+</div><div class="footer__block">
+  <style>
+.footer__container .footer__block:last-child {
+text-align: left;
+}
+</style>
+
+<div class="footer__block footer__block--end">
+    <h3 id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_FooterHeader" class="footer__heading">STAY CONNECTED</h3>
+    <div id="form-footer-newsletter-subscription" class="form">
+        <div class="input-group">
+            <input name="p$lt$ctl06$MoxaGenericContainer$MoxaGenericContainer_zone$MoxaNewsletterSubscriptionWidget$TextFooterEmail" id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_TextFooterEmail" class="basic-form__input" Type="email" placeholder="Enter your email address" />
+            
+            <button class="fill-btn fill-btn--m fill-btn--main js-modal-trigger" type="button" data-modal-id="newsletter-subscription" disabled>
+                SUBMIT
+            </button>
+        </div>
+    </div>
+    <p id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_FooterParagraph" class="footer__paragraph">Sign up for the latest updates on Moxa solutions. At Moxa, we have a healthy respect for privacy and will not share your email with anyone.</p>
+</div>
+
+<div class="modal modal--newsletter modal--newsletter-subscription" data-modal="newsletter-subscription" data-modal-stay-on-outside-click>
+    <input class="hidden-field hidden-field--email" type="text" />
+
+    <div class="container">
+        <div class="modal__wrap">
+            <div class="modal__container">
+                <button type="button" class="modal__close js-modal-close">
+                    <i class="modal__icon icon-cross"></i>
+                </button>
+
+                <div class="modal__shadow">
+                    <div class="modal__header">
+                        <h3 id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_ModalHeading">Confirm your subscription</h3>
+                    </div>
+                    <div class="modal__body">
+                        <div id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_upPanel">
+	
+                                <a id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_btnModalTrigger" data-modal-trigger="newsletter-subscription" data-custom-loading="" href="javascript:__doPostBack(&#39;p$lt$ctl06$MoxaGenericContainer$MoxaGenericContainer_zone$MoxaNewsletterSubscriptionWidget$btnModalTrigger&#39;,&#39;&#39;)" style="display: none;"></a>
+                                
+                            
+</div>
+                        <div id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_UpdateProgress" style="display:none;">
+	
+                                <center class="dialog-loading-wrapper">
+                                    <img src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/Moxa/media/Images/ajax-loader.gif" alt="page is updating" style="width: 35px; margin-top: 10px;" />
+                                </center>
+                            
+</div>
+                    </div>
+                </div>
+                <a href="javascript:" onclick="return false;" class="newsletter-subscription-complete js-modal-trigger" data-modal-id="newsletter-subscription-complete"></a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal modal--newsletter modal--newsletter-subscription-complete" data-modal="newsletter-subscription-complete">
+    <div class="container">
+        <div class="modal__wrap">
+            <div class="modal__container">
+                <button type="button" class="modal__close js-modal-close">
+                    <i class="modal__icon icon-cross"></i>
+                </button>
+                <div class="modal__shadow">
+                    <div id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_updpnlThankyouModal">
+	
+                            <div class="modal__header">
+                                <h3 id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_ModalThankYouHeading">Verify Your Email</h3>
+                            </div>
+                            <div class="modal__body">
+                                <p id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_ModalThankYouText">A verification email has been sent to {0}. Please click on the link in this email to verify your address so you can keep up with the latest from Moxa.</p>
+                                <p class="email-value"></p>
+                            </div>
+                        
+</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<input type="hidden" name="p$lt$ctl06$MoxaGenericContainer$MoxaGenericContainer_zone$MoxaNewsletterSubscriptionWidget$hidGAClientID" id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidGAClientID" />
+<input type="hidden" name="p$lt$ctl06$MoxaGenericContainer$MoxaGenericContainer_zone$MoxaNewsletterSubscriptionWidget$hidUtmCampaign" id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmCampaign" />
+<input type="hidden" name="p$lt$ctl06$MoxaGenericContainer$MoxaGenericContainer_zone$MoxaNewsletterSubscriptionWidget$hidUtmMedium" id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmMedium" />
+<input type="hidden" name="p$lt$ctl06$MoxaGenericContainer$MoxaGenericContainer_zone$MoxaNewsletterSubscriptionWidget$hidUtmSource" id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmSource" />
+<input type="hidden" name="p$lt$ctl06$MoxaGenericContainer$MoxaGenericContainer_zone$MoxaNewsletterSubscriptionWidget$hidUtmContent" id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmContent" />
+<input type="hidden" name="p$lt$ctl06$MoxaGenericContainer$MoxaGenericContainer_zone$MoxaNewsletterSubscriptionWidget$hidUtmTerm" id="p_lt_ctl06_MoxaGenericContainer_MoxaGenericContainer_zone_MoxaNewsletterSubscriptionWidget_hidUtmTerm" />
+
+<!--hit enter-->
+<script>
+    document.querySelector('[id*="_TextFooterEmail"]').addEventListener('keydown', function (e) {
+        var submitBtn = this.parentNode.querySelector('button')
+        if (e.key === "Enter") {
+            e.preventDefault()
+            if (!submitBtn.disabled) submitBtn.click()
+        }
+    })
+</script>
+
+</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="footer__bottom footer-bottom-style">
+    <div class="container">
+      <div class="footer__container">
+        <div class="footer__block -larger f-style">
+  <div class="footer__block">
+  <ul class="footer__list">
+<li class="footer__item">
+    <a href="/en/ccpa-supplemental-notice" class="footer__link">DO NOT SELL OR SHARE MY PERSONAL INFORMATION</a>
+</li><li class="footer__item">
+    <a href="#TrustArcCookiePreferences" class="footer__link">COOKIE PREFERENCES</a>
+</li><li class="footer__item">
+    <a href="/en/privacy-policy" class="footer__link">Privacy policy</a>
+</li><li class="footer__item">
+    <a href="/en/terms-of-use" class="footer__link">Terms of Use</a>
+</li><li class="footer__item">
+    <a href="/en/sitemap" class="footer__link">Sitemap</a>
+</li>
+</ul><p class="footer__copyright">
+  © 2026 Moxa Inc. All rights reserved.
+</p>
+</div>  <div class="language-dropdown">
+    
+<button type="button" class="language-dropdown__trigger" type="button">
+  <i class="language-dropdown__icon icon-earth"></i>
+  <span class="language-dropdown__current">Global / English</span>
+  <i class="language-dropdown__arrow icon-arrow-down"></i>
+</button>
+  <ul class="language-dropdown__list">
+<li class="language-dropdown__item">
+  <a href="/" class="language-dropdown__link">Global / English </a>
+</li>
+<li class="language-dropdown__item">
+  <a href="https://moxa-europe.com/" target="_blank" class="language-dropdown__link">Europe / English </a>
+</li>
+<li class="language-dropdown__item">
+  <a href="https://www.moxa.com/jp" class="language-dropdown__link">日本 / 日本語 </a>
+</li>
+<li class="language-dropdown__item">
+  <a href="https://www.moxa.com.cn/" class="language-dropdown__link">中国 / 简体中文 </a>
+</li>
+<li class="language-dropdown__item">
+  <a href="https://www.moxa.com/tw" class="language-dropdown__link">台灣 / 繁體中文 </a>
+</li>
+
+</ul>
+  </div>
+</div>
+      </div>
+    </div>
+  </div>
+</footer>
+<div class="modal" data-modal="image">
+<div class="container">
+<div class="wrapper-s">
+<div class="modal__wrap"><button type="button" class="modal__close js-modal-close"><i class="modal__icon icon-cross"></i>
+                        </button>
+<div class="modal__container">&nbsp;</div>
+</div>
+</div>
+</div>
+</div>
+<div class="modal modal--video" data-modal="video">
+<div class="modal__video-container">
+<div class="modal__wrap"><button class="modal__close js-modal-close" type="button"><i class="modal__icon icon-cross">&nbsp;</i></button>
+<div class="modal__container">
+<div class="iframe-block">&nbsp;</div>
+</div>
+</div>
+</div>
+</div>
+<div class="modal modal--wechat" data-modal="wechat">
+<div class="container">
+<div class="modal__container"><button class="modal__close js-modal-close"><i class="modal__icon icon-cross"></i>
+      </button></div>
+</div>
+</div>
+
+<div class="fixed-bubbles">
+    <div class="fixed-bubble js-tooltipBubble opacity-hidden">
+        <a href="/en/products/quotation-list" id="p_lt_ctl08_ProductQuotationBag_lnkQuotationLinkMain" class="fixed-bubble__link">
+            
+            
+            <div id="p_lt_ctl08_ProductQuotationBag_pnlNewIcon">
+	
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 100 100" fill="white">
+                  <path d="M80.4,25h-13.5l1.5-12.2c0-.7-.2-1.4-.7-1.8l-6.7-4.8h0s0,0,0,0v-.2h-17.7c-.2,0-.5,0-.7.3l-7.6,4.6c-.6.4-1,1-1.1,1.8l-1.5,12.3h-12.2l-8.8,66.7h75.5l-6.5-66.7ZM79.6,87.6h-12.6l6.3-6.2,6.3,6.2ZM71.5,63.5v14.3l-6.7,6.6,5.5-55.3h6.3l5.5,55.3-6.7-6.6v-14.3h-4ZM66.4,28.6h0s0,0,0,0h0ZM59.7,25l1.6-13.1,2.6,1.8-1.4,11.3h-2.8ZM43.4,25l1.1-8.8h12l-1.1,8.8h-12ZM36.3,25l1.4-11.1,3-1.8-1.6,12.9h-2.8ZM45,12l.2-1.9h12l-.2,1.9h-12ZM65.9,28.6l-5.8,59H15.9l8.2-58.9h-.5c0,0,42.3,0,42.3,0Z"></path><path d="M24.9,62.1h0l4.7.2c.6,0,.7-.4.7-.6l1.2-7.8,4.8,8.2h0s0,.2,0,.2c.2.2.4.3.7.3h3.3c.2,0,.4,0,.5,0l.4-.2,8.5-8.8-1.3,8.5c0,.2,0,.4.1.5.1.2.4.3.6.3h0l6,.2c.4,0,.8-.3.8-.6l2.4-15.2c0-.2,0-.4-.1-.5-.1-.2-.4-.3-.6-.3h0l-7.3.3h0c-.3.2-.5.3-.6.5l-10,10.7-6.1-10.2c0,0-.3-.4-.8-.4h0l-5.8.2c-.3,0-.7.3-.7.6l-2.1,13.1c0,0,0,.3.1.6.1.1.3.2.5.2Z"></path>
+                </svg>
+            
+</div>
+            <div class="fixed-bubble__circle">
+                <i class="fixed-bubble__num"></i>
+            </div>
+        </a>
+    </div>
+    <div class="tooltip">
+        <div class="tooltip__top">
+            <span class="tooltip__top-text">
+                Added To Bag</span>
+            <i class="tooltop__close icon-cross"></i>
+        </div>
+        <div class="tooltip__main">
+            <div class="product-bar">
+                <div class="product-bar__item">
+                    <div class="product-bar__img"></div>
+                </div>
+                <div class="product-bar__info">
+                    <span class="product-bar__name"></span>
+                    <p class="product-bar__id"></p>
+                    <a href="/en/products/quotation-list" id="p_lt_ctl08_ProductQuotationBag_lnkQuotationLink" class="arrow-btn arrow-btn--m arrow-btn--main">
+                        <span class="arrow-btn__text">
+                            View Bag</span>
+                        <i class="arrow-btn__icon icon-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+   <div id="p_lt_ctl08_ProductQuotationBag_pnlQuoteReminder" class="quote-reminder">
+	
+        You have some items waiting in your bag; click here to finish your quote!
+        <button type="button" class="quote-reminder-close"><i class="icon icon-circle-close"></i></button>
+   
+</div>
+</div>
+
+
+
+<div class="modal modal--ps" data-modal="product">
+    <div class="container">
+        <div class="modal__wrap">
+            <button type="button" class="modal__close js-modal-close">
+                <i class="modal__icon icon-cross"></i>
+            </button>
+            <div class="modal__container">
+                <div class="product-carousel">
+
+                    
+
+                    <button type="button" class="product-carousel__btn product-carousel__btn--prev">
+                        <i class="product-carousel__icon icon-arrow-left"></i>
+                    </button>
+                    <button type="button" class="product-carousel__btn product-carousel__btn--next">
+                        <i class="product-carousel__icon icon-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--compare-->
+    
+            
+ <div id="p_lt_ctl08_MoxaProductCompare2_pnlCompare">
+	
+     
+          
+</div>
+       
+
+
+<div class="modal modal--region-redirect" data-modal="region-redirect">
+    <div class="container">
+        <div class="wrapper-xs">
+            <div class="modal__wrap">
+                <button type="button" class="modal__close js-modal-close">
+                    <i class="modal__icon icon-cross"></i>
+                </button>
+                <div class="modal__container">
+                    <div class="modal__body">
+                        <div class="modal__content">
+                            <p>
+                                You are currently on the Global / English site. <br/>
+Would you like to go to the site for your region?
+                            </p>
+                            <div class="modal__actions">
+                                <button id="p_lt_ctl08_CultureRedirectPopup_btnStay" type="button" class="border-btn border-btn--l border-btn--main js-modal-close" data-culture="en-US">
+                                    <span class="border-btn__text">
+                                        No, stay on the current site.
+                                    </span>
+                                </button>
+                                <a id="p_lt_ctl08_CultureRedirectPopup_lnkRedirect" class="fill-btn fill-btn--l fill-btn--main js-modal-close">
+                                    <span class="fill-btn__text">
+                                        
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal modal-feedback" data-modal="website-feedback">
+    <div class="modal-feedback__container">
+        <div class="modal__wrap">
+            <button type="button" class="modal__close js-modal-close">
+                <i class="modal__icon icon-cross"></i>
+            </button>
+            <div class="modal__container">
+                <div class="modal__body">
+                    <div id="p_lt_ctl08_MoxaFeedbackForm_updPnl">
+	
+                            <div class="modal__content">
+                                <a id="p_lt_ctl08_MoxaFeedbackForm_LinkButton2" data-modal-trigger="website-feedback" data-custom-loading="" href="javascript:__doPostBack(&#39;p$lt$ctl08$MoxaFeedbackForm$LinkButton2&#39;,&#39;&#39;)" style="display:none;">
+                                    <span class="fill-btn__text">
+                                        Feedback Launcher
+                                    </span>
+                                </a>
+                                
+                                
+                                
+                                    <div class="loading-spinner visible">
+                                        <span class="loading-spinner__spinner"></span>
+                                    </div>
+                                
+                            </div>
+                        
+</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<input type="hidden" name="p$lt$ctl08$MoxaFeedbackForm$hidGAClientID" id="p_lt_ctl08_MoxaFeedbackForm_hidGAClientID" />
+<input type="hidden" name="p$lt$ctl08$MoxaFeedbackForm$hidUtmCampaign" id="p_lt_ctl08_MoxaFeedbackForm_hidUtmCampaign" />
+<input type="hidden" name="p$lt$ctl08$MoxaFeedbackForm$hidUtmMedium" id="p_lt_ctl08_MoxaFeedbackForm_hidUtmMedium" />
+<input type="hidden" name="p$lt$ctl08$MoxaFeedbackForm$hidUtmSource" id="p_lt_ctl08_MoxaFeedbackForm_hidUtmSource" />
+<input type="hidden" name="p$lt$ctl08$MoxaFeedbackForm$hidUtmContent" id="p_lt_ctl08_MoxaFeedbackForm_hidUtmContent" />
+<input type="hidden" name="p$lt$ctl08$MoxaFeedbackForm$hidUtmTerm" id="p_lt_ctl08_MoxaFeedbackForm_hidUtmTerm" />
+<div class="floating-btn--feedback js-modal-trigger" data-modal-id="website-feedback"><span>Feedback</span></div>
+<section id="vue-product-compare">
+    <div class="compare-block js-compare-block" style="display:none;" v-show="hasLoaded && compareList.length">
+        <button type="button" class="compare-block__top js-compare-trigger" v-bind:class="{ 'is-active': compareListState.isCollapsed }" v-on:click="toggleBody">
+            <h3 class="compare-block__heading"></h3>
+            <div>
+                <span class="compare-block__heading--amount">{{ compareList.length }} / 4</span>
+            </div>
+            <i class="compare-block__icon icon-arrow-down"></i>
+        </button>
+        <div class="compare-block__bottom js-compare-main">
+            <div class="container">
+                <div class="wrapper-ss">
+                    <div class="column column--4">
+                        <div class="column__item" v-for="(product, index) in compareList">
+                            <div class="compare-block__item-outline">
+                                <a draggable="false" class="compare-block__close js-compare-close" v-on:click="removeItem(index)">
+                                    <i class="compare-block__item--icon icon-cross"></i>
+                                </a>
+                                <div class="compare-block__item">
+                                    <img class="compare-block__item--img" v-bind:src="product.image">
+                                    <h4 class="compare-block__item--heading">{{ product.name }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="compare-block__footer">
+                <button type="button" class="compare-block__clear" v-on:click="clearCompareList">CLEAR ALL</button>
+                <a class="border-btn border-btn--l border-btn--white" draggable="false" v-bind:href="compareUrl">
+                    <span class="border-btn__text">Compare</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+<div id="consent-banner"></div>
+<div id="teconsent"></div>
+
+
+<script type="text/javascript">
+	//<![CDATA[
+var a_cid = 135210564;
+var a_nid = 151976;
+var a_culture = 'en-US';
+var a_loggedin = false;
+//]]>
+</script>
+
+<script type="text/javascript" src="https://cdn-cms-frontdoor-dfc8ebanh6bkb3hs.a02.azurefd.net/CMSScripts/Custom/Moxa/main.bundle-min.js?v=20.81"></script><script type="text/javascript" src="/CMSScripts/Custom/Moxa/quotation.js?v=no-cache-08:34:32.8253903"></script>
+
+<div class="panel-progress">   
+  <div class="custom-loader"></div>
+</div>   
+        
+    
+
+<script type="text/javascript">
+	//<![CDATA[
+WebServiceCall('/cmsapi/webanalytics', 'LogHit', '{"NodeAliasPath":"/support/Product-Support/Security-Advisory/MPSA-262370-CVE-2026-10831-Improper-Authorization-Vulnerability-in-Serial-Device-Servers","DocumentCultureCode":"en-US","UrlReferrer":""}')
+//]]>
+</script>  <input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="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" />
+  <script type="text/javascript"> 
+      //<![CDATA[
+      if (window.WebForm_InitCallback) { 
+        __theFormPostData = '';
+        __theFormPostCollection = new Array();
+        window.WebForm_InitCallback(); 
+      }
+      //]]>
+    </script>
+  </form>
+</body>
+</html>
