@@ -1,0 +1,7135 @@
+
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <style>
+          .be-label {
+            flex-basis: auto !important;
+          }
+
+          .be-ix-link-block .be-related-link-container {
+            width: 100% !important;
+          }
+
+          @media (min-width: 576px) {
+            .be-ix-link-block .be-related-link-container {
+              max-width: 540px !important;
+            }
+          }
+
+          @media (min-width: 768px) {
+            .be-ix-link-block .be-related-link-container {
+              max-width: 720px !important;
+            }
+          }
+
+          @media (min-width: 992px) {
+            .be-ix-link-block .be-related-link-container {
+              max-width: 960px !important;
+            }
+          }
+
+          @media (min-width: 1200px) {
+            .be-ix-link-block .be-related-link-container {
+              max-width: 1240px !important;
+            }
+          }
+
+          @media (min-width: 1540px) {
+            .be-ix-link-block .be-related-link-container {
+              max-width: 1500px !important;
+            }
+          }
+        </style>
+        <meta name="content-page-ref" content="AE-W5A_WkWLwkDTliFWMNHBs_Jwi6jBKROc5KkbsmhFo3Q1SD7OeW2kL_248qsGboVsGmtFk3TWzWMc4hfllkQ"/>
+<link rel="preconnect" href="https://api.consentjs.datagrail.io"/>
+        <link rel="preconnect" href="https://assets.adobedtm.com"/>
+        <link rel="preconnect" href="https://s3049749.t.eloqua.com"/>
+        <link rel="dns-prefetch" href="https://api.consentjs.datagrail.io"/>
+        <link rel="dns-prefetch" href="https://assets.adobedtm.com"/>
+        <link rel="dns-prefetch" href="https://s3049749.t.eloqua.com"/>
+        <link rel="preload" as="script" href="https://api.consentjs.datagrail.io/e28585db-6c1b-4ad9-b61f-1dab9eda72f5/74cfb6e6-a626-4e6f-818b-7393f9374c97/consent-loader.js"/>
+        <link rel="preload" as="script" href="https://assets.adobedtm.com/b359cfb740b4/a792d4e6ffcd/launch-EN23cb8375449840dc93b13f34d935b8b9.min.js"/>
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="https://www.fortinet.com/etc/designs/fortinet/gfonts/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa1ZL7.woff2"/>
+        <link rel="preload" href="https://www.fortinet.com/etc/designs/fortinet/gfonts/main.css" as="style" onload="this.rel = 'stylesheet'"/>
+        
+        
+          <link rel="preload" as="script" href="/etc/designs/fortinet/adb-target/visitorapi.min.js"/>
+          <link rel="preload" as="script" href="/etc/designs/fortinet/adb-target/at.js"/>
+          <script>
+            (function (win, doc, style, timeout) {
+              var STYLE_ID = "at-body-style";
+              function getParent() {
+                return doc.getElementsByTagName("head")[0];
+              }
+              function addStyle(parent, id, def) {
+                if (!parent) {
+                  return;
+                }
+                var style = doc.createElement("style");
+                style.id = id;
+                style.innerHTML = def;
+                parent.appendChild(style);
+              }
+              function removeStyle(parent, id) {
+                if (!parent) {
+                  return;
+                }
+                var style = doc.getElementById(id);
+                if (!style) {
+                  return;
+                }
+                parent.removeChild(style);
+              }
+              addStyle(getParent(), STYLE_ID, style);
+              setTimeout(function () {
+                removeStyle(getParent(), STYLE_ID);
+              }, timeout);
+            })(window, document, "body {opacity: 0 !important}", 3000);
+          </script>
+        
+        
+<meta charset="utf-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+    <title>404 Page Not Found</title>
+    <meta name="description"/>
+    <meta name="keywords"/>
+    <meta name="twitter:card" content="summary"/>
+    <meta name="twitter:site" content="@fortinet"/>
+    <meta name="twitter:title" content="404 Page Not Found"/>
+    <meta name="twitter:description"/>
+    <meta name="twitter:image" content="https://www.fortinet.com/content/dam/fortinet/images/icons/fortinet-social-icon.jpg"/>
+    <meta property="og:title" content="404 Page Not Found"/>
+    <meta property="og:image" content="https://www.fortinet.com/content/dam/fortinet/images/icons/fortinet-social-icon.jpg"/>
+    <meta property="og:description"/>
+    <meta property="og:site_name" content="Fortinet"/>
+<link rel="shortcut icon" href="/etc/designs/fortinet/favicon.ico?v=1"/>
+<link rel="apple-touch-icon" href="/content/dam/fortinet/images/favicon/apple-touch-icon.png" sizes="180x180"/>
+<link rel="icon" type="image/png" href="/content/dam/fortinet/images/favicon/favicon-32x32.png" sizes="32x32"/>
+<link rel="icon" type="image/png" href="/content/dam/fortinet/images/favicon/favicon-16x16.png" sizes="16x16"/>
+<link rel="mask-icon" href="/content/dam/fortinet/images/favicon/safari-pinned-tab.svg" color="#da291c"/>
+<link rel="icon" type="image/png" href="/content/dam/fortinet/images/favicon/android-chrome-192x192.png" sizes="192x192"/>
+<link rel="icon" type="image/png" href="/content/dam/fortinet/images/favicon/android-chrome-512x512.png" sizes="512x512"/>
+<link rel="icon" href="/content/dam/fortinet/images/favicon/favicon.ico"/>
+    <meta name="robots" content="noindex"/>
+    
+    <meta property="og:locale" content="en_us"/>
+    
+    
+    <link rel="canonical" href="https://www.fortinet.com/error/404"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/error/404" hreflang="x-default"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/error/404" hreflang="en"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/error/404" hreflang="en-us"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/de/error/404" hreflang="de-de"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/fr/error/404" hreflang="fr-fr"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/it/error/404" hreflang="it-it"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/uk/error/404" hreflang="en-gb"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/br/error/404" hreflang="pt-br"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/lat/error/404" hreflang="es"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/cn/error/404" hreflang="zh-hans-cn"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/tw/error/404" hreflang="zh-tw"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/kr/error/404" hreflang="ko-kr"/>
+    
+        <link rel="alternate" href="https://www.fortinet.com/jp/error/404" hreflang="ja-jp"/>
+    
+
+<meta property="og:url" content="/error/404"/>
+        
+
+    
+<link rel="stylesheet" href="/etc/designs/fortinet/clientlib-all.min.98f60160fbdff04fcaa7879a3b8b83c0.css" type="text/css">
+
+
+
+
+
+
+
+
+
+
+
+    <script>
+        window.configData= {"pageDetails":{"pageTitle":"404"}};
+    </script>
+
+
+
+<script>
+    window.DG_CONSENT_BLOCK_RELOAD = true;
+</script>
+
+
+    
+    <script type="text/javascript" src="https://api.consentjs.datagrail.io/e28585db-6c1b-4ad9-b61f-1dab9eda72f5/74cfb6e6-a626-4e6f-818b-7393f9374c97/consent-loader.js" async></script>
+    
+    <script>
+        (function () {
+          const maxWait = 10000;
+          const waitTime = 100;
+          let waited = 0;
+          const interval = setInterval(() => {
+            if (window.DG_BANNER_API) {
+              clearInterval(interval);
+              if (window.DG_BANNER_API.getCategories().some(item => item.primitive === 'dg-category-marketing' && item.isEnabled)) {
+                  loadAdbTgt();
+               }
+              if (window.DG_BANNER_API.getCategories()) {
+                loadAdbLaunch();
+              }
+            } else if (waited >= maxWait) {
+              clearInterval(interval);
+            }
+            waited += waitTime;
+          }, waitTime);
+          function loadAdbLaunch() {
+            const script = document.createElement('script');
+            script.src = 'https://assets.adobedtm.com/b359cfb740b4/a792d4e6ffcd/launch-EN23cb8375449840dc93b13f34d935b8b9.min.js';
+            script.async = true;
+            document.head.appendChild(script);
+          }
+          function loadAdbTgt() {
+            const script = document.createElement('script');
+            script.src = '/etc/designs/fortinet/adb-target/visitorapi.min.js';
+            script.async = true;
+            document.head.appendChild(script);
+            const script1 = document.createElement('script');
+            script1.src = '/etc/designs/fortinet/adb-target/at.js';
+            script1.async = true;
+            document.head.appendChild(script1);
+          }
+        })();
+    </script>
+
+
+
+
+
+
+        
+          
+        
+        <!-- BE IXF: BE IXF: Place getHeadOpen just inside of the head tag -->
+        
+        
+<!-- be_ixf, sdk, gho-->
+<meta name="be:sdk" content="java_sdk_1.6.7" />
+<meta name="be:timer" content="132ms" />
+<meta name="be:norm_url" content="https://www.fortinet.com/error/404" />
+<meta name="be:capsule_url" content="https://ixfd1-api.bc0a.com/api/ixf/1.0.0/get_capsule/f00000000310757/0988904934" />
+<meta name="be:api_dt" content="pny_2026; pnm_12; pnd_05; pnh_08; pnmh_34; pn_epoch:1796488482969" />
+<meta name="be:mod_dt" content="pny_1969; pnm_12; pnd_31; pnh_16; pnmh_00; pn_epoch:0" />
+<meta name="be:orig_url" content="https://www.fortinet.com/error/404" />
+<meta name="be:messages" content="0" /><style>
+  .be-ix-link-block {clear:both;background-color: #000;}
+  .be-ix-link-block .be-related-link-container {    padding: 15px;padding-top: 0;margin: 0 auto;max-width: 70em;width: 92vw;}
+  .be-ix-link-block .be-related-link-container .be-label {margin: 0;color: #fff;    font-size: 2rem;
+    font-weight: 400;}
+  .be-ix-link-block .be-related-link-container .be-list {display: inline-block;list-style: none;margin: 0;padding: 0;margin-top: 5px;}
+  .be-ix-link-block .be-related-link-container .be-list .be-list-item {display: inline-block;margin-right: 20px;}
+  .be-ix-link-block .be-related-link-container .be-list .be-list-item .be-related-link{color: #fff;}
+  .be-ix-link-block .be-related-link-container .be-list .be-list-item .be-related-link:hover{opacity: .7;color: #fff;}
+  .be-ix-link-block .be-related-link-container .be-list .be-list-item:last-child {margin-right: 0;}
+  .page .be-ix-link-block {clear:both;background-color:#e6e6e6;}
+  .page .be-ix-link-block .be-related-link-container {padding-bottom: 15px;text-align: center;}
+  .page .be-ix-link-block .be-related-link-container .be-label {color: #000;font-size: 1.3rem;font-weight: 400;}
+  .page .be-ix-link-block .be-related-link-container .be-list {margin-top:0;}
+  .page .be-ix-link-block .be-related-link-container .be-list .be-list-item {margin-right: 4px;}
+  .page .be-ix-link-block .be-related-link-container .be-list .be-list-item .be-related-link{color: #000;}
+  .page .be-ix-link-block .be-related-link-container .be-list .be-list-item .be-related-link:hover{color: #000;}
+  .page .be-ix-link-block .be-related-link-container .be-list .be-list-item:not(:last-child):after {content: " | ";color: #000;}
+  @media (max-width: 767px) {
+  .be-ix-link-block .be-related-link-container{padding-bottom: 15px;}
+  .be-ix-link-block .be-related-link-container .be-label {width: 100%;}
+  .be-ix-link-block .be-related-link-container .be-list {display: block;width: 100%;}
+  .be-ix-link-block .be-related-link-container .be-list .be-list-item {display: block;margin-right: 0;}}
+  @media (min-width: 768px) {
+  .be-ix-link-block .be-related-link-container {display: flex;}
+  .be-ix-link-block .be-related-link-container .be-label {display: inline-block;flex-basis: 150px;flex-grow: 0;flex-shrink: 0;margin-right: 20px;}
+  .be-ix-link-block .be-related-link-container .be-list {width: auto;}
+  .page .be-ix-link-block .be-related-link-container .be-label {display: inline-block;flex-basis: 150px;flex-grow: 0;flex-shrink: 0;margin-right: 20px;}}
+</style>
+
+
+<script data-cfasync="false" id="marvel" data-customerid="f00000000310757" src="https://marvel-b2-cdn.bc0a.com/marvel.js"></script>
+
+        <!--BE IXF: Header End --></head>
+      <body class="page  page-common  ">
+        
+        <div class="skip-nav">
+          <a href="#CONTENT" data-a11y-anchor>Skip to content</a>
+
+          <a href="#HEADER" data-a11y-anchor>Skip to navigation</a>
+          <a href="#FOOTER" data-a11y-anchor>Skip to footer</a>
+        </div>
+        
+          <script type="text/javascript">
+            var utag_data = {};
+          </script>
+        
+        <div class="page--container">
+          
+
+
+<!-- Header Include through EF dynamically -->
+<div class="xfpage page basicpage">
+
+    
+
+
+
+<div class="xf-content-height">
+    
+
+
+
+
+    
+    
+    <div class="C858-Header"><style>
+    #fc-menu-user a {
+  pointer-events: none;
+}
+
+.C858-Header .easy-autocomplete {
+  width: 181px !important;
+  display: none;
+}
+
+.C858-Header .easy-autocomplete-container {
+  width: 181px !important;
+  border: none !important
+}
+
+.C858-Header .easy-autocomplete-container ul {
+  border: none !important
+}
+
+.outbreak-anchor {
+  border-bottom: 3px solid #fff;
+  padding-top: 1px;
+  height: 51px;
+}
+
+.outbreak-alert {
+  background-image: url(/content/dam/fortinet/assets/css/icon-outbreak-alert.svg);
+  background-repeat: no-repeat;
+  width: 34px;
+  height: 34px;
+  position: relative;
+  margin-left: -3px;
+  margin-top: 16px;
+}
+
+.theats-intelligence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tooltip {
+  visibility: hidden;
+  min-width: 140px;
+  max-width: 200px;
+  background-color: #222;
+  color: #fff;
+  text-align: center;
+  border-radius: 5px;
+  padding: 14px 10px;
+  position: absolute;
+  z-index: 100;
+  margin-top: -10px;
+  transform: translateX(-47.4%);
+  box-shadow: 0px 0px 8px 1px rgb(227 227 227 / 45%);
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.triangle {
+  visibility: hidden;
+  position: absolute;
+  top: 18px;
+  margin-left: -1px;
+  z-index: 104;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 10px solid #222;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.outbreak-content {
+  display: none;
+}
+
+.display-triangle {
+  visibility: visible;
+  opacity: 1;
+}
+
+.outbreak-alert:hover+.tooltip,
+.outbreak-alert:hover .triangle,
+.tooltip:hover {
+  visibility: visible;
+  opacity: 1;
+}
+
+.outbreak-alert:hover,
+.tooltip:hover,
+.triangle:hover,
+.tooltip:hover {
+  cursor: pointer;
+}
+
+.critical {
+  min-width: 180px;
+}
+
+.tooltip-content {
+  max-width: 100%;
+  color: #FFF;
+  font-family: Inter;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px;
+  display: -webkit-inline-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tooltip-content p:first-child {
+  color: #FBFBFB;
+  text-align: center;
+  font-family: Inter;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0.22px;
+  text-transform: uppercase;
+}
+
+.tooltip-content p {
+  color: #FFF;
+  font-family: Inter;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px;
+  margin: 0px;
+}
+
+@media (min-width: 991px) and (max-width: 1075px) {
+  .tooltip {
+    transform: translateX(-80%);
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1350px) {
+  .tooltip {
+    transform: translateX(-85%);
+  }
+}
+
+@media (max-width: 991px) {
+  .C858-Header .easy-autocomplete {
+    display: block;
+    width: 100% !important;
+  }
+
+  #main-nav .mobile-search.sitesearch-on #sitesearch #search {
+    max-width: 100% !important;
+  }
+
+  .C858-Header .easy-autocomplete-container {
+    width: 100% !important;
+    left: 24px;
+  }
+
+  .tooltip,
+  .triangle {
+    display: none;
+  }
+
+  .outbreak-content {
+    display: block;
+    color: #333;
+    font-family: Inter;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: normal;
+    text-transform: uppercase;
+  }
+
+  .outbreak-content::after {
+    content: "\00BB";
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+
+  .outbreak-anchor {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .outbreak-alert {
+    background-position: center;
+    margin-top: 0px;
+
+  }
+
+}
+
+@media (min-width: 750px) and (max-width: 991px) {
+
+  .main-nav-item.fortiguard {
+    display: flex !important;
+    flex-direction: row;
+  }
+
+  .outbreak-anchor {
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding-right: 0px !important;
+  }
+
+  .outbreak-alert {
+    background-position: top;
+  }
+}
+
+@media (max-width: 750px) {
+  .outbreak-alert {
+    margin-left: -9px;
+  }
+}
+</style>
+
+
+
+
+<header class="ftnt-navigation">
+    <nav id="top-nav">
+        <div class="container">
+            <ul class="top-toolbar nav-right">
+                
+                
+                
+                <li class="fortinet-one notloggedin-demo">
+                    <a href="/demo-center"><button>FREE PRODUCT DEMO</button></a>
+                </li>
+                
+                <li class="menu-item fc-menu fc-menu-show-after-loggedin" id="fc-menu-services" style="display:none;">
+                    <div class="fc-menu-label">
+                        <button>SERVICES</button>
+                    </div>
+                    <div class="fc-menu-wrap" id="fc-menu-services-wrap"></div>
+                </li>
+                
+                
+                
+                <li class="menu-item fc-menu fc-menu-show-after-loggedin" id="fc-menu-support" style="display:none;">
+                    <div class="fc-menu-label">
+                        <button>SUPPORT</button>
+                    </div>
+                    <div class="fc-menu-wrap" id="fc-menu-support-wrap"></div>
+                </li>
+                <li class="menu-item fc-menu download-top fc-menu-hide-after-loggedin">
+                    <a href="/support/product-downloads" target="_self">
+                        <button>DOWNLOADS</button>
+                    </a>
+                </li>
+                
+                <li class="fc-menu" id="fc-menu-user">
+                    <div class="fc-menu-hide-after-loggedin">
+                        <a class="login-tooltip" href="https://support.fortinet.com/app/common/Saml/InitiateSingleSignOn" aria-label="FORTICLOUD LOGIN">
+                            FORTICLOUD LOGIN
+                            
+                        </a>
+                    </div>
+                    <div class="fc-menu-show-after-loggedin" style="display: none;">
+                        <span id="fc-menu-loggedin-user">username</span>
+                        <div class="login-icon">
+                            <svg id="Layer_account" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108.92 128" width="21" height="21"><path class="cls-1" d="M54.46,70.76A35.38,35.38,0,1,1,89.84,35.38,35.42,35.42,0,0,1,54.46,70.76Z"></path><path class="cls-1" d="M108.92,128H0V107.61A24.95,24.95,0,0,1,24.93,82.68H84a24.61,24.61,0,0,1,8.43,1.48,25,25,0,0,1,16.5,23.45Z"></path></svg>
+                        </div>
+                    </div>
+                    <div class="fc-menu-wrap" id="fc-menu-user-wrap"></div>
+                </li>
+                
+                <li class="search-toggle">
+                    <form id="sitesearch" action="/search" method="get">
+                        <button aria-label="Search Toggle" aria-expanded="false" aria-controls="search">
+                            <svg id="Layer_search" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 137.82 139.77" width="21" height="21"><path class="cls-1" d="M120.76,136.84l-37-37L97.86,85.68l37,37a10,10,0,0,1,0,14.13h0A10,10,0,0,1,120.76,136.84Z"></path><path class="cls-1" d="M56,112a56,56,0,1,1,56-56A56.08,56.08,0,0,1,56,112Zm0-99A43,43,0,1,0,99,56,43,43,0,0,0,56,13Z"></path></svg>
+                        </button>
+                        <label for="search">Search</label>
+                        
+                        <input class="search-query hidden" type="text" id="search" name="q" placeholder="Search" autocomplete="off"/>
+                        
+                            <input type="hidden" name="site" id="navsite" disabled value="https://www.fortinet.com"/>
+                        
+                    </form>
+                 </li>
+                
+                <li class="select-language">
+                    <button aria-label="Select a Language">
+                        <svg id="Layer_planet" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 175.1 175.12" width="21" height="21"><path class="cls-1" d="M87.55,0A87.54,87.54,0,0,0,6.4,120.4a3.85,3.85,0,0,0,.6,1.45A87.55,87.55,0,1,0,87.55,0ZM167,83.56H142.62a101.86,101.86,0,0,0-8.86-39.88A129.05,129.05,0,0,1,161.63,58.6,78.8,78.8,0,0,1,167,83.56Zm-83.39,0H40.8a104.33,104.33,0,0,1,5.13-25.42,125.09,125.09,0,0,1,8-18.75,114.35,114.35,0,0,1,29.68-4.83Zm0,8v49.21a123.94,123.94,0,0,1-25.79-3.6q-2.66-.66-5.19-1.41a94.21,94.21,0,0,1-12.05-44.2Zm8,0h42.8a104.68,104.68,0,0,1-5.12,25.17,124,124,0,0,1-8.15,19,115.46,115.46,0,0,1-29.53,5Zm37.53-8H91.61v-49a124.68,124.68,0,0,1,25.12,3.62c2.17.53,4.27,1.12,6.32,1.74a93.9,93.9,0,0,1,11.59,43.6Zm25.31-39a146.79,146.79,0,0,0-25.92-11.3A136.08,136.08,0,0,0,114,12.52,80,80,0,0,1,154.45,44.59ZM99.94,9.16a146.44,146.44,0,0,1,17.17,20.92,131.22,131.22,0,0,0-25.5-3.39V8.12a78.36,78.36,0,0,1,8.15.82C99.82,9,99.87,9.09,99.94,9.16ZM75.48,8.92a77.7,77.7,0,0,1,8.13-.81V26.68A124,124,0,0,0,59.45,29.8,129.87,129.87,0,0,1,75.24,9.2C75.33,9.11,75.4,9,75.48,8.92ZM61.85,12.29A150.23,150.23,0,0,0,48.16,33,137.87,137.87,0,0,0,19.58,46.27,79.9,79.9,0,0,1,61.85,12.29Zm-49,48a4.16,4.16,0,0,0,.71-.4A141.12,141.12,0,0,1,43,43.27c-1.7,3.8-3.29,7.82-4.7,12a110.67,110.67,0,0,0-5.55,28.24H8.1A79.21,79.21,0,0,1,12.82,60.28ZM8.1,91.56H32.61a101.94,101.94,0,0,0,9.26,40.55,127.86,127.86,0,0,1-28.15-15A79.24,79.24,0,0,1,8.1,91.56Zm13.09,39.8a143.56,143.56,0,0,0,26,11.18,138,138,0,0,0,14.38,20.21A79.91,79.91,0,0,1,21.19,131.36Zm54.09,34.35a147.91,147.91,0,0,1-16.59-20.07,129.47,129.47,0,0,0,24.92,3.1V167c-2.67-.14-5.31-.39-7.91-.78A3.42,3.42,0,0,0,75.28,165.71Zm24.25.5a79.24,79.24,0,0,1-7.92.79V148.69a125.76,125.76,0,0,0,23.9-3.22A128.24,128.24,0,0,1,100,165.67,3.71,3.71,0,0,0,99.53,166.21Zm13.61-3.34a149.93,149.93,0,0,0,13.72-20.6A142.1,142.1,0,0,0,155.44,129,80,80,0,0,1,113.14,162.87Zm49.1-47.9a3.93,3.93,0,0,0-.83.45,145.66,145.66,0,0,1-29.33,16.42c1.74-3.88,3.37-8,4.81-12.29a110.76,110.76,0,0,0,5.53-28H167A79.07,79.07,0,0,1,162.24,115Z"></path></svg>
+                    </button>
+                    <ul>
+                        <li>
+                            <a href="https://www.fortinet.com" lang="en">
+                                <span>USA (English)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/uk" lang="en">
+                                <span>UK & Ireland (English)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/de" lang="de">
+                                <span>Germany (Deutsch)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/fr" lang="fr">
+                                <span>France (Français)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/it" lang="it">
+                                <span>Italy (Italiano)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/cn" lang="zh">
+                                <span>Mainland China<br/> (简体中文)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/tw" lang="zh">
+                                <span>Taiwan (繁體中文)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/kr" lang="kr">
+                                <span>Korea (한국어)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/jp" lang="jp">
+                                <span>Japan (日本語)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/br" lang="pt">
+                                <span>Brazil (Portugués)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.fortinet.com/lat" lang="es">
+                                <span>Latin America<br/> (Español)</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    <nav id="main-nav">
+        <div class="container">
+            <div class="mobile-nav">
+                <button class="nav-trigger23" aria-label="Mobile menu" aria-controls="nav-mobile" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="m-logo">
+                <a href="/" aria-label="Fortinet Logo">
+                    <img src="/content/dam/fortinet/images/general/fortinet-logo.svg" alt="Fortinet home"/>
+                </a>
+            </div>
+            <ul class="nav-left" aria-label="main menu">
+                <li class="logo">
+                    <a href="/" aria-label="Fortinet Logo">
+                        <img src="/content/dam/fortinet/images/general/fortinet-logo.svg" alt="Fortinet home"/>
+                    </a>
+                </li>
+                
+
+
+    <li class="main-nav-item">
+        <button aria-label="Products Menu">Products</button>
+        <div class="megamenu">
+            <div class="container">
+                <ul class="nav-vertical">
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-ftntred ">
+        
+            <button aria-label="The Fortinet Platform Menu">The Fortinet Platform</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label redHeadline nav-noicon">Hybrid Mesh Firewall</div>
+
+<ul>
+    <li>
+        <a href="/products/next-generation-firewall" target="_self">
+            Next-Generation Firewalls
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/fortigate-security-bundles" target="_self">
+            FortiGuard Services Bundles
+        </a>
+    </li>
+</ul>
+<button class="nav-more redHeadline" data-navtab="2">More</button></div>
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label redHeadline nav-noicon">Enterprise Networking</div>
+
+<ul>
+    <li>
+        <a href="/products/ethernet-switches" target="_self">
+            Secure Ethernet Switches
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/wireless-access-points" target="_self">
+            Secure Wireless LAN
+        </a>
+    </li>
+</ul>
+<button class="nav-more redHeadline" data-navtab="3">More</button></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">AI Security</div>
+<ul>
+    <li>
+        <a href="/solutions/ai-security" target="_self">
+            FortiAI Overview
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiai-assist" target="_self">
+            Generative AI and AIOPs
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Operating System</div>
+<ul>
+    <li>
+        <a href="/products/fortigate/fortios" target="_self">
+            FortiOS
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label blueHeadline nav-noicon">Unified SASE</div>
+
+<ul>
+    <li>
+        <a href="/products/sase" target="_self">
+            SSE
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/sd-wan" target="_self">
+            Secure SD-WAN
+        </a>
+    </li>
+</ul>
+<button class="nav-more blueHeadline" data-navtab="4">More</button></div>
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label blueHeadline nav-noicon">Cloud Security</div>
+
+<ul>
+    <li>
+        <a href="/products/private-cloud-security/fortigate-virtual-appliances" target="_self">
+            Cloud NGFW
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/forticnapp" target="_self">
+            CNAPP
+        </a>
+    </li>
+</ul>
+<button class="nav-more blueHeadline" data-navtab="5">More</button></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label tealHeadline nav-noicon">Security Operations</div>
+
+<ul>
+    <li>
+        <a href="/products/fortisoc" target="_self">
+            Unified AI SOC
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiendpoint" target="_self">
+            Unified Endpoint
+        </a>
+    </li>
+</ul>
+<button class="nav-more tealHeadline" data-navtab="6">More</button></div>
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label grayHeadline nav-noicon">Operational Technology</div>
+
+<ul>
+    <li>
+        <a href="/solutions/ot-security" target="_self">
+            Modernized OT Security
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/rugged" target="_self">
+            Ruggedized Products
+        </a>
+    </li>
+</ul>
+<button class="nav-more grayHeadline" data-navtab="7">More</button></div>
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                        <div class="col-md-12 vtab-learnmore">
+                            <div class="learnmore">
+                                <a target="_self" href="/solutions/ai-security">Learn more about <span class="cat">
+                                    GenAI Security
+                                </span> &#187;</a>
+                            </div>
+                        </div>
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Network Security Menu">Network Security</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Network Firewall</div>
+<ul>
+    <li>
+        <a href="/products/next-generation-firewall" target="_self">
+            Firewall Appliances
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/private-cloud-security/fortigate-virtual-appliances" target="_self">
+            Cloud Firewalls
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Services</div>
+<ul>
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/fortiguard-subscriptions" target="_self">
+            FortiGuard Services Bundles
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortigate-as-a-service" target="_self">
+            FortiGate-as-a-Service
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Quantum Security</div>
+<ul>
+    <li>
+        <a href="/solutions/quantum-security" target="_self">
+            Overview
+        </a>
+    </li>
+
+    <li>
+        <a href="/resources/hubs/quantum-security" target="_self">
+            Quantum Safety
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Operating System</div>
+<ul>
+    <li>
+        <a href="/products/fortigate/fortios" target="_self">
+            FortiOS
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">NOC Management</div>
+<ul>
+    <li>
+        <a href="/products/management/fortimanager" target="_self">
+            Centralized Management
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiai-assist" target="_self">
+            GenAI for NOC
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/next-generation-firewall/forticonverter" target="_self">
+            Firewall Migration Service
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/analyst-reports/gartner-magic-quadrant-hmf" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-125.jpg"/>
+            </figure></a>
+        <a href="/resources/analyst-reports/gartner-magic-quadrant-hmf" target="_self">
+            <div class="title"> Fortinet Named a Leader in the 2026 Gartner® Magic Quadrant™ for Hybrid Mesh Firewall  </div></a>
+        
+        
+    
+    
+        <a href="/resources/analyst-reports/gartner-magic-quadrant-hmf" target="_self" class="cta">Get the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                        <div class="col-md-12 vtab-learnmore">
+                            <div class="learnmore">
+                                <a target="_self" href="/solutions/network-security">Learn more about <span class="cat">
+                                    Secure Networking
+                                </span> &#187;</a>
+                            </div>
+                        </div>
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Enterprise Networking Menu">Enterprise Networking</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">LAN</div>
+<ul>
+    <li>
+        <a href="/products/ethernet-switches" target="_self">
+            Switching
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/ethernet-switches/chassis" target="_self">
+            Chassis Switching
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/wireless-access-points" target="_self">
+            WLAN
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/wireless-access-points/high-density" target="_self">
+            High-Density
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/network-access-control" target="_self">
+            NAC
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">NOC Management</div>
+<ul>
+    <li>
+        <a href="/products/fortiedge-cloud" target="_self">
+            Cloud-based LAN Management
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/management/fortimanager" target="_self">
+            Centralized Management
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiaiops" target="_self">
+            AIOps
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiai-assist" target="_self">
+            GenAI for NOC
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Operating System</div>
+<ul>
+    <li>
+        <a href="/products/fortigate/fortios" target="_self">
+            FortiOS
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">WAN</div>
+<ul>
+    <li>
+        <a href="/products/sd-wan" target="_self">
+            Secure SD-WAN
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/extender" target="_self">
+            5G/LTE Wireless WAN
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-179.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <div class="title"> The 2026 Global Threat Landscape Report reveals how AI is accelerating attacks—and why organizations must respond faster with intelligence-led defense. </div></a>
+        
+        
+    
+    
+        <a href="/resources/reports/threat-landscape-report" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                        <div class="col-md-12 vtab-learnmore">
+                            <div class="learnmore">
+                                <a target="_self" href="/solutions/network-security">Learn more about <span class="cat">
+                                    Secure Networking
+                                </span> &#187;</a>
+                            </div>
+                        </div>
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-blue ">
+        
+            <button aria-label="Unified SASE Menu">Unified SASE</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">SASE</div>
+<ul>
+    <li>
+        <a href="/products/sase" target="_self">
+            SSE
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/sd-wan" target="_self">
+            Secure SD-WAN
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/network-access/application-access" target="_self">
+            Universal ZTNA
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortisase-sovereign" target="_self">
+            FortiSASE Sovereign
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Services</div>
+<ul>
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/fortiguard-subscriptions/sase" target="_self">
+            AI-Powered Security Services
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Operating System</div>
+<ul>
+    <li>
+        <a href="/products/fortigate/fortios" target="_self">
+            FortiOS
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">NOC Management</div>
+<ul>
+    <li>
+        <a href="/products/management/fortimanager" target="_self">
+            Centralized Management
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiai-assist" target="_self">
+            GenAI for NOC
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortimonitor" target="_self">
+            DEM
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/ebook/ai-sase-dummies" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/general/ai-sase-dummies-web-tile-446x225.jpg"/>
+            </figure></a>
+        <a href="/resources/ebook/ai-sase-dummies" target="_self">
+            <div class="title"> AI &amp; SASE For Dummies, Fortinet Special Edition </div></a>
+        <p>Discover how unified SASE can help you securely embrace AI, protect sensitive data, defend against AI-powered threats, and simplify security and ne </p>
+        
+    
+    
+        <a href="/resources/ebook/ai-sase-dummies" target="_self" class="cta">Download the eBook</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                        <div class="col-md-12 vtab-learnmore">
+                            <div class="learnmore">
+                                <a target="_self" href="/solutions/unified-sase">Learn more about <span class="cat">
+                                    Unified SASE
+                                </span> &#187;</a>
+                            </div>
+                        </div>
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-blue ">
+        
+            <button aria-label="Cloud Security Menu">Cloud Security</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Cloud Network Security</div>
+<ul>
+    <li>
+        <a href="/products/private-cloud-security/fortigate-virtual-appliances" target="_self">
+            Cloud Firewalls
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Web Application / API Protection</div>
+<ul>
+    <li>
+        <a href="/products/fortiaigate" target="_self">
+            AI Runtime Security
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiappsec" target="_self">
+            Unified WAAP Platform
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/web-application-firewall/fortiweb" target="_self">
+            WAF
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/application-delivery-controller/fortiadc" target="_self">
+            Application Delivery &amp; Server Load Balancing
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Operating System</div>
+<ul>
+    <li>
+        <a href="/products/fortigate/fortios" target="_self">
+            FortiOS
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Cloud-Native Protection</div>
+<ul>
+    <li>
+        <a href="/products/forticnapp" target="_self">
+            CNAPP
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiai-secure" target="_self">
+            Cloud AI Workload Protection
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Cloud Service Providers</div>
+<ul>
+    <li>
+        <a href="/solutions/cloud-service-providers" target="_self">
+            CSP Overview
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Services</div>
+<ul>
+    <li>
+        <a href="/resources/security-consulting-services" target="_self">
+            Cloud Security Consulting Services
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/analyst-reports/kuppingercole-cnapp" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-155.jpg"/>
+            </figure></a>
+        <a href="/resources/analyst-reports/kuppingercole-cnapp" target="_self">
+            <div class="title"> Fortinet Recognized for Leadership in Three KuppingerCole CNAPP Compass Categories  </div></a>
+        
+        
+    
+    
+        <a href="/resources/analyst-reports/kuppingercole-cnapp" target="_self" class="cta">Get the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                        <div class="col-md-12 vtab-learnmore">
+                            <div class="learnmore">
+                                <a target="_self" href="/solutions/enterprise-midsize-business/secure-cloud-application-journey">Learn more about <span class="cat">
+                                    Cloud Security
+                                </span> &#187;</a>
+                            </div>
+                        </div>
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-teal ">
+        
+            <button aria-label="Security Operations Menu">Security Operations</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Security and Risk Management</div>
+<ul>
+    <li>
+        <a href="/products/fortisoc" target="_self">
+            Unified AI SOC
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/management/fortianalyzer" target="_self">
+            Turnkey SOC
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/siem/fortisiem" target="_self">
+            SIEM
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortisoar" target="_self">
+            SOAR
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/socaas" target="_self">
+            SOCaaS
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiai-assist" target="_self">
+            AI for Security
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Endpoint</div>
+<ul>
+    <li>
+        <a href="/products/fortiendpoint" target="_self">
+            Unified Endpoint
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Network Detection</div>
+<ul>
+    <li>
+        <a href="/products/network-detection-and-response" target="_self">
+            NDR
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortideceptor" target="_self">
+            Deception Technology
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortisandbox" target="_self">
+            Sandbox
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Data Protection</div>
+<ul>
+    <li>
+        <a href="/products/fortidlp" target="_self">
+            Data Loss Prevention
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Identity</div>
+<ul>
+    <li>
+        <a href="/products/identity-access-management/fortiauthenticator" target="_self">
+            FortiAuthenticator
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/identity-access-management/fortiidentity-cloud" target="_self">
+            FortiIdentity Cloud
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/identity-access-management/fortitoken" target="_self">
+            FortiToken
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortipam" target="_self">
+            FortiPAM
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Continuous Threat Exposure Management</div>
+<ul>
+    <li>
+        <a href="/products/fortirecon" target="_self">
+            Threat Exposure Management
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Email and Workspace Security</div>
+<ul>
+    <li>
+        <a href="/products/email-security" target="_self">
+            Email Security
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortimail-workspace-security" target="_self">
+            Workspace Security
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Services</div>
+<ul>
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/respond" target="_self">
+            Incident Response
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Operating System</div>
+<ul>
+    <li>
+        <a href="/products/fortigate/fortios" target="_self">
+            FortiOS
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/ebook/ai-driven-secops-dummies" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-194.jpg"/>
+            </figure></a>
+        <a href="/resources/ebook/ai-driven-secops-dummies" target="_self">
+            <div class="title"> AI-Driven Security Operations For Dummies, Fortinet Special Edition </div></a>
+        <p>Elevate your SOC by shifting from a reactive to a proactive approach with AI-driven SecOps. </p>
+        
+    
+    
+        <a href="/resources/ebook/ai-driven-secops-dummies" target="_self" class="cta">Download the eBook</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                        <div class="col-md-12 vtab-learnmore">
+                            <div class="learnmore">
+                                <a target="_self" href="/solutions/security-operations">Learn more about <span class="cat">
+                                    Security Operations
+                                </span> &#187;</a>
+                            </div>
+                        </div>
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Operational Technology Menu">Operational Technology</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Overview</div>
+<ul>
+    <li>
+        <a href="/solutions/ot-security" target="_self">
+            Secure Operational Technology
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Secure Networking</div>
+<ul>
+    <li>
+        <a href="/products/rugged" target="_self">
+            Ruggedized Products
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/industrial-security" target="_self">
+            OT Security Service
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Zero Trust</div>
+<ul>
+    <li>
+        <a href="/products/network-access-control" target="_self">
+            NAC for OT
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Security Operations for OT</div>
+<ul>
+    <li>
+        <a href="/products/management/fortianalyzer" target="_self">
+            SOC Analytics
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/ot-security/fortindr" target="_self">
+            NDR
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Eco-system</div>
+<ul>
+    <li>
+        <a href="/partners/partnerships/alliance-partners?p_function=Operational%20Technology" target="_self">
+            OT Tech Alliance
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/analyst-reports/westlands-it-ot-platform-navigator" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-196.jpg"/>
+            </figure></a>
+        <a href="/resources/analyst-reports/westlands-it-ot-platform-navigator" target="_self">
+            <div class="title"> Fortinet is a 4x Leader in the Westlands Advisory IT/OT Network Protection Platform Navigator 2026™ </div></a>
+        <p>Fortinet is the only OT Platform vendor to achieve Leader status in all four versions, since inception.
+ </p>
+        
+    
+    
+        <a href="/resources/analyst-reports/westlands-it-ot-platform-navigator" target="_self" class="cta">Get the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-green ">
+        
+            <button aria-label="FortiGuard AI Services Menu">FortiGuard AI Services</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">AI-Powered Subscriptions</div>
+<ul>
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/fortiguard-subscriptions" target="_self">
+            FortiGuard Services Portfolio
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/fortigate-security-bundles" target="_self">
+            FortiGuard Services Bundles
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">SaaS, Data &amp; Zero-day Protection</div>
+<ul>
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/data-loss-prevention" target="_self">
+            Data Loss Prevention
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/inline-malware-prevention" target="_self">
+            Inline Malware Prevention
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/casb" target="_self">
+            CASB
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Compliance &amp; Governance</div>
+<ul>
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/security-rating" target="_self">
+            Attack Surface Security Service
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Web/DNS Security</div>
+<ul>
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/web-filtering" target="_self">
+            URL Filtering
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/dns-security" target="_self">
+            DNS Filtering
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Network &amp; File Security</div>
+<ul>
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/intrusion-prevention" target="_self">
+            Intrusion Prevention Service
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/antivirus" target="_self">
+            Antivirus
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">OT Security</div>
+<ul>
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/industrial-security" target="_self">
+            OT Security Service
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-179.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <div class="title"> The 2026 Global Threat Landscape Report reveals how AI is accelerating attacks—and why organizations must respond faster with intelligence-led defense. </div></a>
+        
+        
+    
+    
+        <a href="/resources/reports/threat-landscape-report" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    
+    
+        
+            <li class="nav-all-products">
+                <a href="/products" target="_self">View All Products</a>
+            </li>
+        
+    
+
+
+
+
+                </ul>
+                <div class="nav-vertical-content"></div>
+            </div>
+        </div>
+    </li>
+
+    <li class="main-nav-item">
+        <button aria-label="Solutions Menu">Solutions</button>
+        <div class="megamenu">
+            <div class="container">
+                <ul class="nav-vertical">
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Enterprise Menu">Enterprise</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label redHeadline nav-noicon">Network Security</div>
+<div class="nav-description">Network Modernization</div>
+<ul>
+    <li>
+        <a href="/solutions/network-security" target="_self">
+            Overview
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/simplify-operations" target="_self">
+            Simplify Operations
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/hybrid-mesh-firewall" target="_self">
+            Hybrid Mesh Firewall
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/data-center-firewall" target="_self">
+            Data Center Firewall
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/quantum-security" target="_self">
+            Quantum Security
+        </a>
+    </li>
+</ul>
+</div>
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label grayHeadline nav-noicon">Generative AI Security</div>
+<div class="nav-description">Secure AI Transformation</div>
+<ul>
+    <li>
+        <a href="/solutions/ai-security" target="_self">
+            Overview
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiai-protect" target="_self">
+            Unify AI governance
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiai-assist" target="_self">
+            Orchestrate AI operations
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiai-secure" target="_self">
+            Secure AI Infrastructure
+        </a>
+    </li>
+</ul>
+</div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label blueHeadline nav-noicon">Unified SASE</div>
+<div class="nav-description">Secure Access Everywhere</div>
+<ul>
+    <li>
+        <a href="/solutions/unified-sase" target="_self">
+            Overview
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/secure-hybrid-workforce" target="_self">
+            Secure Hybrid Workforce
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/optimize-digital-experience" target="_self">
+            Optimizing Digital Experience
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/zero-trust-journey" target="_self">
+            Zero Trust Journey
+        </a>
+    </li>
+</ul>
+</div>
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label blueHeadline nav-noicon"></div>
+<div class="nav-description">Code-to-Cloud Journey</div>
+<ul>
+    <li>
+        <a href="/solutions/enterprise-midsize-business/secure-cloud-application-journey" target="_self">
+            Overview
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/forticnapp" target="_self">
+            Cloud-Native App Protection Platform
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortiappsec" target="_self">
+            Application Security
+        </a>
+    </li>
+</ul>
+</div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C868-Header-Fabric-Links-List">
+
+
+
+
+<div class="nav-label tealHeadline nav-noicon">Security Operations</div>
+<div class="nav-description">Security Transformation</div>
+<ul>
+    <li>
+        <a href="/solutions/security-operations" target="_self">
+            Overview
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/soc-platform" target="_self">
+            SOC Platform
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/unified-endpoint" target="_self">
+            Unified Endpoint
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/attack-surface-management" target="_self">
+            Attack Surface Management
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/network-detection" target="_self">
+            Network Detection
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/workspace-security" target="_self">
+            Workspace Security
+        </a>
+    </li>
+</ul>
+</div>
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Small &amp; Midsize Business Menu">Small &amp; Midsize Business</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Overview</div>
+<ul>
+    <li>
+        <a href="/solutions/small-business" target="_self">
+            Small &amp; Midsize Business
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Use Cases</div>
+<ul>
+    <li>
+        <a href="/solutions/small-business/secure-users" target="_self">
+            Secure Users
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/small-business/network-security" target="_self">
+            Secure Offices
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/small-business/secure-applications" target="_self">
+            Secure Applications
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Products</div>
+<ul>
+    <li>
+        <a href="/solutions/small-business/firewall" target="_self">
+            Next-Generation Firewall
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/smallbusiness/virtual-firewall" target="_self">
+            Virtual Next-Generation Firewall
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/smallbusiness/secure-switching" target="_self">
+            Switching
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/small-business/wireless" target="_self">
+            Wireless LAN (WLAN)
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/smallbusiness/fortimanagement-cloud" target="_self">
+            Management &amp; Reporting
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/smallbusiness/sase" target="_self">
+            Secure Access Service Edge (SASE)
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Services</div>
+<ul>
+    <li>
+        <a href="/solutions/small-business/fortiguard-services" target="_self">
+            FortiGuard Security Portfolio
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/next-generation-firewall/forticonverter" target="_self">
+            FortiConverter
+        </a>
+    </li>
+
+    <li>
+        <a href="/support" target="_self">
+            FortiCare Support Services
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/security-awareness-training" target="_self">
+            Security Awareness Training
+        </a>
+    </li>
+
+    <li>
+        <a href="/assess" target="_self">
+            Cyber Threat Assessment
+        </a>
+    </li>
+
+    <li>
+        <a href="/resources/security-consulting-services" target="_self">
+            Cloud Consulting Services
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Expert Services</div>
+<ul>
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/respond" target="_self">
+            FortiGuard Incident Response
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/socaas" target="_self">
+            SOC-as-a-Service (SOCaaS)
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/managed-fortigate-service" target="_self">
+            Managed FortiGate Service
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/sd-wan#networking-services" target="_self">
+            Overlay-as-a-Service (OaaS)
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortigate-as-a-service" target="_self">
+            FortiGate-as-a-Service (FGaaS)
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest From Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-179.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <div class="title"> The 2026 Global Threat Landscape Report reveals how AI is accelerating attacks—and why organizations must respond faster with intelligence-led defense. </div></a>
+        
+        
+    
+    
+        <a href="/resources/reports/threat-landscape-report" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Operational Technology Menu">Operational Technology</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Overview</div>
+<ul>
+    <li>
+        <a href="/solutions/ot-security" target="_self">
+            Secure Operational Technology
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Secure Networking</div>
+<ul>
+    <li>
+        <a href="/products/rugged" target="_self">
+            Ruggedized Products
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/industrial-security" target="_self">
+            OT Security Service
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Zero Trust</div>
+<ul>
+    <li>
+        <a href="/products/network-access-control" target="_self">
+            NAC for OT
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Security Operations for OT</div>
+<ul>
+    <li>
+        <a href="/products/management/fortianalyzer" target="_self">
+            SOC Analytics
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/ot-security/fortindr" target="_self">
+            NDR
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Eco-system</div>
+<ul>
+    <li>
+        <a href="/partners/partnerships/alliance-partners?p_function=Operational%20Technology" target="_self">
+            OT Tech Alliance
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/analyst-reports/westlands-it-ot-platform-navigator" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-196.jpg"/>
+            </figure></a>
+        <a href="/resources/analyst-reports/westlands-it-ot-platform-navigator" target="_self">
+            <div class="title"> Fortinet is a 4x Leader in the Westlands Advisory IT/OT Network Protection Platform Navigator 2026™ </div></a>
+        <p>Fortinet is the only OT Platform vendor to achieve Leader status in all four versions, since inception.
+ </p>
+        
+    
+    
+        <a href="/resources/analyst-reports/westlands-it-ot-platform-navigator" target="_self" class="cta">Get the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Industries Menu">Industries</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">IT/OT</div>
+<ul>
+    <li>
+        <a href="/solutions/ot-security" target="_self">
+            Operational Technology
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/industries/manufacturing" target="_self">
+            Manufacturing
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/industries/scada-industrial-control-systems" target="_self">
+            SCADA/ICS
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/industries/oil-gas" target="_self">
+            Oil &amp; Gas
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/industries/power-utilities" target="_self">
+            Power Utilities
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Health and Medical</div>
+<ul>
+    <li>
+        <a href="/solutions/industries/healthcare" target="_self">
+            Healthcare
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/industries/pharma" target="_self">
+            Pharmaceutical
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Education</div>
+<ul>
+    <li>
+        <a href="/solutions/industries/higher-ed" target="_self">
+            Higher Education
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/industries/education/k12" target="_self">
+            K–12 School Districts
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Consumer</div>
+<ul>
+    <li>
+        <a href="/solutions/industries/financial-services" target="_self">
+            Financial Services
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/industries/retail" target="_self">
+            Retail
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/industries/hospitality" target="_self">
+            Hospitality
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">All Industries</div>
+<ul>
+    <li>
+        <a href="/solutions/industries" target="_self">
+            View All
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest From Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/analyst-reports/westlands-it-ot-platform-navigator" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-196.jpg"/>
+            </figure></a>
+        <a href="/resources/analyst-reports/westlands-it-ot-platform-navigator" target="_self">
+            <div class="title"> Fortinet is a 4x Leader in the Westlands Advisory IT/OT Network Protection Platform Navigator 2026™ </div></a>
+        <p>Fortinet is the only OT Platform vendor to achieve Leader status in all four versions, since inception. </p>
+        
+    
+    
+        <a href="/resources/analyst-reports/westlands-it-ot-platform-navigator" target="_self" class="cta">Get the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+        
+        
+
+
+    <li class="has-sub-nav">
+        <button aria-label="Service Providers Menu">Service Providers</button>
+        <div class="v-container">
+            <div class="col-md-4">
+                <ul class="sub-vertical-tab">
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Cloud Service Providers Menu">Cloud Service Providers</button>
+            <div class="v-container">
+                
+                
+                    
+                    
+                    
+                        <div class="parsys col-md-6">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Providers</div>
+<ul>
+    <li>
+        <a href="/solutions/cloud-service-providers" target="_self">
+            Overview
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/cloud-service-providers/aws" target="_self">
+            AWS
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/cloud-service-providers/azure" target="_self">
+            Microsoft Azure
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/cloud-service-providers/gcp" target="_self">
+            Google
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/cloud-service-providers/oracle-cloud" target="_self">
+            Oracle
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+
+                        <div class="parsys col-md-6">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Case Studies</div>
+<ul>
+    <li>
+        <a href="/customers/diversified-energy" target="_self">
+            Diversified Energy
+        </a>
+    </li>
+
+    <li>
+        <a href="/customers/coop" target="_self">
+            Coop
+        </a>
+    </li>
+
+    <li>
+        <a href="/customers/mutual-ser" target="_self">
+            Mutual Ser EPS
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Managed Services Menu">Managed Services</button>
+            <div class="v-container">
+                
+                
+                    
+                    
+                    
+                        <div class="parsys col-md-6">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Solutions</div>
+<ul>
+    <li>
+        <a href="/solutions/service-provider/communications-service-provider/mssp" target="_self">
+            MSSP Cybersecurity
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/service-provider/managed-secure-sd-wan-service-with-fortinet" target="_self">
+            Managed SD-WAN for Service Providers
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/service-provider/communications-service-provider/mssp?tab=use-case-2" target="_self">
+            Managed SOC Service
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/service-provider/communications-service-provider/mssp?tab=use-case-3" target="_self">
+            Managed Cloud Security Service
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/service-provider/communications-service-provider/mssp?tab=use-case-4" target="_self">
+            Managed WAF Service
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+
+                        <div class="parsys col-md-6">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Case Studies</div>
+<ul>
+    <li>
+        <a href="/customers/orange-business-services" target="_self">
+            Orange Business Services
+        </a>
+    </li>
+
+    <li>
+        <a href="/customers/gtt-communications" target="_self">
+            GTT Communications
+        </a>
+    </li>
+
+    <li>
+        <a href="/customers/spark-nz" target="_self">
+            Spark NZ
+        </a>
+    </li>
+
+    <li>
+        <a href="/customers?limit=15&region=&industry=service-provider&solutions=" target="_self">
+            View All
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Mobile Provider Menu">Mobile Provider</button>
+            <div class="v-container">
+                
+                
+                    
+                    
+                    
+                        <div class="parsys col-md-6">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Overview</div>
+<ul>
+    <li>
+        <a href="/solutions/mobile-carrier/cybersecurity-for-mobile-networks-and-ecosystems" target="_self">
+            Cybersecurity for Mobile Networks and Ecosystems
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+
+                        <div class="parsys col-md-6">
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                </ul>
+            </div>
+            <div class="subnav-vertical-content">
+            </div>
+            
+        </div>
+    </li>
+
+
+        
+    
+    
+    
+
+
+
+
+                </ul>
+                <div class="nav-vertical-content"></div>
+            </div>
+        </div>
+    </li>
+
+    <li class="main-nav-item">
+        <button aria-label="Support Menu">Support</button>
+        <div class="megamenu">
+            <div class="container">
+                <ul class="nav-vertical">
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="FortiCare Support Menu">FortiCare Support</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Technical Support</div>
+<ul>
+    <li>
+        <a href="/support/contact" target="_self">
+            Contact FortiCare Customer Support
+        </a>
+    </li>
+
+    <li>
+        <a href="/welcome" target="_self">
+            New to Fortinet? Get Started
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Support Services</div>
+<ul>
+    <li>
+        <a href="/support" target="_self">
+            Customer Support &amp; RMA
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/advanced-support" target="_self">
+            Advanced Support
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Resources</div>
+<ul>
+    <li>
+        <a href="/corporate/about-us/contact-us/experienced-a-breach" target="_self">
+            Experienced a Breach?
+        </a>
+    </li>
+
+    <li>
+        <a href="https://docs.fortinet.com" target="_blank">
+            Documents Library
+        </a>
+    </li>
+
+    <li>
+        <a href="https://community.fortinet.com/?pageNum=1" target="_blank">
+            Fortinet Community
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest From Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-179.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <div class="title"> The 2026 Global Threat Landscape Report reveals how AI is accelerating attacks—and why organizations must respond faster with intelligence-led defense. </div></a>
+        
+        
+    
+    
+        <a href="/resources/reports/threat-landscape-report" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="FortiCare Professional Services Menu">FortiCare Professional Services</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Services</div>
+<ul>
+    <li>
+        <a href="/support/support-services/professional-services" target="_self">
+            Professional Services
+        </a>
+    </li>
+
+    <li>
+        <a href="/resources/security-consulting-services" target="_self">
+            Cloud Consulting Services
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest From Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-179.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <div class="title"> The 2026 Global Threat Landscape Report reveals how AI is accelerating attacks—and why organizations must respond faster with intelligence-led defense. </div></a>
+        
+        
+    
+    
+        <a href="/resources/reports/threat-landscape-report" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-green ">
+        
+            <button aria-label="Fortinet Services and Training Menu">Fortinet Services and Training</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Expert Services</div>
+<ul>
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/respond" target="_self">
+            FortiGuard Incident Response
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/mdr" target="_self">
+            Managed Detection &amp; Response (MDR)
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/ransomware-advisory" target="_self">
+            Ransomware Advisory Services
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/security-advisory" target="_self">
+            Security Advisory Services
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/support-services/fortiguard-security-subscriptions/socaas" target="_self">
+            SOC-as-a-Service (SOCaaS)
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/enterprise-midsize-business/security-as-a-service/managed-fortigate-service" target="_self">
+            Managed FortiGate Service
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/fortigate-as-a-service" target="_self">
+            FortiGate-as-a-Service (FGaaS)
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Employee Training</div>
+<ul>
+    <li>
+        <a href="/training/cybersecurity-professionals" target="_self">
+            Free Training &amp; On-demand Labs
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/infosec-awareness" target="_self">
+            Security Awareness Training
+        </a>
+    </li>
+
+    <li>
+        <a href="/products/phishing-simulation" target="_self">
+            Phishing Simulation
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest From Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-179.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/threat-landscape-report" target="_self">
+            <div class="title"> The 2026 Global Threat Landscape Report reveals how AI is accelerating attacks—and why organizations must respond faster with intelligence-led defense. </div></a>
+        
+        
+    
+    
+        <a href="/resources/reports/threat-landscape-report" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                </ul>
+                <div class="nav-vertical-content"></div>
+            </div>
+        </div>
+    </li>
+
+    <li class="main-nav-item">
+        <button aria-label="Partners Menu">Partners</button>
+        <div class="megamenu">
+            <div class="container">
+                <ul class="nav-vertical">
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class=" ">
+        
+            <button aria-label="For Partners Menu">For Partners</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Partner Portal</div>
+<ul>
+    <li>
+        <a href="/partners/partner-program/partner-login" target="_self">
+            Log In
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Resources</div>
+<ul>
+    <li>
+        <a href="/partners/case-studies?industry=service-provider" target="_self">
+            Partner Case Studies
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Partner Programs</div>
+<ul>
+    <li>
+        <a href="/partners/partnerships/alliance-partners" target="_self">
+            Technology Partners
+        </a>
+    </li>
+
+    <li>
+        <a href="/partners/partner-program/become-a-fortinet-partner" target="_self">
+            Resale Partners
+        </a>
+    </li>
+
+    <li>
+        <a href="/partners/global-system-integrators" target="_self">
+            Global System Integrators
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/service-provider/communications-service-provider/mssp" target="_self">
+            Managed Services
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/mobile-carrier" target="_self">
+            Mobile Provider
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-195.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <div class="title"> Get Ahead of the Cyber Threats Shaping 2027 </div></a>
+        <p>From AI agent threats to faster cyberattacks and evolving cybercrime operations, discover FortiGuard Labs&#39; predictions for 2027 and how to prepare for what&#39;s ahead. </p>
+        
+    
+    
+        <a href="/resources/reports/cybersecurity-predictions" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Become a Partner Menu">Become a Partner</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Join our Ecosystem</div>
+<ul>
+    <li>
+        <a href="/partners/technology-alliances/join-the-ecosystem" target="_self">
+            Become a Technology Partner
+        </a>
+    </li>
+
+    <li>
+        <a href="/partners/partner-program/become-a-fortinet-partner" target="_self">
+            Become a Channel Partner
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-195.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <div class="title"> Get Ahead of the Cyber Threats Shaping 2027 </div></a>
+        <p>From AI agent threats to faster cyberattacks and evolving cybercrime operations, discover FortiGuard Labs&#39; predictions for 2027 and how to prepare for what&#39;s ahead. </p>
+        
+    
+    
+        <a href="/resources/reports/cybersecurity-predictions" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Find a Partner Menu">Find a Partner</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Partner Portal</div>
+<ul>
+    <li>
+        <a href="/partners/partner-program/partner-login" target="_self">
+            Log In
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Partner Programs</div>
+<ul>
+    <li>
+        <a href="/partners/partnerships/alliance-partners" target="_self">
+            Technology Partner Directory
+        </a>
+    </li>
+
+    <li>
+        <a href="/partners/partner-locator" target="_self">
+            Channel Partner Directory
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-195.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <div class="title"> Get Ahead of the Cyber Threats Shaping 2027 </div></a>
+        <p>From AI agent threats to faster cyberattacks and evolving cybercrime operations, discover FortiGuard Labs&#39; predictions for 2027 and how to prepare for what&#39;s ahead. </p>
+        
+    
+    
+        <a href="/resources/reports/cybersecurity-predictions" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                </ul>
+                <div class="nav-vertical-content"></div>
+            </div>
+        </div>
+    </li>
+
+    <li class="main-nav-item">
+        <button aria-label="Company Menu">Company</button>
+        <div class="megamenu">
+            <div class="container">
+                <ul class="nav-vertical">
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class=" ">
+        
+            <button aria-label="Company Menu">Company</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Fortinet</div>
+<ul>
+    <li>
+        <a href="/corporate/about-us/about-us" target="_self">
+            About Us
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/about-us/executive-management" target="_self">
+            Executive Management
+        </a>
+    </li>
+
+    <li>
+        <a href="https://investor.fortinet.com/" target="_blank">
+            Investor Relations
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/ebc" target="_self">
+            Executive Briefing Center
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/about-us/newsroom" target="_self">
+            Newsroom
+        </a>
+    </li>
+
+    <li>
+        <a href="https://www.fortinet.com/blog" target="_blank">
+            Blogs
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/about-us/corporate-social-responsibility" target="_self">
+            Social Responsibility
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Life at Fortinet</div>
+<ul>
+    <li>
+        <a href="/corporate/careers" target="_self">
+            Careers
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/careers/early-talent-program" target="_self">
+            Early Talent Programs
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Connect With Us</div>
+<ul>
+    <li>
+        <a href="https://community.fortinet.com/?pageNum=1" target="_blank">
+            Fortinet Community
+        </a>
+    </li>
+
+    <li>
+        <a href="https://global.fortinet.com/PreferenceCenter" target="_blank">
+            Email Preference Center
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Trust</div>
+<ul>
+    <li>
+        <a href="/trust" target="_self">
+            Fortinet Trust Center
+        </a>
+    </li>
+
+    <li>
+        <a href="https://trust.fortinet.com" target="_blank">
+            Security Certifications
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/about-us/product-certifications" target="_self">
+            Product Certifications
+        </a>
+    </li>
+
+    <li>
+        <a href="https://www.fortinetfederal.com" target="_blank">
+            Fortinet Federal, Inc.
+        </a>
+    </li>
+
+    <li>
+        <a href="/solutions/analyst-reports" target="_self">
+            Analyst Reports
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Advisory Councils</div>
+<ul>
+    <li>
+        <a href="/training/veterans-program/advisory-council" target="_self">
+            Veterans Program Advisory Council
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Resources</div>
+<ul>
+    <li>
+        <a href="/customers" target="_self">
+            Customer Stories
+        </a>
+    </li>
+
+    <li>
+        <a href="/resources" target="_self">
+            Resource Center
+        </a>
+    </li>
+
+    <li>
+        <a href="/ransomware-hub" target="_self">
+            Ransomware Hub
+        </a>
+    </li>
+
+    <li>
+        <a href="https://fortinet-tv.com/" target="_blank">
+            Fortinet TV
+        </a>
+    </li>
+
+    <li>
+        <a href="/resources/cyberglossary" target="_self">
+            Cyber Glossary
+        </a>
+    </li>
+
+    <li>
+        <a href="https://icons.fortinet.com/" target="_blank">
+            Fortinet Icon Library
+        </a>
+    </li>
+
+    <li>
+        <a href="https://video.fortinet.com/" target="_blank">
+            Fortinet Video Library
+        </a>
+    </li>
+
+    <li>
+        <a href="/resources/ordering-guides?document_type=ordering-guide&q=ordering%20guide" target="_self">
+            Ordering Guides
+        </a>
+    </li>
+
+    <li>
+        <a href="/resources/sled-contracts-grants" target="_self">
+            Fortinet Contracts &amp; Grants
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Events &amp; Webinars</div>
+<ul>
+    <li>
+        <a href="https://globalevents.fortinet.com/Accelerate27?utm_source=Website&utm_medium=Eloqua&utm_campaign=Brand-GLOBAL-GLOBAL&utm_content=EV-accelerate-G&utm_term=accelerate" target="_blank">
+            Accelerate 2027
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/about-us/events?typ=Events" target="_self">
+            Events
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/about-us/events?typ=Summits" target="_self">
+            Global Virtual Summits
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/about-us/events?typ=Webinars" target="_self">
+            Webinars
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/about-us/events?typ=On-Demand" target="_self">
+            On-Demand Webinars
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                        <div class="col-md-12 vtab-learnmore">
+                            <div class="learnmore">
+                                <a target="_blank" href="/content/dam/fortinet/assets/brochures/FortinetBroch.pdf">Get the latest <span class="cat">
+                                    Corporate Brochure
+                                </span> &#187;</a>
+                            </div>
+                        </div>
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Training Menu">Training</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Overview</div>
+<ul>
+    <li>
+        <a href="/nse-training" target="_self">
+            Training Institute
+        </a>
+    </li>
+
+    <li>
+        <a href="/training-certification" target="_self">
+            Certification Program
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/cybersecurity-professionals" target="_self">
+            Free Training &amp; On-demand Labs
+        </a>
+    </li>
+
+    <li>
+        <a href="/support/training/learning-center" target="_self">
+            Authorized Training Centers
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Platform</div>
+<ul>
+    <li>
+        <a href="https://training.fortinet.com/auth/saml2/selectidp.php" target="_blank">
+            Training Institute Portal
+        </a>
+    </li>
+</ul></div>
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Programs and Workshops</div>
+<ul>
+    <li>
+        <a href="/training/academic-partner-program" target="_self">
+            Academic Partner Program
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/education-outreach-program" target="_self">
+            Education Outreach Program
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/veterans-program" target="_self">
+            Veterans Program
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/fast-track" target="_self">
+            Fast Track Workshops
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">Security Awareness Service</div>
+<ul>
+    <li>
+        <a href="/products/fortisat" target="_self">
+            FortiSAT
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/security-awareness-training/curriculum" target="_self">
+            Security Awareness Curriculum
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/security-awareness-training/education-edition" target="_self">
+            For All Schools
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/security-awareness-training/k12us" target="_self">
+            For United States Schools
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/security-awareness-training/education-edition-uk" target="_self">
+            For United Kingdom Schools
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/security-awareness-training/education-edition-australia" target="_self">
+            For Australian Schools
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/security-awareness-training/education-edition-canada" target="_self">
+            For Canadian Schools
+        </a>
+    </li>
+
+    <li>
+        <a href="/training/security-awareness-training/education-edition-saudi-arabia" target="_self">
+            For Saudi Arabian Schools
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest From Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/corporate/about-us/newsroom/press-releases/2026/fortinet-report-reveals-cybersecurity-hiring-stalls-as-nearly-half-of-it-leaders-face-corporate-pushback" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-181.png"/>
+            </figure></a>
+        <a href="/corporate/about-us/newsroom/press-releases/2026/fortinet-report-reveals-cybersecurity-hiring-stalls-as-nearly-half-of-it-leaders-face-corporate-pushback" target="_self">
+            <div class="title"> 2026 Cybersecurity Skills Gap Global Research Report </div></a>
+        <p>73% say boards are putting cybersecurity as a high business priority. Learn how organizations are implementing AI-enabled cybersecurity solutions and efforts to address the skills shortage. </p>
+        
+    
+    
+        <a href="/corporate/about-us/newsroom/press-releases/2026/fortinet-report-reveals-cybersecurity-hiring-stalls-as-nearly-half-of-it-leaders-face-corporate-pushback" target="_self" class="cta">Read the Press Release</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                </ul>
+                <div class="nav-vertical-content"></div>
+            </div>
+        </div>
+    </li>
+
+    <li class="main-nav-item">
+        <button aria-label="Contact Us Menu">Contact Us</button>
+        <div class="megamenu">
+            <div class="container">
+                <ul class="nav-vertical">
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Contact Sales Menu">Contact Sales</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">SALES</div>
+<ul>
+    <li>
+        <a href="/corporate/about-us/contact-us#contact-sales" target="_self">
+            Connect with a Security Expert
+        </a>
+    </li>
+
+    <li>
+        <a href="/corporate/about-us/request-a-quote" target="_self">
+            Request a Quote
+        </a>
+    </li>
+
+    <li>
+        <a href="https://www.fortinet.com/security-expert-ws?lsci=701Hr000002RxKgIAK" target="_blank">
+            Schedule a Meeting
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">INCIDENT RESPONSE</div>
+<ul>
+    <li>
+        <a href="/corporate/about-us/contact-us/experienced-a-breach" target="_self">
+            Experienced a Breach?
+        </a>
+    </li>
+
+    <li>
+        <a href="/assess" target="_self">
+            Assess Your Networks for Cyber Threats
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-195.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <div class="title"> Get Ahead of the Cyber Threats Shaping 2027 </div></a>
+        <p>From AI agent threats to faster cyberattacks and evolving cybercrime operations, discover FortiGuard Labs&#39; predictions for 2027 and how to prepare for what&#39;s ahead. </p>
+        
+    
+    
+        <a href="/resources/reports/cybersecurity-predictions" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Find a Reseller Menu">Find a Reseller</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">FIND A RESELLER</div>
+<ul>
+    <li>
+        <a href="/partners/partner-program/find-a-partner/north-america-partner-locator" target="_self">
+            North America
+        </a>
+    </li>
+
+    <li>
+        <a href="/partners/partner-program/find-a-partner/emeapartners" target="_self">
+            EMEA
+        </a>
+    </li>
+
+    <li>
+        <a href="/partners/partner-program/find-a-partner/latin-america-partner" target="_self">
+            Latin America &amp; Caribbean
+        </a>
+    </li>
+
+    <li>
+        <a href="/partners/partner-program/find-a-partner/apacpartners" target="_self">
+            APAC, Australia &amp; New Zealand
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-195.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <div class="title"> Get Ahead of the Cyber Threats Shaping 2027 </div></a>
+        <p>From AI agent threats to faster cyberattacks and evolving cybercrime operations, discover FortiGuard Labs&#39; predictions for 2027 and how to prepare for what&#39;s ahead. </p>
+        
+    
+    
+        <a href="/resources/reports/cybersecurity-predictions" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                
+                    
+
+
+
+
+    
+    
+    
+    
+    <li class="nav-red ">
+        
+            <button aria-label="Support Menu">Support</button>
+            <div class="v-container">
+                
+                
+                    
+                    <div class="parsys col-md-4">
+
+
+
+
+    
+    
+    <div class="C862-Header-Links-List">
+
+<div class="nav-label">SUPPORT</div>
+<ul>
+    <li>
+        <a href="/support/contact" target="_self">
+            Contact FortiCare Customer Support
+        </a>
+    </li>
+
+    <li>
+        <a href="https://community.fortinet.com/t5/Support-Forum/bd-p/fortinet-discussion" target="_blank">
+            Fortinet Community: Support Forum
+        </a>
+    </li>
+</ul></div>
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+</div>
+<div class="parsys col-md-4">
+
+
+
+
+    
+    
+    
+
+
+<div class="nav-promo">
+    <div class="nav-promo-header"> Latest from Fortinet </div>
+    <div class="nav-promo-content">
+        
+
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <figure><img class="lazy-load" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/news/featured-news/featured-news-195.jpg"/>
+            </figure></a>
+        <a href="/resources/reports/cybersecurity-predictions" target="_self">
+            <div class="title"> Get Ahead of the Cyber Threats Shaping 2027 </div></a>
+        <p>From AI agent threats to faster cyberattacks and evolving cybercrime operations, discover FortiGuard Labs&#39; predictions for 2027 and how to prepare for what&#39;s ahead. </p>
+        
+    
+    
+        <a href="/resources/reports/cybersecurity-predictions" target="_self" class="cta">Download the Report</a>
+    
+
+
+
+
+
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                
+                
+            </div>
+        
+    </li>
+    
+
+
+
+
+                </ul>
+                <div class="nav-vertical-content"></div>
+            </div>
+        </div>
+    </li>
+
+            </ul>
+            <div class="mobile-search"></div>
+            
+            
+                <div class="theats-intelligence">
+                    <a class="fortiguard-labs-anchor" href="/fortiguard/labs"><span>FortiGuard Labs</span> Threat Intelligence</a>
+                    
+                </div>
+            
+        </div>
+    </nav>
+    <div class="disable-background"></div>
+</header>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    if(document.querySelector('.tooltip') && document.querySelector('.triangle')){
+      var tooltip = document.querySelector('.tooltip');
+      var triangle = document.querySelector('.triangle');
+      tooltip.addEventListener('mouseover', function() {
+        triangle.classList.add('display-triangle');
+      });
+      tooltip.addEventListener('mouseout', function() {
+        triangle.classList.remove('display-triangle');
+      });
+     }
+    });
+</script></div>
+
+
+
+</div></div>
+
+          <main class="page--body" id="CONTENT">
+            
+
+
+
+
+    
+    
+    <div class="C05-Container">
+
+
+
+<section class="section--resource  cs--small--padding   ">
+	
+	
+	
+	
+	<div class="wrap wrap--default  center">
+		
+		
+		
+		
+
+
+
+
+    
+    
+    <div class="C32-Text text parbase"><p class="cq-text-placeholder-ipe" data-emptytext="Text">
+  
+</p>
+</div>
+
+
+    
+    
+    <div class="C15-Title">
+
+<style>
+    .c15-img-style{
+        float: left;
+        padding-right: 20px;
+        width: 60px;
+        position: relative;
+        top: -5px;
+    }
+    .c15-img-title-style{
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+.C15-Title .title-eyebrow
+{
+	font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #646464;
+    margin-top: 50px;
+    letter-spacing: .1rem;
+}
+.C15-Title .title-eyebrow + h2
+{
+	margin-top: 25px !important;
+}
+</style>
+
+
+
+<h2 class="     text-align--center new--design ">
+    
+    
+        
+
+    
+    
+        Oh no! Something on our end went wrong.
+    
+
+</h2>
+
+
+
+
+
+
+</div>
+
+
+    
+    
+    <div class="C32-Text text parbase">
+  <p><span>Get closer to securing your organization through the search bar below,</span></p>
+<p><span>or explore our industry solutions.</span></p>
+
+
+</div>
+
+
+    
+    
+    <div class="C48-Form-HTML-Snippet">
+<div>
+    <style>
+.C15-Title h2.new--design:after{
+margin:10px auto 37px !important;
+}
+#p-404-links a:link
+{
+text-decoration: none;
+background-image: unset;
+border-bottom: 0px;
+}
+#p-404-links a:hover
+{
+text-decoration: underline;
+}
+#id-search-box form input[type=text]
+{
+width: 100%;
+}
+.easy-autocomplete
+{
+width: 100% !important;
+}
+.col-404-search
+{
+flex: 0 0 350px !important;
+margin-inline: auto;
+}
+#id-search-box .search-query
+{
+font-family: 'Inter', sans-serif;
+font-weight: normal;
+font-size: 14px;
+color: #000;
+}
+p{
+margin-top: 10px;
+margin-bottom: 10px;
+}
+.feature.col-md-3
+{
+padding-bottom: 0px !important;
+}
+.feature.col-md-3 .h3
+{
+margin-top: 0px;
+}
+
+
+
+@media (max-width: 479px)
+{
+html, body, p{font-size: 15px !important;}
+}
+</style>
+<div class="row">
+                <div class="col-12 col-404-search">
+                    <div class="inner_search_form section--search-filter">
+                        <div id="id-search-box">
+                            <form id="mainsearch" action="/search" method="GET" _lpchecked="1">
+                            <div class="easy-autocomplete"><input class="search-query" type="text" id="q" name="q" placeholder="Search" autocomplete="off"><div class="easy-autocomplete-container" id="eac-container-q"><ul style="display: none;"></ul></div></div>
+                            <input id="search_icon" type="submit" value="Search">
+                            
+                                    <input type="hidden" disabled="" id="searchengine" name="searchengine" value="site">
+                                
+                                    <input type="hidden" disabled="" name="site" id="site" value="https://www.fortinet.com">
+   
+                            <!--<input type="hidden" name="lang" id="lang" value="en">-->
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+</div>
+</div>
+
+
+    
+    
+    <div class="C32-Text text parbase">
+  <p style="	text-align: center;
+	color: red;
+" id="p-404-links"><a style="	color: red;
+" href="/" target="_self" rel="noopener noreferrer">Fortinet Home Page</a> | <a style="	color: red;
+" href="/resources" target="_self" rel="noopener noreferrer">Resources</a> | <a style="	color: red;
+" href="/corporate/about-us/contact-us#contact-sales" target="_self" rel="noopener noreferrer">Contact Us</a></p>
+
+
+</div>
+
+
+    
+    
+    <div class="C48-Form-HTML-Snippet">
+<div>
+    <div class="C806-Grid aem-GridColumn aem-GridColumn--default--12">
+
+<section class="section section-features">
+    <div class="container">
+        
+
+<div class="row">
+  <div class="col section__head">
+    <h2 class="text-align--center">Top Destinations</h2>
+  </div>
+</div>
+
+        <div class="section__body">
+            
+                <ul class="row">
+                    
+                        
+                        <li class="feature col-md-3">
+                            <a href="/products" target="_self">
+                                <img class="lozad" data-src="/content/dam/fortinet/images/icons/industries/products.svg" alt="Products" src="/content/dam/fortinet/images/icons/industries/products.svg" data-loaded="true">
+                                <div class="h3">
+                                    PRODUCTS
+                                </div>
+                            </a>
+                        </li>
+                    
+                        
+                        <li class="feature col-md-3">
+                            <a href="https://support.fortinet.com/welcome/#/" target="_blank">
+                                <img class="lozad" data-src="/content/dam/fortinet/images/icons/industries/service.svg" alt="service" src="/content/dam/fortinet/images/icons/industries/service.svg" data-loaded="true">
+                                <div class="h3">
+									SERVICE AND SUPPORT                                </div>
+                            </a>
+                        </li>
+                    
+                        
+                        <li class="feature col-md-3">
+                            <a href="https://docs.fortinet.com/" target="_blank">
+                                <img class="lozad" data-src="/content/dam/fortinet/images/icons/industries/docs_library.svg" alt="DOCS LIBRARY" src="/content/dam/fortinet/images/icons/industries/docs_library.svg" data-loaded="true">
+                                <div class="h3">
+                                    DOCS LIBRARY
+                                </div>
+                            </a>
+                        </li>
+                    
+                        
+                        <li class="feature col-md-3">
+                            <a href="/solutions/industries" target="_self">
+                                <img class="lozad" data-src="/content/dam/fortinet/images/icons/industries/industries.svg" alt="INDUSTRIES" src="/content/dam/fortinet/images/icons/industries/industries.svg" data-loaded="true">
+                                <div class="h3">
+                                    INDUSTRIES
+                                </div>
+                            </a>
+                        </li>
+                    
+                    
+                </ul>
+            
+                <ul class="row">
+                    
+                        
+                        <li class="feature col-md-3">
+                            <a href="https://training.fortinet.com/" target="_blank">
+                                <img class="lozad" data-src="/content/dam/fortinet/images/icons/industries/cybersecurity_training.svg" alt="CYBERSECURITY TRAINING" src="/content/dam/fortinet/images/icons/industries/cybersecurity_training.svg" data-loaded="true">
+                                <div class="h3">
+                                    CYBERSECURITY TRAINING
+                                </div>
+                            </a>
+                        </li>
+                    
+                        
+                        <li class="feature col-md-3">
+                            <a href="/resources/cyberglossary" target="_self">
+                                <img class="lozad" data-src="l/content/dam/fortinet/images/icons/industries/cyberglossary.svg" alt="cyberglossary" src="/content/dam/fortinet/images/icons/industries/cyberglossary.svg" data-loaded="true">
+                                <div class="h3">
+                                   CYBERGLOSSARY
+                                </div>
+                            </a>
+                        </li>
+                    
+                        
+                        <li class="feature col-md-3">
+                            <a href="https://investor.fortinet.com/" target="_blank">
+                                <img class="lozad" data-src="/content/dam/fortinet/images/icons/industries/investor_relations.svg" alt="INVESTOR RELATIONS" src="/content/dam/fortinet/images/icons/industries/investor_relations.svg" data-loaded="true">
+                                <div class="h3">
+                                    INVESTOR RELATIONS
+                                </div>
+                            </a>
+                        </li>
+                    
+                    
+                         <li class="feature col-md-3">
+                            <a href="https://www.fortinet.com/blog" target="_self">
+                                <img class="lozad" data-src="/content/dam/fortinet/images/icons/industries/blog.svg" alt="Blog" src="/content/dam/fortinet/images/icons/industries/blog.svg" data-loaded="true">
+                                <div class="h3">
+                                    BLOG
+                                </div>
+                            </a>
+                        </li>
+                    
+                </ul>
+            
+        </div>
+    </div>
+</section>
+</div>
+<link rel="stylesheet" href="/etc.clientlibs/fortinet/clientLibs/ftnt-site.min.4622.css" type="text/css">
+<style>
+.section-features .section__head h2:after
+{
+margin: 10px auto 37px !important;
+}
+</style>
+</div>
+</div>
+
+
+
+
+	</div>
+</section>
+</div>
+
+
+
+
+          </main>
+        </div>
+        
+<!-- Footer Include -->
+<div class="xfpage page basicpage">
+
+    
+
+
+
+<div class="xf-content-height">
+    
+
+
+<div class="aem-Grid aem-Grid--12 aem-Grid--default--12 ">
+    
+    <div class="C800-Footer aem-GridColumn aem-GridColumn--default--12">
+<footer class="footer" id="footer">
+    <div class="footer-row desktop">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    
+    
+
+    <nav class="footer-nav  ">
+        
+
+
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+
+    
+        
+            <div class="footer-col-title">Products</div>
+            <div class="has-children">
+                
+                    
+                    <h3>Enterprise</h3>
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/solutions/network-security" target="_self">
+                            Secure Networking
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/solutions/enterprise-midsize-business/user-device-security" target="_self">
+                            User and Device Security
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/solutions/security-operations" target="_self">
+                            Security Operations
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/solutions/enterprise-midsize-business/cloud-security" target="_self">
+                            Application Security
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/fortiguard/labs" target="_self">
+                            FortiGuard Labs Threat Intelligence
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+
+
+</div>
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+
+    
+        
+            
+            <div class="has-children">
+                
+                    
+                    <h3>Small Mid-Sized Businesses</h3>
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/solutions/small-business" target="_self">
+                            Overview
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+
+
+</div>
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+
+    
+        
+            
+            <div class="has-children">
+                
+                    
+                    <h3>Service Providers</h3>
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/solutions/service-provider/communications-service-provider/mssp" target="_self">
+                            MSSP
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/solutions/mobile-carrier/cybersecurity-for-mobile-networks-and-ecosystems" target="_self">
+                            Mobile Providers
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+
+
+</div>
+
+
+
+        
+    </nav>
+
+                </div>
+                <div class="col-md-3">
+                    
+    
+
+    <nav class="footer-nav  ">
+        
+
+
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+
+    
+        
+            <div class="footer-col-title">Partners</div>
+            <div class="has-children">
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/partners/technology-alliances/alliances-ecosystem" target="_self">
+                            Overview
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/partners/partnerships/alliance-partners" target="_self">
+                            Alliances Ecosystem
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="https://partnerportal.fortinet.com/directory/" target="_blank">
+                            Find a Partner
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/partners/partner-program/become-a-fortinet-partner" target="_self">
+                            Become a Partner
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/partners/partner-program/partner-login" target="_self">
+                            Partner Login
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+
+
+</div>
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+
+    
+        
+            <div class="footer-col-title">Trust Center</div>
+            <div class="has-children">
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/trust?tab=trusted%20products" target="_self">
+                            Trusted Products
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/trust?tab=trusted%20company" target="_self">
+                            Trusted Company
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/trust?tab=trusted%20process" target="_self">
+                            Trusted Process
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/trust?tab=trusted%20partners" target="_self">
+                            Trusted Partners
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/about-us/product-certifications" target="_self">
+                            Product Certifications
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+
+
+</div>
+
+
+
+        
+    </nav>
+
+                </div>
+                <div class="col-md-3">
+                    
+    
+
+    <nav class="footer-nav  ">
+        
+
+
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+
+    
+        
+            <div class="footer-col-title">More</div>
+            <div class="has-children">
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/corporate/about-us/about-us" target="_self">
+                            About Us
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/nse-training" target="_self">
+                            Training
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/resources" target="_self">
+                            Resources 
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/resources/hubs/ransomware" target="_self">
+                            Ransomware Hub
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/support" target="_self">
+                            Support
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/support/product-downloads" target="_self">
+                            Downloads
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/resources/cyberglossary" target="_self">
+                            CyberGlossary
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/careers" target="_self">
+                            Careers
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/careers/early-talent-program" target="_self">
+                            Early Talent Program
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="https://investor.fortinet.com/" target="_blank">
+                            Investor Relations
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/about-us/corporate-social-responsibility" target="_self">
+                            Social Responsibility
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/sitemap" target="_self">
+                            Sitemap
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+
+
+</div>
+
+
+
+        
+    </nav>
+
+                </div>
+                <div class="col-md-3 reverse-on-mobile">
+                    
+    
+
+    <nav class="footer-nav  ">
+        
+
+
+
+
+    
+    
+    <div class="C802-Footer-Newsletter-Form">
+<div class="contact-form">
+    <form class="ftnt-subscribe-form">
+        <div class="form-control">
+            <label for="email">Enter Email Address</label>
+            <input title="Please fill out this field." type="email" required="required" id="email" name="emailAddress" placeholder="Enter Email Address"/>
+            <button type="submit" aria-label="Submit">
+                <img class="lozad" data-src="/content/dam/fortinet/images/icons/submit-arrow.svg" alt="Submit" width="24" height="24"/>
+            </button>
+
+        </div>
+
+        <div role="status" class="ftnt-subscribed" style="margin-bottom: 17px;display:none;color:#da291c;"><p> Subscription Successful!</p></div>
+        <div class="ftnt-subscription-failed" style="margin-bottom: 17px;display:none;color:#da291c;"><p> Request Failed. Please try again later!</p></div>
+
+        <div class="form-checkbox">
+            <label for="terms">
+                <input title="Please check this box if you want to proceed." type="checkbox" tabindex="-1" required="required" value="on" name="consentCheckbox" id="terms" aria-label="consent agreement"/>
+                <span tabindex="0" class="checkmark"></span>
+            </label>
+            <p><p>I want to receive news and product emails. Read our <a href="/corporate/about-us/privacy">privacy policy</a>.</p>
+</p>
+        </div>
+
+        
+            <input type="hidden" name="languagecountry" value="en-us"/>
+        
+        <input type="hidden" name="eloquaFormAction" value="https://s3049749.t.eloqua.com/e/f2"/>
+        <input type="hidden" name="HFcampaignID" value="7012H000001dWu1QAE"/>
+        <input type="hidden" name="HFemailID"/>
+        <input type="hidden" name="elqSiteId" value="3049749"/>
+        <input type="hidden" name="elqFormId" value="form420"/>
+        <input type="hidden" name="elqFormName" value="WebsiteSubscription"/>
+        <input type="hidden" name="memberStatus" value="Responded"/>
+        <input type="hidden" name="assetName" value="404"/>
+        <input type="hidden" name="assetUrl" value=""/>
+        <input type="hidden" name="last-page-visit" value=""/>
+        <input type="hidden" id="formChecker" name="formChecker" value=""/>
+        <input type="hidden" id="utmsource" name="utmsource" value=""/>
+        <input type="hidden" id="utmmedium" name="utmmedium" value=""/>
+        <input type="hidden" id="utmcampaign" name="utmcampaign" value=""/>
+        <input type="hidden" id="utmterm" name="utmterm" value=""/>
+        <input type="hidden" id="utmcontent" name="utmcontent" value=""/>
+        <input type="hidden" name="hiddenField2" value="Website"/>
+        <input type="hidden" name="mid" value=""/>
+        <input type="hidden" name="servertype" value=""/>
+        <input type="hidden" name="languagecode" value=""/>
+        <input type="hidden" name="country" value=""/>
+        <input value="" type="hidden" id="elqFormSubmissionToken" class="elqFormSubmissionToken" name="elqFormSubmissionToken"/>
+        <div id="elq-FormLastRow" class="row" hidden>
+            <label class="elq-label">address1</label>
+            <input type="text" value="" tabindex="-1" autocomplete="off" style="width:100%;" class="elq-item-input" name="address1" aria-label="Address"/>
+        </div>
+    </form>
+    <input type="hidden" name="invalidEmail" value="Please enter a valid business email address."/>
+</div>
+</div>
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+
+    
+        
+            <div class="footer-col-title">Connect With Us</div>
+            <div class="has-children">
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="https://www.fortinet.com/blog" target="_blank">
+                            Blogs
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="https://community.fortinet.com" target="_blank">
+                            Fortinet Community
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="https://global.fortinet.com/PreferenceCenter" target="_blank">
+                            Email Preference Center
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/about-us/contact-us" target="_self">
+                            Contact Us
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+
+
+</div>
+
+
+    
+    
+    <div class="C803-Footer-Social-Channels">
+
+
+<div class="socials">
+    <ul>
+        <li>
+            <a href="https://www.linkedin.com/company/fortinet" target="_blank" aria-label="LinkedIn">
+                <img class="lozad" data-src="/content/dam/fortinet/images/icons/social-media/linkedin_icon_footer.svg" alt="LinkedIn"/>
+            </a>
+        </li>
+    
+        <li>
+            <a href="https://www.x.com/Fortinet" target="_blank" aria-label="Twitter">
+                <img class="lozad" data-src="/content/dam/fortinet/images/icons/social-media/twitter_icon_footer.svg" alt="Twitter"/>
+            </a>
+        </li>
+    
+        <li>
+            <a href="https://www.youtube.com/channel/UCJHo4AuVomwMRzgkA5DQEOA?sub_confirmation=1" target="_blank" aria-label="Youtube">
+                <img class="lozad" data-src="/content/dam/fortinet/images/icons/social-media/youtube_icon_footer.svg" alt="Youtube"/>
+            </a>
+        </li>
+    
+        <li>
+            <a href="https://www.instagram.com/fortinet/" target="_blank" aria-label="Instagram">
+                <img class="lozad" data-src="/content/dam/fortinet/images/icons/social-media/instagram_icon_footer.svg" alt="Instagram"/>
+            </a>
+        </li>
+    
+        <li>
+            <a href="https://www.facebook.com/fortinet" target="_blank" aria-label="Facebook">
+                <img class="lozad" data-src="/content/dam/fortinet/images/icons/social-media/facebook_icon_footer.svg" alt="Facebook"/>
+            </a>
+        </li>
+    
+        <li>
+            <a href="https://www.fortinet.com/rss-feeds" target="_blank" aria-label="RSS">
+                <img class="lozad" data-src="/content/dam/fortinet/images/icons/social-media/rss_icon_footer.svg" alt="RSS"/>
+            </a>
+        </li>
+    </ul>
+</div></div>
+
+
+
+        
+    </nav>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-row line-bottom mobile">
+        <div class="row">
+            <div class="col-12">
+                
+    
+
+    <nav class="footer-nav footer-nav--mobile ">
+        
+        
+
+
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+    
+        
+            <div class="footer-col-title">Products</div>
+            <div class="has-children">
+                
+                    <a href="#">Enterprise</a>
+                    
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/solutions/network-security" target="_self">
+                            Secure Networking
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/solutions/enterprise-midsize-business/user-device-security" target="_self">
+                            User and Device Security
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/solutions/security-operations" target="_self">
+                            Security Operations
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/solutions/enterprise-midsize-business/cloud-security" target="_self">
+                            Application Security
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/fortiguard/labs" target="_self">
+                            FortiGuard Labs Threat Intelligence
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+</div>
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+    
+        
+            
+            <div class="has-children">
+                
+                    <a href="#">Small Mid-Sized Businesses</a>
+                    
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/solutions/small-business" target="_self">
+                            Overview
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+</div>
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+    
+        
+            
+            <div class="has-children">
+                
+                    <a href="#">Service Providers</a>
+                    
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/solutions/service-provider/communications-service-provider/mssp" target="_self">
+                            MSSP
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/solutions/mobile-carrier/cybersecurity-for-mobile-networks-and-ecosystems" target="_self">
+                            Mobile Providers
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+</div>
+
+
+
+    </nav>
+
+            </div>
+            <div class="col-12">
+                
+    
+
+    <nav class="footer-nav footer-nav--mobile ">
+        
+        
+
+
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+    
+        
+            <div class="footer-col-title">Partners</div>
+            <div class="has-children">
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/partners/technology-alliances/alliances-ecosystem" target="_self">
+                            Overview
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/partners/partnerships/alliance-partners" target="_self">
+                            Alliances Ecosystem
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="https://partnerportal.fortinet.com/directory/" target="_blank">
+                            Find a Partner
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/partners/partner-program/become-a-fortinet-partner" target="_self">
+                            Become a Partner
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/partners/partner-program/partner-login" target="_self">
+                            Partner Login
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+</div>
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+    
+        
+            <div class="footer-col-title">Trust Center</div>
+            <div class="has-children">
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/trust?tab=trusted%20products" target="_self">
+                            Trusted Products
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/trust?tab=trusted%20company" target="_self">
+                            Trusted Company
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/trust?tab=trusted%20process" target="_self">
+                            Trusted Process
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/trust?tab=trusted%20partners" target="_self">
+                            Trusted Partners
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/about-us/product-certifications" target="_self">
+                            Product Certifications
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+</div>
+
+
+
+    </nav>
+
+            </div>
+            <div class="col-12">
+                
+    
+
+    <nav class="footer-nav footer-nav--mobile ">
+        
+        
+
+
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+    
+        
+            <div class="footer-col-title">More</div>
+            <div class="has-children">
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="/corporate/about-us/about-us" target="_self">
+                            About Us
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/nse-training" target="_self">
+                            Training
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/resources" target="_self">
+                            Resources 
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/resources/hubs/ransomware" target="_self">
+                            Ransomware Hub
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/support" target="_self">
+                            Support
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/support/product-downloads" target="_self">
+                            Downloads
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/resources/cyberglossary" target="_self">
+                            CyberGlossary
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/careers" target="_self">
+                            Careers
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/careers/early-talent-program" target="_self">
+                            Early Talent Program
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="https://investor.fortinet.com/" target="_blank">
+                            Investor Relations
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/about-us/corporate-social-responsibility" target="_self">
+                            Social Responsibility
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/sitemap" target="_self">
+                            Sitemap
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+</div>
+
+
+
+    </nav>
+
+            </div>
+            <div class="col-12">
+                
+    
+
+    <nav class="footer-nav footer-nav--mobile reverse-on-mobile">
+        
+        
+
+
+
+
+    
+    
+    <div class="C802-Footer-Newsletter-Form">
+<div class="contact-form">
+    <form class="ftnt-subscribe-form">
+        <div class="form-control">
+            <label for="email">Enter Email Address</label>
+            <input title="Please fill out this field." type="email" required="required" id="email" name="emailAddress" placeholder="Enter Email Address"/>
+            <button type="submit" aria-label="Submit">
+                <img class="lozad" data-src="/content/dam/fortinet/images/icons/submit-arrow.svg" alt="Submit" width="24" height="24"/>
+            </button>
+
+        </div>
+
+        <div role="status" class="ftnt-subscribed" style="margin-bottom: 17px;display:none;color:#da291c;"><p> Subscription Successful!</p></div>
+        <div class="ftnt-subscription-failed" style="margin-bottom: 17px;display:none;color:#da291c;"><p> Request Failed. Please try again later!</p></div>
+
+        <div class="form-checkbox">
+            <label for="terms">
+                <input title="Please check this box if you want to proceed." type="checkbox" tabindex="-1" required="required" value="on" name="consentCheckbox" id="terms" aria-label="consent agreement"/>
+                <span tabindex="0" class="checkmark"></span>
+            </label>
+            <p><p>I want to receive news and product emails. Read our <a href="/corporate/about-us/privacy">privacy policy</a>.</p>
+</p>
+        </div>
+
+        
+            <input type="hidden" name="languagecountry" value="en-us"/>
+        
+        <input type="hidden" name="eloquaFormAction" value="https://s3049749.t.eloqua.com/e/f2"/>
+        <input type="hidden" name="HFcampaignID" value="7012H000001dWu1QAE"/>
+        <input type="hidden" name="HFemailID"/>
+        <input type="hidden" name="elqSiteId" value="3049749"/>
+        <input type="hidden" name="elqFormId" value="form420"/>
+        <input type="hidden" name="elqFormName" value="WebsiteSubscription"/>
+        <input type="hidden" name="memberStatus" value="Responded"/>
+        <input type="hidden" name="assetName" value="404"/>
+        <input type="hidden" name="assetUrl" value=""/>
+        <input type="hidden" name="last-page-visit" value=""/>
+        <input type="hidden" id="formChecker" name="formChecker" value=""/>
+        <input type="hidden" id="utmsource" name="utmsource" value=""/>
+        <input type="hidden" id="utmmedium" name="utmmedium" value=""/>
+        <input type="hidden" id="utmcampaign" name="utmcampaign" value=""/>
+        <input type="hidden" id="utmterm" name="utmterm" value=""/>
+        <input type="hidden" id="utmcontent" name="utmcontent" value=""/>
+        <input type="hidden" name="hiddenField2" value="Website"/>
+        <input type="hidden" name="mid" value=""/>
+        <input type="hidden" name="servertype" value=""/>
+        <input type="hidden" name="languagecode" value=""/>
+        <input type="hidden" name="country" value=""/>
+        <input value="" type="hidden" id="elqFormSubmissionToken" class="elqFormSubmissionToken" name="elqFormSubmissionToken"/>
+        <div id="elq-FormLastRow" class="row" hidden>
+            <label class="elq-label">address1</label>
+            <input type="text" value="" tabindex="-1" autocomplete="off" style="width:100%;" class="elq-item-input" name="address1" aria-label="Address"/>
+        </div>
+    </form>
+    <input type="hidden" name="invalidEmail" value="Please enter a valid business email address."/>
+</div>
+</div>
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+    
+        
+            <div class="footer-col-title">Connect With Us</div>
+            <div class="has-children">
+                
+                <ul class="submenu">
+                    <li>
+                        <a href="https://www.fortinet.com/blog" target="_blank">
+                            Blogs
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="https://community.fortinet.com" target="_blank">
+                            Fortinet Community
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="https://global.fortinet.com/PreferenceCenter" target="_blank">
+                            Email Preference Center
+                        </a>
+                    </li>
+                    
+                
+                    <li>
+                        <a href="/corporate/about-us/contact-us" target="_self">
+                            Contact Us
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        
+        
+    
+</div>
+
+
+    
+    
+    <div class="C803-Footer-Social-Channels"></div>
+
+
+
+    </nav>
+
+            </div>
+        </div>
+    </div>
+    <div class="footer-row copyrights">
+        <div class="container">
+            
+
+
+
+
+    
+    
+    <div class="C804-Footer-Logo">
+
+
+<div class="row">
+    <div class="logo-section__official">
+        <div class="footer-logo">
+            <a href="/" aria-label="Fortinet">
+                <img class="lozad" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" data-src="/content/dam/fortinet/images/general/fortinet-footer-logo.svg" alt="Fortinet" width="194" height="23"/>
+            </a>
+        </div>
+    </div>
+    <div class="logo-section__partner">
+        <div class="partner-logo">
+            <a href="/corporate/about-us/newsroom/press-releases/2024/juventus-football-club-annouces-fortinet-as-its-official-cybersecurity-partner" target="_self" aria-label="Fortinet Juventus Partnership">
+                <img class="lozad" data-src="/content/dam/fortinet/images/footer/logo-ftnt-juventus.png" alt="Fortinet Juventus Partnership"/>
+            </a>
+        </div>
+    
+        <div class="partner-logo">
+            <a href="/dp-world-tour" target="_self" aria-label="Fortinet European Tour Partnership">
+                <img class="lozad" data-src="/content/dam/fortinet/images/footer/logo-ftnt-european-tour.png" alt="Fortinet European Tour Partnership"/>
+            </a>
+        </div>
+    
+        <div class="partner-logo">
+            <a href="/corporate/about-us/newsroom/press-releases/2024/fc-barcelona-selects-fortinet-as-official-cybersecurity-partner-for-future-spotify-camp-nou" target="_self" aria-label="Fortinet and FC Barcelona partnership">
+                <img class="lozad" data-src="/content/dam/fortinet/images/footer/logo-ftnt-barcelona.png" alt="Fortinet and FC Barcelona partnership"/>
+            </a>
+        </div>
+    
+        <div class="partner-logo">
+            <a href="/lpga-fortinet-founders-cup" target="_self" aria-label="LPGA Fortinet Founders Cup 2026">
+                <img class="lozad" data-src="/content/dam/fortinet/images/footer/logo-ftnt-founders-cup.png" alt="LPGA Fortinet Founders Cup 2026"/>
+            </a>
+        </div>
+    
+        <div class="partner-logo">
+            <a href="/corporate/about-us/newsroom/press-releases/2026/stanford-athletics-and-fortinet-team-up-for-multi-year-sponsorship" target="_self" aria-label="Fortinet and Stanford Athletics partnership">
+                <img class="lozad" data-src="/content/dam/fortinet/images/footer/logo-ftnt-stanford.png" alt="Fortinet and Stanford Athletics partnership"/>
+            </a>
+        </div>
+    </div>
+</div>
+</div>
+
+
+    
+    
+    <div class="C805-Footer-Text">
+<div class="row">
+    
+    <div class="copyright">
+        <div class="col-md-12">
+            
+            <p>Copyright © 2026 Fortinet, Inc. All Rights Reserved.</p>
+        </div>
+    </div>
+
+    
+</div>
+
+
+</div>
+
+
+    
+    
+    <div class="footer-links-list">
+
+
+
+    
+        
+        <div class="row">
+            <div class="container">
+                <nav class="nav bottom-nav">
+                    <ul>
+                        <li>
+                            <a href="/corporate/about-us/legal" target="_self">
+                                Terms of Service
+                            </a>
+                        </li>
+                        
+                    
+                        <li>
+                            <a href="/corporate/about-us/privacy" target="_self">
+                                Privacy Policy
+                            </a>
+                        </li>
+                        
+                    
+                        <li>
+                            <a href="/corporate/about-us/privacy#npr-ca" target="_self">
+                                Notice for California Residents
+                            </a>
+                        </li>
+                        
+                    
+                        <li>
+                            <a href="/corporate/about-us/privacy/individual-rights" target="_self">
+                                Do Not Sell Or Share My Personal Information
+                            </a>
+                        </li>
+                        
+                    
+                        <li>
+                            <a href="/corporate/about-us/gdpr" target="_self">
+                                GDPR
+                            </a>
+                        </li>
+                        
+                    
+                        <li>
+                            <a href="/corporate/about-us/canadian-accessibility" target="_self">
+                                Canadian Accessibility
+                            </a>
+                        </li>
+                        
+                    
+                        
+                        <li>
+                            <a href="#" onclick="window.DG_BANNER_API.showLayer('categories-layer')">
+                                Cookie Settings
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    
+
+
+</div>
+
+
+
+        </div>
+    </div>
+</footer>
+
+</div>
+
+    
+</div>
+
+</div></div>
+
+
+
+
+<!-- Launch COnfiguration -->
+
+
+    
+
+
+
+<!-- END Launch COnfiguration -->
+
+        
+
+    
+<script src="/etc/designs/fortinet/clientlib-all.min.43920f17de8f4a2c88ba9305078fec89.js"></script>
+
+
+
+
+
+    
+<script src="/etc/designs/fortinet/clientlib-components/Forticloud-one.min.3134dbf5a3222cc114ad79c11367fa9c.js"></script>
+
+
+
+
+<div class="liveChat U06-Chat">
+
+
+
+
+
+
+    <div id="cta-mobile-btn"></div>
+
+
+<script type="text/javascript">
+
+
+            if ($.fn.Fortinet.LiveChat && $.fn.Fortinet.LiveChat.init !== undefined) {
+                $.fn.Fortinet.LiveChat.init({
+                  license: "4527051",
+                  demoLink: "/demo-center",
+                  demoText: "Free Demo",
+                  contactLink: "/corporate/about-us/contact-us",
+                  contactText: "Contact Us",
+                  threatsLink: "/corporate/about-us/request-a-quote",
+                  threatsText: "Threat Assessment",
+                  titleText: 'Welcome to Fortinet\'s LiveChat',
+                  tabChatText: 'Chat',
+                  tabDemoText: 'Free Demo',
+                  tabContactText: 'Contact Us',
+                  tabThreatsText: 'Request a quote',
+                  phoneLink: 'tel:14082357700',
+                  phoneText: '+1-408-235-7700',
+                  mailLink: 'mailto:info@fortinet.com',
+                  mailText: 'info@fortinet.com',
+                  socialLink: '#',
+                  socialText: 'Social',
+                  tabSocialText: 'Social'
+                });
+               // liveagent.init('https://d.la3-c1-ia2.salesforceliveagent.com/chat', '57234000000CbD2', '00D3000000001lK');
+            }
+
+</script>
+</div>
+
+
+
+
+        
+        <script type="text/javascript">
+          if (!("IntersectionObserver" in window)) {
+            var script = document.createElement("script");
+            script.src =
+              "/etc/designs/fortinet/clientlib-extensions/js/intersection-observer.js";
+            document.getElementsByTagName("head")[0].appendChild(script);
+          }
+        </script>
+        
+        
+    
+<script src="/etc/designs/fortinet/clientlib-components/lazyload.min.0df813b4902b95c6756a1b35a2d9b4f1.js"></script>
+
+
+
+        <script type="text/javascript">
+          // Initialize library to lazy load images
+          var observer = lozad(".lozad", {
+            threshold: 0.05,
+            load: function (el) {
+              el.src = el.getAttribute("data-background-image");
+              el &&
+                el.dataset &&
+                (el.dataset.src && el.setAttribute("src", el.dataset.src),
+                el.dataset.bgimg &&
+                  (el.style.backgroundImage = "url(" + el.dataset.bgimg + ")"));
+            },
+          });
+          observer.observe();
+        </script>
+        
+        
+          <div class="be-ix-link-block" style="margin-top:-20px">
+            <div class="be-related-link-container container">
+              <div class="be-label" style="flex-basis: auto">
+                FORTINET: Cybersecurity everywhere you need it
+              </div>
+            </div>
+          </div>
+          <div class="be-ix-link-block">
+            <div class="be-related-link-container container"><div class="be-label">Also of Interest:</div><ul class="be-list"><li class="be-list-item"><a class="be-related-link" href="https://www.fortinet.com/resources/cyberglossary/what-is-cloud-security">What is cloud security?</a></li><li class="be-list-item"><a class="be-related-link" href="https://www.fortinet.com/resources/cyberglossary/ai-security">What is AI security?</a></li><li class="be-list-item"><a class="be-related-link" href="https://www.fortinet.com/blog">Leader in Gartner Magic Quadrant for SD-WAN</a></li><li class="be-list-item"><a class="be-related-link" href="https://www.fortinet.com/support">FortiCare Services</a></li></ul> </div>
+<!--
+   be_sdkms_pub:link-block; link-block_1.0.0.0; bodystr;
+   be_sdkms_date_modified:pn_tstr:Sat Dec 05 16:34:42 UTC 2026; pn_epoch:1796488482969;
+   be_sdkms_timer: 0;
+-->
+
+            
+          </div>
+        
+        
+      </body>
+    </html>
+  
+
