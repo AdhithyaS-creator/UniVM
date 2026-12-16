@@ -60,3 +60,5 @@ jobs:
           echo "--- highest EPSS among actionable findings"
           jq -r '[.[] | select(.epss != null and (.known_exploited or .severity == "high" or .severity == "critical"))]
                  | sort_by(-.epss) | .[:10][] | "\(.key)  EPSS \(.epss * 1000 | round / 10)%  \(.severity)  \(.vendors | join(", ")) | \(.product[:50])"' all.json
+      - name: Asset matches for the demo inventory
+        run: ./target/release/univm assets --db live.db --inventory inventory.example.toml --per-asset 4

@@ -14,6 +14,7 @@
 use crate::enrich::is_cve_id;
 use crate::findings::{ChangeKind, Finding};
 use chrono::NaiveDate;
+use std::collections::BTreeMap;
 
 /// Rows shown in one digest; the rest are summarised as "and N more".
 pub const MAX_ROWS: usize = 50;
@@ -22,6 +23,9 @@ pub struct Digest<'a> {
     pub date: NaiveDate,
     pub changes: &'a [(ChangeKind, &'a Finding)],
     pub total_findings: usize,
+    /// Finding key -> names of the organisation's assets it affects, when an
+    /// inventory is in use.
+    pub assets: Option<&'a BTreeMap<String, Vec<String>>>,
 }
 
 impl Digest<'_> {
@@ -29,7 +33,20 @@ impl Digest<'_> {
         self.changes.iter().filter(|(k, _)| *k == kind).count()
     }
 
-    /// e.g. "UniVM: 2 now exploited, 5 new, 1 severity raised (2026-12-16)"
+    fn assets_of(&self, f: &Finding) -> Option<&Vec<String>> {
+        self.assets
+            .and_then(|m| m.get(&f.key))
+            .filter(|v| !v.is_empty())
+    }
+
+    fn affecting_assets(&self) -> usize {
+        self.changes
+            .iter()
+            .filter(|(_, f)| self.assets_of(f).is_some())
+            .count()
+    }
+
+    /// e.g. "UniVM: 2 now exploited, 5 new, 1 affecting your assets (2026-12-16)"
     pub fn title(&self) -> String {
         let parts: Vec<String> = [
             (ChangeKind::NowExploited, "now exploited"),
@@ -42,20 +59,32 @@ impl Digest<'_> {
             n => Some(format!("{n} {label}")),
         })
         .collect();
-        format!("UniVM: {} ({})", parts.join(", "), self.date)
+        let assets = match self.affecting_assets() {
+            n if n > 0 && self.assets.is_some() => format!(", {n} affecting your assets"),
+            _ => String::new(),
+        };
+        format!("UniVM: {}{assets} ({})", parts.join(", "), self.date)
     }
 
     pub fn markdown(&self) -> String {
-        let mut out = String::new();
-        out.push_str(&format!(
+        let asset_col = self.assets.is_some();
+        let mut out = format!(
             "**{} finding(s) need attention** out of {} tracked. Exploited first, then by severity and EPSS.\n\n",
             self.changes.len(),
             self.total_findings
-        ));
-        out.push_str(
-            "| Change | CVE | Severity | EPSS | Exploited | Vendor | Product | Fix / advisory |\n",
         );
-        out.push_str("|---|---|---|---|---|---|---|---|\n");
+        if asset_col {
+            out.push_str(&format!(
+                "**{} of them affect your assets** (last column).\n\n",
+                self.affecting_assets()
+            ));
+        }
+        out.push_str(
+            "| Change | CVE | Severity | EPSS | Exploited | Vendor | Product | Fix / advisory |",
+        );
+        out.push_str(if asset_col { " Your assets |\n" } else { "\n" });
+        out.push_str("|---|---|---|---|---|---|---|---|");
+        out.push_str(if asset_col { "---|\n" } else { "\n" });
         for (kind, f) in self.changes.iter().take(MAX_ROWS) {
             let cve = if is_cve_id(&f.key) {
                 format!("[{0}](https://www.cve.org/CVERecord?id={0})", f.key)
@@ -71,8 +100,17 @@ impl Digest<'_> {
                 .as_deref()
                 .map(|m| md(first_line(m), 100))
                 .unwrap_or_default();
+            let assets = if asset_col {
+                let names = self
+                    .assets_of(f)
+                    .map(|a| format!("**{}**", md(&a.join(", "), 120)))
+                    .unwrap_or_default();
+                format!(" {names} |")
+            } else {
+                String::new()
+            };
             out.push_str(&format!(
-                "| {} | {} | {} | {} | {} | {} | {} | {} {} |\n",
+                "| {} | {} | {} | {} | {} | {} | {} | {} {} |{assets}\n",
                 label(*kind),
                 cve,
                 severity(f),
@@ -115,6 +153,12 @@ impl Digest<'_> {
                 clean(&f.vendors.join(", "), 60),
                 clean(&f.product, 100),
             ));
+            if let Some(a) = self.assets_of(f) {
+                out.push_str(&format!(
+                    "  Affects your assets: {}\n",
+                    clean(&a.join(", "), 200)
+                ));
+            }
             if let Some(m) = &f.mitigation {
                 out.push_str(&format!("  Fix: {}\n", clean(first_line(m), 200)));
             }
@@ -244,6 +288,7 @@ mod tests {
             date: NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(),
             changes: &changes,
             total_findings: 10,
+            assets: None,
         };
         assert_eq!(d.title(), "UniVM: 1 now exploited, 2 new (2026-12-16)");
     }
@@ -256,6 +301,7 @@ mod tests {
             date: NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(),
             changes: &changes,
             total_findings: 1,
+            assets: None,
         };
         let md = d.markdown();
         assert!(md.contains("[CVE-2026-1234](https://www.cve.org/CVERecord?id=CVE-2026-1234)"));
@@ -279,6 +325,7 @@ mod tests {
             date: NaiveDate::from_ymd_opt(2026, 1, 1).unwrap(),
             changes: &changes,
             total_findings: 1,
+            assets: None,
         };
         let md = d.markdown();
         let row = md.lines().find(|l| l.contains("CVE-2026-1")).unwrap();
@@ -304,9 +351,39 @@ mod tests {
             date: NaiveDate::from_ymd_opt(2026, 1, 1).unwrap(),
             changes: &changes,
             total_findings: 99,
+            assets: None,
         };
         assert!(d.markdown().contains("…and 5 more"));
         assert!(d.plain_text().contains("...and 5 more"));
+    }
+
+    #[test]
+    fn asset_column_and_title() {
+        let a = finding("CVE-2026-1234");
+        let b = finding("CVE-2026-5678");
+        let changes = vec![(ChangeKind::New, &a), (ChangeKind::New, &b)];
+        let mut map = BTreeMap::new();
+        map.insert(
+            "CVE-2026-1234".to_string(),
+            vec!["Filtration PLC".to_string()],
+        );
+        let d = Digest {
+            date: NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(),
+            changes: &changes,
+            total_findings: 2,
+            assets: Some(&map),
+        };
+        assert_eq!(
+            d.title(),
+            "UniVM: 2 new, 1 affecting your assets (2026-12-16)"
+        );
+        let md = d.markdown();
+        assert!(md.contains("Your assets |"));
+        assert!(md.contains("**Filtration PLC**"));
+        assert!(
+            d.plain_text()
+                .contains("Affects your assets: Filtration PLC")
+        );
     }
 
     #[test]

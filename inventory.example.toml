@@ -1,0 +1,120 @@
+# Example asset inventory for UniVM.
+#
+# A FICTIONAL organisation, used for the public demo. Product names, order
+# numbers and versions are real so that matching can be demonstrated against
+# live advisories; the plant and its equipment list are made up.
+#
+# Fields per asset:
+#   name         unique label shown in alerts
+#   vendor       must match the vendor name UniVM uses (e.g. "Siemens", "Cisco", "Microsoft")
+#   product      product name as the vendor writes it (`univm products --vendor X` lists them)
+#   ids          optional exact identifiers, e.g. Siemens order numbers (MLFB); best precision
+#   version      optional installed version; lets UniVM drop advisories that don't apply
+#   location, criticality   optional, for your own reference
+
+[organisation]
+name = "Riverside Water Treatment Plant (fictional demo)"
+
+# --- Operational technology (OT) ---------------------------------------------
+
+[[asset]]
+name = "Filtration PLC (MFP controller)"
+vendor = "Siemens"
+product = "SIMATIC S7-1500 CPU 1518-4 PN/DP MFP"
+ids = ["6ES7518-4AX00-1AB0"]
+version = "3.1.7"
+location = "Filtration building"
+criticality = "high"
+
+[[asset]]
+name = "Chemical dosing PLC"
+vendor = "Siemens"
+product = "SIMATIC S7-1200 G2 CPU 1214C DC/DC/DC"
+ids = ["6ES7214-1AH50-0XB0"]
+version = "4.1"
+location = "Dosing room"
+criticality = "high"
+
+[[asset]]
+name = "SCADA server (WinCC OA)"
+vendor = "Siemens"
+product = "SIMATIC WinCC OA"
+version = "3.20.10"
+location = "Control room"
+criticality = "high"
+
+[[asset]]
+name = "Plant backbone switch"
+vendor = "Siemens"
+product = "SCALANCE XR552-12M"
+ids = ["6GK5552-0AA00-2AR2"]
+location = "Control room"
+criticality = "medium"
+
+[[asset]]
+name = "OT perimeter firewall host"
+vendor = "Siemens"
+product = "RUGGEDCOM APE1808"
+location = "OT/IT boundary"
+criticality = "high"
+
+[[asset]]
+name = "Energy monitoring"
+vendor = "Siemens"
+product = "SENTRON Powermanager V9"
+location = "Control room"
+criticality = "low"
+
+# --- Information technology (IT) ---------------------------------------------
+
+[[asset]]
+name = "Internet edge firewall"
+vendor = "Cisco"
+product = "Secure Firewall Adaptive Security Appliance (ASA) Software"
+location = "Office server room"
+criticality = "high"
+
+[[asset]]
+name = "Core router"
+vendor = "Cisco"
+product = "Cisco IOS XE Software"
+version = "16.6.2"
+location = "Office server room"
+criticality = "medium"
+
+[[asset]]
+name = "Data centre switches"
+vendor = "Cisco"
+product = "Cisco NX-OS Software"
+version = "10.6(3)"
+location = "Office server room"
+criticality = "medium"
+
+[[asset]]
+name = "Network management"
+vendor = "Cisco"
+product = "Cisco Catalyst Center"
+version = "3.2.4-75203"
+location = "Office server room"
+criticality = "medium"
+
+[[asset]]
+name = "Office servers"
+vendor = "Microsoft"
+product = "Windows Server 2022"
+location = "Office server room"
+criticality = "medium"
+
+[[asset]]
+name = "Email server"
+vendor = "Microsoft"
+product = "Exchange Server"
+location = "Office server room"
+criticality = "medium"
+
+[[asset]]
+name = "Remote access VPN"
+vendor = "Fortinet"
+product = "FortiOS"
+location = "Office server room"
+criticality = "high"

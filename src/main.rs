@@ -4,6 +4,7 @@ use anyhow::Result;
 use chrono::{DateTime, Duration as Age, Utc};
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
+use univm::assets::{self, Inventory};
 use univm::email::{self, EmailConfig};
 use univm::enrich;
 use univm::findings::{self, ChangeKind, Finding};
@@ -67,6 +68,28 @@ enum Command {
         /// Also email the digest, if SMTP is configured (see README).
         #[arg(long)]
         email: bool,
+        /// Asset inventory (TOML); marks which changes affect your assets.
+        #[arg(long)]
+        inventory: Option<PathBuf>,
+        /// With --inventory: only report changes that affect your assets.
+        #[arg(long, requires = "inventory")]
+        assets_only: bool,
+    },
+    /// Show which stored findings affect the assets in an inventory.
+    Assets {
+        #[arg(long, default_value = "univm.db")]
+        db: PathBuf,
+        #[arg(long, default_value = "inventory.toml")]
+        inventory: PathBuf,
+        /// Also count findings below High that aren't known-exploited.
+        #[arg(long)]
+        all: bool,
+        /// Findings listed per asset.
+        #[arg(long, default_value_t = 5)]
+        per_asset: usize,
+        /// Print JSON (all matches) instead of a report.
+        #[arg(long)]
+        json: bool,
     },
     /// Show stored findings (one per vulnerability, merged across sources).
     List {
@@ -95,6 +118,21 @@ enum Command {
         /// Public URL of the site, used for links in the RSS feed.
         #[arg(long, default_value = "https://adhithyas-creator.github.io/UniVM/")]
         site_url: String,
+        /// Asset inventory (TOML) to include in the dashboard.
+        #[arg(long)]
+        inventory: Option<PathBuf>,
+    },
+    /// List affected product names in the database (useful when writing an
+    /// inventory file).
+    Products {
+        #[arg(long, default_value = "univm.db")]
+        db: PathBuf,
+        /// Only this vendor (case-insensitive).
+        #[arg(long)]
+        vendor: Option<String>,
+        /// Only names containing this text (case-insensitive).
+        #[arg(long)]
+        search: Option<String>,
     },
     /// List the available sources.
     Sources,
@@ -153,7 +191,10 @@ async fn main() -> Result<()> {
             max_lookups,
             report_dir,
             email,
+            inventory,
+            assets_only,
         } => {
+            let inventory = inventory.map(Inventory::load).transpose()?;
             let mut store = Store::open(&db)?;
             let first_run = store.count()? == 0;
             let before = findings::merge(store.all()?, &store.enrichment()?);
@@ -170,6 +211,10 @@ async fn main() -> Result<()> {
             let mut changed = findings::changes(&before, &after);
             if let Some(v) = &output.vendor {
                 changed.retain(|(_, f)| f.has_vendor(v));
+            }
+            let asset_map = inventory.as_ref().map(|inv| asset_names(inv, &after));
+            if assets_only && let Some(map) = &asset_map {
+                changed.retain(|(_, f)| map.contains_key(&f.key));
             }
 
             eprintln!(
@@ -191,6 +236,7 @@ async fn main() -> Result<()> {
                     date: now.date_naive(),
                     changes: &changed,
                     total_findings: after.len(),
+                    assets: asset_map.as_ref(),
                 };
                 if let Some(dir) = &report_dir {
                     std::fs::create_dir_all(dir)?;
@@ -229,13 +275,28 @@ async fn main() -> Result<()> {
             }
         }
 
-        Command::Export { db, out, site_url } => {
+        Command::Export {
+            db,
+            out,
+            site_url,
+            inventory,
+        } => {
             let store = Store::open(&db)?;
             let all = findings::merge(store.all()?, &store.enrichment()?);
             let names: Vec<&'static str> = sources::all(30).iter().map(|s| s.name()).collect();
             let now = Utc::now();
             std::fs::create_dir_all(&out)?;
-            let data = univm::export::site_data(&all, names, now);
+            let inventory = inventory.map(Inventory::load).transpose()?;
+            let matches = inventory
+                .as_ref()
+                .map(|inv| assets::match_findings(inv, &all))
+                .unwrap_or_default();
+            let data = univm::export::site_data(
+                &all,
+                names,
+                inventory.as_ref().map(|inv| (inv, matches.as_slice())),
+                now,
+            );
             std::fs::write(out.join("findings.json"), serde_json::to_string(&data)?)?;
             std::fs::write(
                 out.join("feed.xml"),
@@ -247,6 +308,102 @@ async fn main() -> Result<()> {
                 data.actionable,
                 out.display()
             );
+        }
+
+        Command::Assets {
+            db,
+            inventory,
+            all,
+            per_asset,
+            json,
+        } => {
+            let inv = Inventory::load(&inventory)?;
+            let store = Store::open(&db)?;
+            let findings_all = findings::merge(store.all()?, &store.enrichment()?);
+            let matches = assets::match_findings(&inv, &findings_all);
+            if json {
+                println!("{}", serde_json::to_string_pretty(&matches)?);
+                return Ok(());
+            }
+            let by_key: std::collections::HashMap<&str, &Finding> =
+                findings_all.iter().map(|f| (f.key.as_str(), f)).collect();
+            if !inv.organisation.name.is_empty() {
+                println!("{}\n", inv.organisation.name);
+            }
+            for asset in &inv.assets {
+                let mut mine: Vec<(&assets::Match, &Finding)> = matches
+                    .iter()
+                    .filter(|m| m.asset == asset.name)
+                    .filter_map(|m| by_key.get(m.finding.as_str()).map(|f| (m, *f)))
+                    .filter(|(_, f)| all || f.is_actionable())
+                    .collect();
+                mine.sort_by(|(_, a), (_, b)| {
+                    b.known_exploited
+                        .cmp(&a.known_exploited)
+                        .then(b.severity.cmp(&a.severity))
+                        .then(b.epss.unwrap_or(0.0).total_cmp(&a.epss.unwrap_or(0.0)))
+                });
+                let exploited = mine.iter().filter(|(_, f)| f.known_exploited).count();
+                println!(
+                    "{}  [{} {}{}]  {} finding(s), {} exploited",
+                    asset.name,
+                    asset.vendor,
+                    asset.product,
+                    asset
+                        .version
+                        .as_deref()
+                        .map(|v| format!(" {v}"))
+                        .unwrap_or_default(),
+                    mine.len(),
+                    exploited
+                );
+                for (m, f) in mine.iter().take(per_asset) {
+                    let sev = f
+                        .severity
+                        .map(|s| s.to_string())
+                        .unwrap_or_else(|| "-".into());
+                    let note = match (m.confidence, m.version) {
+                        (assets::Confidence::Exact, assets::VersionStatus::Affected) => {
+                            "exact, version affected"
+                        }
+                        (assets::Confidence::Exact, _) => "exact, confirm version",
+                        (_, assets::VersionStatus::Affected) => "likely, version affected",
+                        _ => "likely, confirm",
+                    };
+                    println!(
+                        "    {:<16} {:<8} {:<9} ({note})",
+                        f.key,
+                        sev,
+                        if f.known_exploited { "EXPLOITED" } else { "" }
+                    );
+                }
+                if mine.len() > per_asset {
+                    println!("    ... and {} more", mine.len() - per_asset);
+                }
+            }
+        }
+
+        Command::Products { db, vendor, search } => {
+            let store = Store::open(&db)?;
+            let mut counts: std::collections::BTreeMap<(String, String), usize> =
+                Default::default();
+            for f in findings::merge(store.all()?, &store.enrichment()?) {
+                if vendor.as_deref().is_some_and(|v| !f.has_vendor(v)) {
+                    continue;
+                }
+                for p in &f.affected_products {
+                    if search
+                        .as_deref()
+                        .is_some_and(|q| !p.to_lowercase().contains(&q.to_lowercase()))
+                    {
+                        continue;
+                    }
+                    *counts.entry((f.vendors.join(", "), p.clone())).or_default() += 1;
+                }
+            }
+            for ((v, p), n) in counts {
+                println!("{n:>5}  {v} | {p}");
+            }
         }
 
         Command::List { db, all, output } => {
@@ -273,6 +430,17 @@ async fn main() -> Result<()> {
 
 fn http_client() -> Result<reqwest::Client> {
     univm::http::client()
+}
+
+/// Finding key -> names of inventory assets it affects.
+fn asset_names(
+    inv: &Inventory,
+    all: &[Finding],
+) -> std::collections::BTreeMap<String, Vec<String>> {
+    assets::by_finding(&assets::match_findings(inv, all))
+        .into_iter()
+        .map(|(k, ms)| (k, ms.iter().map(|m| m.asset.clone()).collect()))
+        .collect()
 }
 
 /// Fetch every selected source. A failing source is logged and skipped.

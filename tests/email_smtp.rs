@@ -40,6 +40,7 @@ async fn digest_is_delivered_over_smtp() {
         date: NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(),
         changes: &changes,
         total_findings: 1,
+        assets: None,
     };
 
     let vars = [

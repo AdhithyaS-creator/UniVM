@@ -1,0 +1,719 @@
+//! Asset inventory and matching: which findings affect equipment you own.
+//!
+//! An inventory is a TOML file listing assets (vendor, product, optional
+//! order numbers and version). Each finding's affected-product names are
+//! compared with each asset in three layers:
+//!
+//! 1. **Exact**: one of the asset's identifiers (e.g. a Siemens order number
+//!    like `6ES7518-4AX00-1AB0`) appears in the vendor's product name.
+//!    If the asset has identifiers and the product name carries a
+//!    *different* order number, it is a different hardware variant: no match.
+//! 2. **Likely**: same vendor, and after removing filler words and the vendor
+//!    name, one product name's words are all contained in the other's. This
+//!    covers both a specific advisory entry ("SCALANCE XR552-12M (…)") and a
+//!    generic one ("Windows" for an asset "Windows Server 2022").
+//! 3. **Version**: if the asset's version is known, version conditions in the
+//!    vendor's naming are checked: Siemens-style ranges (`< V4.2`,
+//!    `>= V3.1.7`, `V3.20 < V3.20.17.1`, `All versions`) and Cisco-style
+//!    explicit versions (`Cisco IOS XE Software 16.7.1`). Matches where the
+//!    asset's version is clearly not affected are dropped; anything that
+//!    can't be decided is kept and marked for manual confirmation.
+//!
+//! Matching is deliberately conservative about what it drops and honest
+//! about what it isn't sure of: a "Likely" match or an "Unknown" version is a
+//! prompt to check, not a verdict.
+
+use crate::findings::Finding;
+use anyhow::{Context, Result, bail};
+use serde::{Deserialize, Serialize};
+use std::cmp::Ordering;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Inventory {
+    #[serde(default)]
+    pub organisation: Organisation,
+    #[serde(rename = "asset", default)]
+    pub assets: Vec<Asset>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+pub struct Organisation {
+    #[serde(default)]
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Asset {
+    pub name: String,
+    pub vendor: String,
+    pub product: String,
+    /// Exact identifiers such as Siemens order numbers (MLFB).
+    #[serde(default)]
+    pub ids: Vec<String>,
+    pub version: Option<String>,
+    pub location: Option<String>,
+    pub criticality: Option<String>,
+}
+
+impl Inventory {
+    pub fn load(path: impl AsRef<Path>) -> Result<Self> {
+        let path = path.as_ref();
+        let text =
+            std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+        Self::parse(&text).with_context(|| format!("in {}", path.display()))
+    }
+
+    pub fn parse(text: &str) -> Result<Self> {
+        let inv: Inventory =
+            toml::from_str(text).context("inventory is not valid TOML in the expected format")?;
+        let mut names = BTreeSet::new();
+        for a in &inv.assets {
+            if a.name.trim().is_empty() || a.vendor.trim().is_empty() || a.product.trim().is_empty()
+            {
+                bail!("every asset needs a name, vendor and product");
+            }
+            if !names.insert(a.name.trim().to_lowercase()) {
+                bail!("duplicate asset name {:?}", a.name);
+            }
+        }
+        Ok(inv)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Confidence {
+    Likely,
+    Exact,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VersionStatus {
+    /// The asset's version falls in an affected range or is listed.
+    Affected,
+    /// No version given, or the naming has no usable version information.
+    Unknown,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Match {
+    pub asset: String,
+    pub finding: String,
+    pub confidence: Confidence,
+    pub version: VersionStatus,
+    /// The vendor's product name that matched.
+    pub product: String,
+}
+
+// --- text helpers --------------------------------------------------------------
+
+const STOPWORDS: &[&str] = &[
+    "a",
+    "an",
+    "and",
+    "the",
+    "of",
+    "for",
+    "on",
+    "with",
+    "when",
+    "installed",
+    "software",
+    "series",
+    "family",
+    "all",
+    "versions",
+    "version",
+    "products",
+    "product",
+    "multiple",
+    "devices",
+    "device",
+];
+
+fn tokens(s: &str) -> Vec<String> {
+    s.split(|c: char| !(c.is_alphanumeric() || "-./".contains(c)))
+        .map(|t| t.trim_matches(|c: char| "-./".contains(c)).to_lowercase())
+        .filter(|t| !t.is_empty())
+        .collect()
+}
+
+/// Words that identify a product: no filler words, no vendor name, no
+/// version expressions (anything after a comparison operator, or tokens that
+/// look like versions such as `V3.1.7`, `16.7.1a`, `9.3(7)`).
+fn product_words(s: &str, vendor: &str) -> BTreeSet<String> {
+    let vendor_words: BTreeSet<String> = tokens(vendor).into_iter().collect();
+    // Cut at the first version condition: "<", ">", "=" or "vers:".
+    let cut = s.find(['<', '>', '=']).unwrap_or(s.len());
+    let cut = s[..cut].find("vers:").unwrap_or(cut);
+    tokens(&s[..cut])
+        .into_iter()
+        .filter(|t| {
+            !STOPWORDS.contains(&t.as_str()) && !vendor_words.contains(t) && !looks_like_version(t)
+        })
+        .collect()
+}
+
+fn looks_like_version(t: &str) -> bool {
+    let t = t.strip_prefix('v').unwrap_or(t);
+    t.starts_with(|c: char| c.is_ascii_digit()) && t.contains('.')
+}
+
+/// Siemens order numbers (MLFB), e.g. 6ES7518-4AX00-1AB0, 6GK5552-0AA00-2AR2.
+fn order_numbers(s: &str) -> Vec<String> {
+    tokens(s)
+        .into_iter()
+        .filter(|t| {
+            let parts: Vec<&str> = t.split('-').collect();
+            parts.len() == 3
+                && parts[0].len() == 7
+                && parts[1].len() == 5
+                && parts[2].len() == 4
+                && parts[0].starts_with(|c: char| c.is_ascii_digit())
+                && parts
+                    .iter()
+                    .all(|p| p.chars().all(|c| c.is_ascii_alphanumeric()))
+        })
+        .collect()
+}
+
+// --- versions -------------------------------------------------------------------
+
+#[derive(Debug, PartialEq, Eq)]
+enum Seg {
+    Num(u64),
+    Alpha(String),
+}
+
+/// Split "3.1.7", "V17 Update 9", "16.7.1a", "9.3(7a)" into comparable parts.
+/// Separator words ("Update", "SP") are dropped: "17 Update 9" -> [17, 9].
+fn segments(v: &str) -> Vec<Seg> {
+    let v = v.trim().to_lowercase();
+    let v = v.strip_prefix('v').unwrap_or(&v);
+    let mut raw: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    for c in v.chars() {
+        let same_kind = cur
+            .chars()
+            .next_back()
+            .is_none_or(|p| p.is_ascii_digit() == c.is_ascii_digit());
+        if c.is_ascii_alphanumeric() && same_kind {
+            cur.push(c);
+        } else {
+            if !cur.is_empty() {
+                raw.push(std::mem::take(&mut cur));
+            }
+            if c.is_ascii_alphanumeric() {
+                cur.push(c);
+            }
+        }
+    }
+    if !cur.is_empty() {
+        raw.push(cur);
+    }
+    raw.into_iter()
+        .filter(|s| s != "update" && s != "sp")
+        .map(|s| match s.parse() {
+            Ok(n) => Seg::Num(n),
+            Err(_) => Seg::Alpha(s),
+        })
+        .collect()
+}
+
+/// Compare versions segment by segment; missing numeric parts count as 0
+/// ("4.2" == "4.2.0"), and a letter suffix sorts after the plain release.
+fn cmp_versions(a: &str, b: &str) -> Ordering {
+    let (a, b) = (segments(a), segments(b));
+    for i in 0..a.len().max(b.len()) {
+        let ord = match (a.get(i), b.get(i)) {
+            (Some(Seg::Num(x)), Some(Seg::Num(y))) => x.cmp(y),
+            (Some(Seg::Alpha(x)), Some(Seg::Alpha(y))) => x.cmp(y),
+            (Some(Seg::Alpha(_)), Some(Seg::Num(_))) => Ordering::Less,
+            (Some(Seg::Num(_)), Some(Seg::Alpha(_))) => Ordering::Greater,
+            (Some(Seg::Num(x)), None) => x.cmp(&0),
+            (None, Some(Seg::Num(y))) => 0.cmp(y),
+            (Some(Seg::Alpha(_)), None) => Ordering::Greater,
+            (None, Some(Seg::Alpha(_))) => Ordering::Less,
+            (None, None) => Ordering::Equal,
+        };
+        if ord != Ordering::Equal {
+            return ord;
+        }
+    }
+    Ordering::Equal
+}
+
+fn same_version(a: &str, b: &str) -> bool {
+    segments(a) == segments(b)
+}
+
+/// What one vendor product name says about a given asset version.
+#[derive(Debug, PartialEq, Eq)]
+enum Verdict {
+    Affected,
+    NotAffected,
+    Unknown,
+}
+
+/// Interpret version information in a vendor product name for `version`.
+fn version_verdict(name: &str, asset_product: &str, version: &str) -> Verdict {
+    let lower = name.to_lowercase();
+    if lower.contains("all versions") {
+        return Verdict::Affected;
+    }
+    // Siemens style: optional branch "V3.20" then "< V3.20.17.1", or ">= V3.1.7", "<= V2".
+    if let Some(pos) = name.find(['<', '>']) {
+        let (before, cond) = name.split_at(pos);
+        let (op, rest) = if let Some(r) = cond.strip_prefix(">=") {
+            (">=", r)
+        } else if let Some(r) = cond.strip_prefix("<=") {
+            ("<=", r)
+        } else if let Some(r) = cond.strip_prefix('<') {
+            ("<", r)
+        } else {
+            (">", &cond[1..])
+        };
+        let Some(bound) = rest.split_whitespace().next() else {
+            return Verdict::Unknown;
+        };
+        // Include "Update N" / "SP N" that follows the bound ("< V17 Update 9").
+        let mut words = rest.split_whitespace();
+        let mut bound = bound.to_string();
+        words.next();
+        if let (Some(w), Some(n)) = (words.next(), words.next())
+            && matches!(w.to_lowercase().as_str(), "update" | "sp")
+            && n.chars().all(|c| c.is_ascii_digit())
+        {
+            bound = format!("{bound} {w} {n}");
+        }
+        // A branch prefix like "SIMATIC WinCC OA V3.20 < V3.20.17.1" means the
+        // entry only covers 3.20.x.
+        if let Some(branch) = before
+            .split_whitespace()
+            .last()
+            .filter(|t| looks_like_version(&t.to_lowercase()))
+        {
+            let b = segments(branch);
+            let v = segments(version);
+            if v.len() < b.len() || v[..b.len()] != b[..] {
+                return Verdict::NotAffected;
+            }
+        }
+        let ord = cmp_versions(version, &bound);
+        let hit = match op {
+            "<" => ord == Ordering::Less,
+            "<=" => ord != Ordering::Greater,
+            ">=" => ord != Ordering::Less,
+            _ => ord == Ordering::Greater,
+        };
+        return if hit {
+            Verdict::Affected
+        } else {
+            Verdict::NotAffected
+        };
+    }
+    // Explicit versions in the name, e.g. Cisco "Cisco IOS XE Software 16.7.1"
+    // or "NX-OS Software 10.6(3) when installed on …". Words that are part of
+    // the asset's own product name are ignored.
+    let own: BTreeSet<String> = asset_product
+        .split_whitespace()
+        .map(str::to_lowercase)
+        .collect();
+    let listed: Vec<String> = name
+        .split_whitespace()
+        .map(|w| w.trim_start_matches('(').trim_end_matches(','))
+        .filter(|w| {
+            w.starts_with(|c: char| c.is_ascii_digit()) && (w.contains('.') || w.contains('('))
+        })
+        .filter(|w| !own.contains(&w.to_lowercase()))
+        .map(str::to_string)
+        .collect();
+    if listed.is_empty() {
+        return Verdict::Unknown;
+    }
+    // "(10.2 All, 11.1 All)": each listed version stands for its whole branch.
+    let branches = lower
+        .split(|c: char| !c.is_alphanumeric())
+        .any(|w| w == "all");
+    let hit = listed.iter().any(|l| {
+        if branches {
+            let (b, v) = (segments(l), segments(version));
+            v.len() >= b.len() && v[..b.len()] == b[..]
+        } else {
+            same_version(l, version)
+        }
+    });
+    if hit {
+        Verdict::Affected
+    } else {
+        Verdict::NotAffected
+    }
+}
+
+// --- matching --------------------------------------------------------------------
+
+fn vendor_matches(asset: &Asset, f: &Finding) -> bool {
+    f.vendors
+        .iter()
+        .any(|v| v.eq_ignore_ascii_case(asset.vendor.trim()))
+}
+
+/// How one vendor product name relates to an asset, ignoring versions.
+fn product_match(asset: &Asset, name: &str) -> Option<Confidence> {
+    let ids_in_name = order_numbers(name);
+    let asset_ids: Vec<String> = asset.ids.iter().map(|i| i.trim().to_lowercase()).collect();
+    if !asset_ids.is_empty() {
+        if ids_in_name.iter().any(|i| asset_ids.contains(i)) {
+            return Some(Confidence::Exact);
+        }
+        if !ids_in_name.is_empty() {
+            // Same family, different hardware variant.
+            return None;
+        }
+    }
+    let a = product_words(&asset.product, &asset.vendor);
+    let p = product_words(name, &asset.vendor);
+    let meaningful = |s: &BTreeSet<String>| {
+        s.iter()
+            .any(|t| t.len() >= 3 || t.chars().any(|c| c.is_ascii_digit()))
+    };
+    if a.is_empty() || p.is_empty() || !meaningful(&a) || !meaningful(&p) {
+        return None;
+    }
+    (a.is_subset(&p) || p.is_subset(&a)).then_some(Confidence::Likely)
+}
+
+/// Find every (asset, finding) pair that matches.
+pub fn match_findings(inv: &Inventory, findings: &[Finding]) -> Vec<Match> {
+    let mut out = Vec::new();
+    for asset in &inv.assets {
+        for f in findings.iter().filter(|f| vendor_matches(asset, f)) {
+            // Candidate product names: affected products, else the summary.
+            let names: Vec<&str> = if f.affected_products.is_empty() {
+                vec![f.product.as_str()]
+            } else {
+                f.affected_products.iter().map(String::as_str).collect()
+            };
+            let hits: Vec<(&str, Confidence)> = names
+                .iter()
+                .filter_map(|n| product_match(asset, n).map(|c| (*n, c)))
+                .collect();
+            if hits.is_empty() {
+                continue;
+            }
+            let confidence = hits.iter().map(|(_, c)| *c).max().expect("non-empty");
+            let best: Vec<&(&str, Confidence)> =
+                hits.iter().filter(|(_, c)| *c == confidence).collect();
+
+            let version = match asset.version.as_deref().filter(|v| !v.trim().is_empty()) {
+                None => VersionStatus::Unknown,
+                Some(v) => {
+                    let verdicts: Vec<Verdict> = best
+                        .iter()
+                        .map(|(n, _)| version_verdict(n, &asset.product, v))
+                        .collect();
+                    if verdicts.contains(&Verdict::Affected) {
+                        VersionStatus::Affected
+                    } else if verdicts.iter().all(|x| *x == Verdict::NotAffected) {
+                        continue; // every matching entry excludes this version
+                    } else {
+                        VersionStatus::Unknown
+                    }
+                }
+            };
+            out.push(Match {
+                asset: asset.name.clone(),
+                finding: f.key.clone(),
+                confidence,
+                version,
+                product: best[0].0.to_string(),
+            });
+        }
+    }
+    out
+}
+
+/// Matches grouped by finding key, for annotating findings.
+pub fn by_finding(matches: &[Match]) -> BTreeMap<String, Vec<&Match>> {
+    let mut map: BTreeMap<String, Vec<&Match>> = BTreeMap::new();
+    for m in matches {
+        map.entry(m.finding.clone()).or_default().push(m);
+    }
+    map
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::Severity;
+    use chrono::Utc;
+
+    fn asset(vendor: &str, product: &str, ids: &[&str], version: Option<&str>) -> Asset {
+        Asset {
+            name: format!("{product} asset"),
+            vendor: vendor.into(),
+            product: product.into(),
+            ids: ids.iter().map(|s| s.to_string()).collect(),
+            version: version.map(Into::into),
+            location: None,
+            criticality: None,
+        }
+    }
+
+    fn finding(key: &str, vendor: &str, affected: &[&str]) -> Finding {
+        Finding {
+            key: key.into(),
+            vendors: vec![vendor.into()],
+            product: affected.first().unwrap_or(&"").to_string(),
+            affected_products: affected.iter().map(|s| s.to_string()).collect(),
+            title: "t".into(),
+            description: "d".into(),
+            severity: Some(Severity::High),
+            cvss_score: None,
+            score_source: None,
+            epss: None,
+            epss_percentile: None,
+            known_exploited: false,
+            mitigation: None,
+            published: None,
+            url: None,
+            sources: vec![],
+            advisory_ids: vec![],
+            first_seen: Utc::now(),
+        }
+    }
+
+    fn run(a: Asset, f: Finding) -> Option<Match> {
+        let inv = Inventory {
+            organisation: Default::default(),
+            assets: vec![a],
+        };
+        match_findings(&inv, &[f]).into_iter().next()
+    }
+
+    const MFP_1518: &str = "SIMATIC S7-1500 CPU 1518-4 PN/DP MFP (6ES7518-4AX00-1AB0) >= V3.1.7";
+
+    #[test]
+    fn exact_order_number_and_version_range() {
+        let f = finding("CVE-2026-1001", "Siemens", &[MFP_1518]);
+        let m = run(
+            asset(
+                "Siemens",
+                "S7-1500 1518 MFP",
+                &["6ES7518-4AX00-1AB0"],
+                Some("3.1.7"),
+            ),
+            f.clone(),
+        )
+        .unwrap();
+        assert_eq!(
+            (m.confidence, m.version),
+            (Confidence::Exact, VersionStatus::Affected)
+        );
+        // Older firmware is outside ">= V3.1.7": dropped.
+        assert!(
+            run(
+                asset(
+                    "Siemens",
+                    "S7-1500 1518 MFP",
+                    &["6ES7518-4AX00-1AB0"],
+                    Some("3.1.5")
+                ),
+                f
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn different_order_number_is_a_different_variant() {
+        let f = finding("CVE-2026-1001", "Siemens", &[MFP_1518]);
+        assert!(
+            run(
+                asset(
+                    "Siemens",
+                    "SIMATIC S7-1500 CPU 1518-4 PN/DP MFP",
+                    &["6ES7518-4AX00-1AC0"],
+                    None
+                ),
+                f
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn likely_match_without_ids() {
+        let f = finding(
+            "CVE-2026-1001",
+            "Siemens",
+            &["SCALANCE XR552-12M (6GK5552-0AA00-2AR2)"],
+        );
+        let m = run(asset("Siemens", "SCALANCE XR552-12M", &[], None), f).unwrap();
+        assert_eq!(
+            (m.confidence, m.version),
+            (Confidence::Likely, VersionStatus::Unknown)
+        );
+    }
+
+    #[test]
+    fn generic_kev_name_matches_specific_asset() {
+        let f = finding("CVE-2026-1002", "Microsoft", &["Windows"]);
+        assert!(run(asset("Microsoft", "Windows Server 2022", &[], None), f).is_some());
+        let f = finding("CVE-2026-1003", "Microsoft", &["Exchange Server"]);
+        assert!(run(asset("Microsoft", "Windows Server 2022", &[], None), f).is_none());
+    }
+
+    #[test]
+    fn vendor_must_match() {
+        let f = finding("CVE-2026-1004", "Fortinet", &["FortiOS"]);
+        assert!(run(asset("Siemens", "FortiOS", &[], None), f).is_none());
+    }
+
+    #[test]
+    fn siemens_branch_ranges() {
+        let f = finding(
+            "CVE-2026-1005",
+            "Siemens",
+            &[
+                "SIMATIC WinCC OA V3.21 < V3.21.7",
+                "SIMATIC WinCC OA V3.20 < V3.20.17.1",
+                "SIMATIC WinCC OA V3.19 < V3.19.27",
+            ],
+        );
+        let a = |v| asset("Siemens", "SIMATIC WinCC OA", &[], Some(v));
+        assert_eq!(
+            run(a("3.20.10"), f.clone()).unwrap().version,
+            VersionStatus::Affected
+        );
+        assert!(
+            run(a("3.20.17.1"), f.clone()).is_none(),
+            "fixed in its branch"
+        );
+        assert!(
+            run(a("3.22.1"), f).is_none(),
+            "no listed branch covers 3.22"
+        );
+    }
+
+    #[test]
+    fn update_suffix() {
+        assert_eq!(
+            version_verdict(
+                "WinCC Panel Image Setup < V17 Update 9",
+                "WinCC Panel Image Setup",
+                "17 Update 4"
+            ),
+            Verdict::Affected
+        );
+        assert_eq!(
+            version_verdict(
+                "WinCC Panel Image Setup < V17 Update 9",
+                "WinCC Panel Image Setup",
+                "17 Update 9"
+            ),
+            Verdict::NotAffected
+        );
+    }
+
+    #[test]
+    fn cisco_explicit_versions() {
+        let f = finding(
+            "CVE-2026-1006",
+            "Cisco",
+            &[
+                "Cisco IOS XE Software 16.6.2",
+                "Cisco IOS XE Software 16.7.1",
+                "Cisco IOS XE Software 16.7.1a",
+            ],
+        );
+        let a = |v| asset("Cisco", "Cisco IOS XE Software", &[], Some(v));
+        assert_eq!(
+            run(a("16.7.1"), f.clone()).unwrap().version,
+            VersionStatus::Affected
+        );
+        assert!(run(a("17.9.4"), f.clone()).is_none(), "version not listed");
+        let nx = finding(
+            "CVE-2026-1007",
+            "Cisco",
+            &["Cisco NX-OS Software 10.6(3) when installed on Cisco Nexus 9000 Series Switches"],
+        );
+        let a = asset("Cisco", "Cisco NX-OS Software", &[], Some("10.6(3)"));
+        assert_eq!(run(a, nx).unwrap().version, VersionStatus::Affected);
+    }
+
+    #[test]
+    fn branch_lists() {
+        let n = "RUGGEDCOM APE1808 with Palo Alto Networks PAN-OS (10.2 All, 11.1 All, 11.2 All)";
+        assert_eq!(
+            version_verdict(n, "RUGGEDCOM APE1808", "11.1.4"),
+            Verdict::Affected
+        );
+        assert_eq!(
+            version_verdict(n, "RUGGEDCOM APE1808", "12.1.0"),
+            Verdict::NotAffected
+        );
+    }
+
+    #[test]
+    fn unknown_version_kept_for_unversioned_names() {
+        let f = finding(
+            "CVE-2026-1008",
+            "Cisco",
+            &["Cisco Secure Firewall Adaptive Security Appliance (ASA) Software"],
+        );
+        let m = run(
+            asset(
+                "Cisco",
+                "Secure Firewall Adaptive Security Appliance (ASA) Software",
+                &[],
+                Some("9.20.2"),
+            ),
+            f,
+        )
+        .unwrap();
+        assert_eq!(m.version, VersionStatus::Unknown);
+    }
+
+    #[test]
+    fn version_ordering() {
+        assert_eq!(cmp_versions("3.1.7", "3.1.10"), Ordering::Less);
+        assert_eq!(cmp_versions("V4.2", "4.2.0"), Ordering::Equal);
+        assert_eq!(cmp_versions("16.7.1a", "16.7.1"), Ordering::Greater);
+        assert_eq!(cmp_versions("17 Update 4", "17 Update 9"), Ordering::Less);
+        assert_eq!(cmp_versions("17", "17 Update 9"), Ordering::Less);
+        assert_eq!(cmp_versions("9.3(7)", "9.3(10)"), Ordering::Less);
+    }
+
+    #[test]
+    fn inventory_validation() {
+        let ok = r#"
+            [organisation]
+            name = "Demo"
+            [[asset]]
+            name = "PLC 1"
+            vendor = "Siemens"
+            product = "SIMATIC S7-1500"
+            ids = ["6ES7518-4AX00-1AB0"]
+            version = "3.1.7"
+        "#;
+        assert_eq!(Inventory::parse(ok).unwrap().assets.len(), 1);
+        assert!(
+            Inventory::parse(&format!(
+                "{ok}\n[[asset]]\nname = \"PLC 1\"\nvendor = \"X\"\nproduct = \"Y\""
+            ))
+            .is_err()
+        );
+        assert!(
+            Inventory::parse("[[asset]]\nname = \"a\"\nvendor = \"\"\nproduct = \"p\"").is_err()
+        );
+        assert!(
+            Inventory::parse("[[asset]]\nname = \"a\"\nvendor = \"v\"\nproduct = \"p\"\ntypo = 1")
+                .is_err()
+        );
+    }
+}

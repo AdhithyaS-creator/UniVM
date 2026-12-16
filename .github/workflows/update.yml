@@ -48,7 +48,7 @@ jobs:
           UNIVM_EMAIL_TO: ${{ secrets.UNIVM_EMAIL_TO }}
         run: |
           status=0
-          ./target/release/univm update --db univm.db --report-dir out --email --limit 15 2> run.log > changes.txt || status=$?
+          ./target/release/univm update --db univm.db --inventory inventory.example.toml --report-dir out --email --limit 15 2> run.log > changes.txt || status=$?
           cat run.log >&2; cat changes.txt
           {
             echo "### UniVM run"
@@ -75,7 +75,7 @@ jobs:
         run: |
           mkdir -p _site
           cp site/index.html _site/
-          ./target/release/univm export --db univm.db --out _site --site-url "https://adhithyas-creator.github.io/UniVM/"
+          ./target/release/univm export --db univm.db --out _site --inventory inventory.example.toml --site-url "https://adhithyas-creator.github.io/UniVM/"
 
       - name: Screenshot the dashboard (for the README)
         continue-on-error: true
