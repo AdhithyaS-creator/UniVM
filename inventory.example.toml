@@ -82,6 +82,21 @@ location = "Engineering office"
 criticality = "medium"
 
 [[asset]]
+name = "Edge gateway (remote site)"
+vendor = "Moxa"
+product = "UC-8200 Series"
+location = "Remote pumping site"
+criticality = "medium"
+
+[[asset]]
+name = "Serial device servers"
+vendor = "Moxa"
+product = "NPort 6100/6200 Series"
+version = "2.3"
+location = "Filtration building"
+criticality = "medium"
+
+[[asset]]
 name = "Energy monitoring"
 vendor = "Siemens"
 product = "SENTRON Powermanager V9"

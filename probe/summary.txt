@@ -1,7 +1,0 @@
-moxa-detail-1 200 text/html; charset=utf-8 101717 https://www.moxa.com/en/support/product-support/security-advisory/mpsa-262370-cve-2026-10831-improper-authorization-vulnerability-in-serial-device-servers
-moxa-detail-2 200 text/html; charset=utf-8 122635 https://www.moxa.com/en/support/product-support/security-advisory/mpsa-267410-cve-2026-46333-ssh-keysign-pwn-vulnerability-in-linux-kernel
-moxa-list 200 text/html; charset=utf-8 568638 https://www.moxa.com/en/support/product-support/security-advisory/security-advisories-all
-fortinet-rss 200 text/xml 50110 https://filestore.fortinet.com/fortiguard/rss/ir.xml
-fortinet-csaf-1 200 application/json 11162 https://filestore.fortinet.com/fortiguard/psirt/csaf_concurrent-execution-using-shared-resource-with-improper-synchronization-in-httpd_fg-ir-26-292.json
-schneider-changes 200 application/octet-stream 16735 https://www.se.com/.well-known/csaf/changes.csv
-schneider-doc 200 application/json 24368 https://www.se.com/.well-known/csaf/2026/sevd-2026-341-01.json
