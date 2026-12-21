@@ -163,8 +163,9 @@ Every scheduled run publishes to GitHub Pages:
 
 - **[Dashboard](https://adhithyas-creator.github.io/UniVM/)**: every finding, searchable and filterable by vendor, severity, source and exploited status, ranked exploited → severity → EPSS. Click a row for the fix, advisory link, score source and the sources that reported it. A single static page with no external scripts.
 - **[RSS feed](https://adhithyas-creator.github.io/UniVM/feed.xml)**: the 50 newest actionable findings, for any feed reader.
+- **[pulse.json](https://adhithyas-creator.github.io/UniVM/pulse.json)**: a 7 KB summary (headline counts, the 60 newest exploited or critical findings, new findings per day) for embedding. My [portfolio](https://adhithyas-creator.github.io) uses it for its live feed.
 
-`univm export --out site` writes the data behind both (`findings.json`, `feed.xml`). Feed text is untrusted, so the dashboard only inserts it as text (never HTML), creates only `https://` links, and sets a restrictive Content Security Policy; the RSS feed escapes everything as XML.
+`univm export --out site` writes the data behind them (`findings.json`, `feed.xml`, `pulse.json`). Feed text is untrusted, so the dashboard only inserts it as text (never HTML), creates only `https://` links, and sets a restrictive Content Security Policy; the RSS feed escapes everything as XML.
 
 ## Running on GitHub
 

@@ -5,6 +5,9 @@
 //! - `findings.json`: every finding in a compact form, for the dashboard
 //!   (`site/index.html`), which filters and sorts it in the browser.
 //! - `feed.xml`: RSS 2.0 feed of the most recent actionable findings.
+//! - `pulse.json`: a small summary (about 10 KB) for embedding elsewhere, such
+//!   as a portfolio page: headline counts, the newest exploited or critical
+//!   findings, and new findings per day.
 //!
 //! The dashboard and feed contain third-party text. The JSON is rendered by
 //! the dashboard with `textContent` (never as HTML); the RSS feed escapes all
@@ -160,6 +163,107 @@ pub fn site_data<'a>(
     }
 }
 
+/// Rows in `pulse.json`.
+pub const PULSE_ROWS: usize = 60;
+/// Days of history in `pulse.json`'s per-day counts.
+pub const PULSE_DAYS: i64 = 60;
+
+/// Compact summary for embedding. Field names are short on purpose: this file
+/// is fetched on every visit to pages that embed it.
+#[derive(Serialize)]
+pub struct Pulse {
+    pub generated_at: DateTime<Utc>,
+    pub total: usize,
+    pub actionable: usize,
+    pub exploited: usize,
+    pub sources: usize,
+    /// Newest exploited or critical findings, newest first.
+    pub latest: Vec<PulseRow>,
+    /// Findings published on each of the last `PULSE_DAYS` days, oldest first.
+    pub daily: Vec<u32>,
+}
+
+#[derive(Serialize)]
+pub struct PulseRow {
+    #[serde(rename = "c")]
+    pub cve: String,
+    #[serde(rename = "v")]
+    pub vendor: String,
+    #[serde(rename = "p")]
+    pub product: String,
+    /// First letter of the severity: C, H, M or L.
+    #[serde(rename = "s")]
+    pub severity: String,
+    #[serde(rename = "x")]
+    pub exploited: u8,
+    #[serde(rename = "e")]
+    pub epss: Option<f32>,
+    #[serde(rename = "k")]
+    pub cvss: Option<f32>,
+    #[serde(rename = "d")]
+    pub published: Option<String>,
+}
+
+pub fn pulse(findings: &[Finding], sources: usize, now: DateTime<Utc>) -> Pulse {
+    use crate::model::Severity;
+    let mut hot: Vec<&Finding> = findings
+        .iter()
+        .filter(|f| f.known_exploited || f.severity == Some(Severity::Critical))
+        .collect();
+    hot.sort_by(|a, b| {
+        b.published
+            .cmp(&a.published)
+            .then(b.known_exploited.cmp(&a.known_exploited))
+            .then(
+                b.cvss_score
+                    .unwrap_or(0.0)
+                    .total_cmp(&a.cvss_score.unwrap_or(0.0)),
+            )
+            .then(a.key.cmp(&b.key))
+    });
+    let today = now.date_naive();
+    let mut daily = vec![0u32; PULSE_DAYS as usize];
+    for f in findings {
+        if let Some(d) = f.published {
+            let age = (today - d).num_days();
+            if (0..PULSE_DAYS).contains(&age) {
+                daily[(PULSE_DAYS - 1 - age) as usize] += 1;
+            }
+        }
+    }
+    Pulse {
+        generated_at: now,
+        total: findings.len(),
+        actionable: findings.iter().filter(|f| f.is_actionable()).count(),
+        exploited: findings.iter().filter(|f| f.known_exploited).count(),
+        sources,
+        latest: hot
+            .into_iter()
+            .take(PULSE_ROWS)
+            .map(|f| PulseRow {
+                cve: f.key.clone(),
+                vendor: f.vendors.first().cloned().unwrap_or_default(),
+                product: first_line(&f.product, 60),
+                severity: f
+                    .severity
+                    .map(|s| {
+                        s.to_string()
+                            .chars()
+                            .take(1)
+                            .collect::<String>()
+                            .to_uppercase()
+                    })
+                    .unwrap_or_default(),
+                exploited: f.known_exploited as u8,
+                epss: f.epss.map(|e| (e * 10_000.0).round() / 10_000.0),
+                cvss: f.cvss_score.map(round1),
+                published: f.published.map(|d| d.to_string()),
+            })
+            .collect(),
+        daily,
+    }
+}
+
 fn round1(x: f32) -> f32 {
     (x * 10.0).round() / 10.0
 }
@@ -297,6 +401,31 @@ mod tests {
             advisory_ids: vec!["SSA-1".into()],
             first_seen: Utc.with_ymd_and_hms(2026, 1, day, 0, 0, 0).unwrap(),
         }
+    }
+
+    #[test]
+    fn pulse_is_small_newest_first_and_counts_days() {
+        use chrono::NaiveDate;
+        let now = Utc.with_ymd_and_hms(2026, 3, 1, 12, 0, 0).unwrap();
+        let mut a = finding("CVE-2026-0001", 1, Severity::Critical, false);
+        a.published = NaiveDate::from_ymd_opt(2026, 2, 27);
+        let mut b = finding("CVE-2026-0002", 1, Severity::High, true);
+        b.published = NaiveDate::from_ymd_opt(2026, 3, 1);
+        let mut c = finding("CVE-2026-0003", 1, Severity::High, false); // not hot
+        c.published = NaiveDate::from_ymd_opt(2026, 3, 1);
+        let mut old = finding("CVE-2020-0004", 1, Severity::Critical, false);
+        old.published = NaiveDate::from_ymd_opt(2020, 1, 1);
+        let p = pulse(&[a, b, c, old], 7, now);
+        let keys: Vec<&str> = p.latest.iter().map(|r| r.cve.as_str()).collect();
+        assert_eq!(keys, ["CVE-2026-0002", "CVE-2026-0001", "CVE-2020-0004"]);
+        assert_eq!(p.latest[0].severity, "H");
+        assert_eq!(p.latest[0].exploited, 1);
+        assert_eq!(p.daily.len(), PULSE_DAYS as usize);
+        assert_eq!(p.daily[59], 2); // today: b and c
+        assert_eq!(p.daily[57], 1); // two days ago: a
+        assert_eq!(p.daily.iter().sum::<u32>(), 3); // 2020 is out of range
+        let json = serde_json::to_string(&p).unwrap();
+        assert!(json.contains("\"c\":\"CVE-2026-0002\""));
     }
 
     #[test]

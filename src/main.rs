@@ -312,6 +312,8 @@ async fn main() -> Result<()> {
                 .as_ref()
                 .map(|inv| assets::match_findings(inv, &all))
                 .unwrap_or_default();
+            let pulse = univm::export::pulse(&all, names.len(), now);
+            std::fs::write(out.join("pulse.json"), serde_json::to_string(&pulse)?)?;
             let data = univm::export::site_data(
                 &all,
                 names,
