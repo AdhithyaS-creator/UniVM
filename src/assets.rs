@@ -632,6 +632,7 @@ mod tests {
             key: key.into(),
             vendors: vec![vendor.into()],
             product: affected.first().unwrap_or(&"").to_string(),
+            vendor_products: Default::default(),
             affected_products: affected.iter().map(|s| s.to_string()).collect(),
             title: "t".into(),
             description: "d".into(),

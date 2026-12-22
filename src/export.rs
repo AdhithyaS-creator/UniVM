@@ -267,7 +267,7 @@ fn pulse_row(f: &Finding, vendor: &str) -> PulseRow {
     PulseRow {
         cve: f.key.clone(),
         vendor: vendor.to_string(),
-        product: first_line(&f.product, 60),
+        product: first_line(f.product_of(vendor), 60),
         severity: f
             .severity
             .map(|s| {
@@ -406,6 +406,7 @@ mod tests {
             key: key.into(),
             vendors: vec!["Siemens".into()],
             product: "SIMATIC <S7> & \"friends\"".into(),
+            vendor_products: Default::default(),
             affected_products: vec![],
             title: "Title".into(),
             description: "d".into(),
@@ -439,6 +440,10 @@ mod tests {
         // b affects an IT vendor too; a is IT only.
         a.vendors = vec!["Mitel".into()];
         b.vendors = vec!["Cisco".into(), "Siemens".into()];
+        b.product = "IOS XE".into();
+        b.vendor_products = [("Cisco", "IOS XE"), ("Siemens", "SCALANCE")]
+            .map(|(v, p)| (v.to_string(), p.to_string()))
+            .into();
         let p = pulse(&[a, b, c, old], 7, now);
         let ot: Vec<(&str, &str)> = p
             .industrial
@@ -451,6 +456,12 @@ mod tests {
         );
         let keys: Vec<&str> = p.latest.iter().map(|r| r.cve.as_str()).collect();
         assert_eq!(keys, ["CVE-2026-0002", "CVE-2026-0001", "CVE-2020-0004"]);
+        // Each row names that vendor's own product.
+        assert_eq!(p.industrial[0].product, "SCALANCE");
+        assert_eq!(
+            (p.latest[0].vendor.as_str(), p.latest[0].product.as_str()),
+            ("Cisco", "IOS XE")
+        );
         assert_eq!(p.latest[0].severity, "H");
         assert_eq!(p.latest[0].exploited, 1);
         assert_eq!(p.daily.len(), PULSE_DAYS as usize);
