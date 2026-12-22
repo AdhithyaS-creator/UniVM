@@ -55,6 +55,9 @@ pub struct Finding {
     /// for a bug in a component both ship.
     pub vendors: Vec<String>,
     pub product: String,
+    /// What each vendor calls its own affected product. `product` is only one
+    /// of these when several vendors share a CVE.
+    pub vendor_products: BTreeMap<String, String>,
     pub affected_products: Vec<String>,
     pub title: String,
     pub description: String,
@@ -79,6 +82,15 @@ pub struct Finding {
 }
 
 impl Finding {
+    /// The product name to show next to `vendor`: never another vendor's.
+    pub fn product_of(&self, vendor: &str) -> &str {
+        match self.vendor_products.get(vendor) {
+            Some(p) => p,
+            None if self.vendors.len() < 2 => &self.product,
+            None => "",
+        }
+    }
+
     pub fn has_vendor(&self, vendor: &str) -> bool {
         self.vendors.iter().any(|v| v.eq_ignore_ascii_case(vendor))
     }
@@ -124,6 +136,16 @@ pub fn merge(records: Vec<Stored>, enrichment: &HashMap<String, Enrichment>) -> 
                 .find(|p| !p.is_empty())
                 .unwrap_or("(not listed)")
                 .to_string();
+
+            let mut vendor_products = BTreeMap::new();
+            for r in &group {
+                let p = r.advisory.product.trim();
+                if !p.is_empty() && vendors.contains(&r.advisory.vendor) {
+                    vendor_products
+                        .entry(r.advisory.vendor.clone())
+                        .or_insert_with(|| p.to_string());
+                }
+            }
 
             // Scores reported by sources win; enrichment only fills gaps.
             let scored = group
@@ -187,6 +209,7 @@ pub fn merge(records: Vec<Stored>, enrichment: &HashMap<String, Enrichment>) -> 
                 key,
                 vendors: vendors.into_iter().collect(),
                 product,
+                vendor_products,
                 affected_products: affected.into_iter().collect(),
                 title: primary.title.clone(),
                 description: primary.description.clone(),
@@ -355,6 +378,8 @@ mod tests {
         );
         assert!(f.has_vendor("siemens"));
         assert_eq!(f.product, "siemens product", "first non-empty product");
+        assert_eq!(f.product_of("Siemens"), "siemens product");
+        assert_eq!(f.product_of("Cisco"), "", "never another vendor's product");
         assert_eq!(f.advisory_ids, vec!["SSA-1", "cisco-sa-nginx"]);
     }
 

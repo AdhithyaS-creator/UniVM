@@ -253,6 +253,7 @@ mod tests {
             key: key.into(),
             vendors: vec!["Cisco".into()],
             product: "Cisco IOS XE".into(),
+            vendor_products: Default::default(),
             affected_products: vec![],
             title: "t".into(),
             description: "d".into(),

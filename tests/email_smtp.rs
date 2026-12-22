@@ -19,6 +19,7 @@ async fn digest_is_delivered_over_smtp() {
         key: "CVE-2026-12345".into(),
         vendors: vec!["Siemens".into()],
         product: "SIMATIC S7-1500".into(),
+        vendor_products: Default::default(),
         affected_products: vec![],
         title: "t".into(),
         description: "d".into(),
