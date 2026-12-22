@@ -165,6 +165,11 @@ pub fn site_data<'a>(
 
 /// Rows in `pulse.json`.
 pub const PULSE_ROWS: usize = 60;
+/// Rows in `pulse.json`'s industrial list.
+pub const PULSE_INDUSTRIAL_ROWS: usize = 10;
+/// Industrial vendors UniVM reads directly. IT findings outnumber theirs, so
+/// without their own list they rarely make the newest `PULSE_ROWS`.
+const INDUSTRIAL_VENDORS: [&str; 3] = ["Siemens", "Schneider Electric", "Moxa"];
 /// Days of history in `pulse.json`'s per-day counts.
 pub const PULSE_DAYS: i64 = 60;
 
@@ -179,6 +184,9 @@ pub struct Pulse {
     pub sources: usize,
     /// Newest exploited or critical findings, newest first.
     pub latest: Vec<PulseRow>,
+    /// The same, but only scored findings from `INDUSTRIAL_VENDORS`. Rows can
+    /// also appear in `latest`.
+    pub industrial: Vec<PulseRow>,
     /// Findings published on each of the last `PULSE_DAYS` days, oldest first.
     pub daily: Vec<u32>,
 }
@@ -238,29 +246,42 @@ pub fn pulse(findings: &[Finding], sources: usize, now: DateTime<Utc>) -> Pulse 
         exploited: findings.iter().filter(|f| f.known_exploited).count(),
         sources,
         latest: hot
-            .into_iter()
+            .iter()
             .take(PULSE_ROWS)
-            .map(|f| PulseRow {
-                cve: f.key.clone(),
-                vendor: f.vendors.first().cloned().unwrap_or_default(),
-                product: first_line(&f.product, 60),
-                severity: f
-                    .severity
-                    .map(|s| {
-                        s.to_string()
-                            .chars()
-                            .take(1)
-                            .collect::<String>()
-                            .to_uppercase()
-                    })
-                    .unwrap_or_default(),
-                exploited: f.known_exploited as u8,
-                epss: f.epss.map(|e| (e * 10_000.0).round() / 10_000.0),
-                cvss: f.cvss_score.map(round1),
-                published: f.published.map(|d| d.to_string()),
+            .map(|f| pulse_row(f, f.vendors.first().map_or("", String::as_str)))
+            .collect(),
+        industrial: hot
+            .iter()
+            .filter(|f| f.severity.is_some())
+            .filter_map(|f| {
+                let vendor = INDUSTRIAL_VENDORS.into_iter().find(|v| f.has_vendor(v))?;
+                Some(pulse_row(f, vendor))
             })
+            .take(PULSE_INDUSTRIAL_ROWS)
             .collect(),
         daily,
+    }
+}
+
+fn pulse_row(f: &Finding, vendor: &str) -> PulseRow {
+    PulseRow {
+        cve: f.key.clone(),
+        vendor: vendor.to_string(),
+        product: first_line(&f.product, 60),
+        severity: f
+            .severity
+            .map(|s| {
+                s.to_string()
+                    .chars()
+                    .take(1)
+                    .collect::<String>()
+                    .to_uppercase()
+            })
+            .unwrap_or_default(),
+        exploited: f.known_exploited as u8,
+        epss: f.epss.map(|e| (e * 10_000.0).round() / 10_000.0),
+        cvss: f.cvss_score.map(round1),
+        published: f.published.map(|d| d.to_string()),
     }
 }
 
@@ -415,7 +436,19 @@ mod tests {
         c.published = NaiveDate::from_ymd_opt(2026, 3, 1);
         let mut old = finding("CVE-2020-0004", 1, Severity::Critical, false);
         old.published = NaiveDate::from_ymd_opt(2020, 1, 1);
+        // b affects an IT vendor too; a is IT only.
+        a.vendors = vec!["Mitel".into()];
+        b.vendors = vec!["Cisco".into(), "Siemens".into()];
         let p = pulse(&[a, b, c, old], 7, now);
+        let ot: Vec<(&str, &str)> = p
+            .industrial
+            .iter()
+            .map(|r| (r.cve.as_str(), r.vendor.as_str()))
+            .collect();
+        assert_eq!(
+            ot,
+            [("CVE-2026-0002", "Siemens"), ("CVE-2020-0004", "Siemens")]
+        );
         let keys: Vec<&str> = p.latest.iter().map(|r| r.cve.as_str()).collect();
         assert_eq!(keys, ["CVE-2026-0002", "CVE-2026-0001", "CVE-2020-0004"]);
         assert_eq!(p.latest[0].severity, "H");
