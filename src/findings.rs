@@ -100,6 +100,32 @@ impl Finding {
     }
 }
 
+/// The product as shown to people. When everything affected is software running
+/// on one device ("Fortinet FortiOS installed on RUGGEDCOM APE1808"), name the
+/// device first: a bare "FortiOS" from Siemens looks like a mistake.
+/// "X when installed on Y" is Cisco listing its own software; that stays as is.
+fn product_label(a: &Advisory) -> String {
+    let product = a.product.trim();
+    let hosts: Option<BTreeSet<&str>> = a
+        .affected_products
+        .iter()
+        .map(|n| {
+            let (software, host) = n.split_once(" installed on ")?;
+            (!software.ends_with(" when")).then_some(host.trim())
+        })
+        .collect();
+    match hosts.as_ref().and_then(|h| h.first()) {
+        Some(host)
+            if hosts.as_ref().is_some_and(|h| h.len() == 1)
+                && !product.is_empty()
+                && !product.contains(" installed on ") =>
+        {
+            format!("{host} ({product})")
+        }
+        _ => product.to_string(),
+    }
+}
+
 fn key_of(a: &Advisory) -> String {
     a.cves
         .first()
@@ -132,18 +158,17 @@ pub fn merge(records: Vec<Stored>, enrichment: &HashMap<String, Enrichment>) -> 
                 .collect();
             let product = group
                 .iter()
-                .map(|r| r.advisory.product.trim())
+                .map(|r| product_label(&r.advisory))
                 .find(|p| !p.is_empty())
-                .unwrap_or("(not listed)")
-                .to_string();
+                .unwrap_or_else(|| "(not listed)".into());
 
             let mut vendor_products = BTreeMap::new();
             for r in &group {
-                let p = r.advisory.product.trim();
+                let p = product_label(&r.advisory);
                 if !p.is_empty() && vendors.contains(&r.advisory.vendor) {
                     vendor_products
                         .entry(r.advisory.vendor.clone())
-                        .or_insert_with(|| p.to_string());
+                        .or_insert(p);
                 }
             }
 
@@ -380,6 +405,24 @@ mod tests {
         assert_eq!(f.product, "siemens product", "first non-empty product");
         assert_eq!(f.product_of("Siemens"), "siemens product");
         assert_eq!(f.product_of("Cisco"), "", "never another vendor's product");
+
+        // Software on another vendor's device is labelled with the device.
+        let mut a = rec("siemens", "SSA-2/CVE-2026-6", Some("CVE-2026-6")).advisory;
+        a.vendor = "Siemens".into();
+        a.product = "Fortinet FortiOS".into();
+        let on_ape = "Fortinet FortiOS installed on RUGGEDCOM APE1808".to_string();
+        a.affected_products = vec![on_ape.clone()];
+        assert_eq!(product_label(&a), "RUGGEDCOM APE1808 (Fortinet FortiOS)");
+        a.affected_products = vec![on_ape, "SCALANCE X".into()];
+        assert_eq!(
+            product_label(&a),
+            "Fortinet FortiOS",
+            "not only that device"
+        );
+        a.affected_products = vec!["NX-OS 9.3 when installed on Nexus 9000".into()];
+        assert_eq!(product_label(&a), "Fortinet FortiOS", "Cisco's own wording");
+        a.affected_products = vec![];
+        assert_eq!(product_label(&a), "Fortinet FortiOS");
         assert_eq!(f.advisory_ids, vec!["SSA-1", "cisco-sa-nginx"]);
     }
 
