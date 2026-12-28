@@ -55,10 +55,11 @@ fn retryable_status(s: StatusCode) -> bool {
     matches!(s.as_u16(), 429 | 500 | 502 | 503 | 504)
 }
 
-/// Wait before retry number `attempt` (1-based): Retry-After if given,
-/// else exponential backoff with up to 50% jitter.
+/// Wait before retry number `attempt` (1-based): Retry-After if given and
+/// not zero, else exponential backoff with up to 50% jitter. Servers send
+/// zero during outages; obeying it would use up every attempt at once.
 fn delay(attempt: u32, retry_after: Option<Duration>) -> Duration {
-    if let Some(ra) = retry_after {
+    if let Some(ra) = retry_after.filter(|ra| !ra.is_zero()) {
         return ra.min(MAX_RETRY_AFTER);
     }
     let exp = BASE_DELAY
@@ -191,8 +192,8 @@ mod tests {
     #[tokio::test]
     async fn retries_rate_limit_then_succeeds() {
         let (url, count) = server(vec![
-            resp("429 Too Many Requests", "Retry-After: 0\r\n", ""),
-            resp("503 Service Unavailable", "Retry-After: 0\r\n", ""),
+            resp("429 Too Many Requests", "Retry-After: 1\r\n", ""),
+            resp("503 Service Unavailable", "Retry-After: 1\r\n", ""),
             resp("200 OK", "", "hello"),
         ])
         .await;
@@ -205,7 +206,7 @@ mod tests {
     async fn gives_up_after_max_attempts() {
         let (url, count) = server(vec![resp(
             "503 Service Unavailable",
-            "Retry-After: 0\r\n",
+            "Retry-After: 1\r\n",
             "",
         )])
         .await;
@@ -271,5 +272,7 @@ mod tests {
             Duration::from_secs(7)
         );
         assert_eq!(delay(1, Some(Duration::from_secs(3600))), MAX_RETRY_AFTER);
+        // "Retry-After: 0" must not burn every attempt within milliseconds.
+        assert!(delay(1, Some(Duration::ZERO)) >= Duration::from_secs(1));
     }
 }
