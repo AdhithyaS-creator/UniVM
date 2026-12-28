@@ -5,3 +5,6 @@
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Real asset inventory (the example file is tracked)
+inventory.toml
