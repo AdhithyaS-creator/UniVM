@@ -9,9 +9,10 @@
 //! acceptance ends on its own without anything having to update the database.
 
 use crate::findings::{ChangeKind, Finding};
+use crate::model::Severity;
 use anyhow::{Result, bail};
 use chrono::{DateTime, NaiveDate, Utc};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -50,6 +51,22 @@ impl fmt::Display for Status {
     }
 }
 
+/// The facts about a finding that can end an acceptance.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Risk {
+    pub exploited: bool,
+    pub critical: bool,
+}
+
+impl Risk {
+    pub fn of(f: &Finding) -> Self {
+        Self {
+            exploited: f.known_exploited,
+            critical: f.severity == Some(Severity::Critical),
+        }
+    }
+}
+
 /// A recorded decision. `Open` is never stored: it means there is none.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Decision {
@@ -60,6 +77,9 @@ pub struct Decision {
     /// Whether the finding was already known-exploited when this was decided.
     /// Tells "accepted despite exploitation" from "exploited since".
     pub exploited_when_set: bool,
+    /// The same for Critical severity. `None` for decisions made before UniVM
+    /// recorded it.
+    pub critical_when_set: Option<bool>,
     pub decided_at: DateTime<Utc>,
 }
 
@@ -70,6 +90,10 @@ pub enum Standing {
     Expired,
     /// Accepted, then became known-exploited.
     NowExploited,
+    /// Accepted, then its severity rose to Critical.
+    NowCritical,
+    /// Critical now, and accepted before UniVM recorded whether it was then.
+    MaybeNowCritical,
 }
 
 /// Decisions by finding key.
@@ -81,7 +105,7 @@ impl Decision {
         status: Status,
         reason: Option<&str>,
         expires: Option<NaiveDate>,
-        known_exploited: bool,
+        risk: Risk,
         now: DateTime<Utc>,
     ) -> Result<Self> {
         // Collapse whitespace so a blank reason counts as missing.
@@ -104,19 +128,24 @@ impl Decision {
             status,
             reason,
             expires,
-            exploited_when_set: known_exploited,
+            exploited_when_set: risk.exploited,
+            critical_when_set: Some(risk.critical),
             decided_at: now,
         })
     }
 
     /// Only an acceptance can end by itself; other decisions hold until changed.
-    pub fn standing(&self, known_exploited: bool, today: NaiveDate) -> Standing {
+    pub fn standing(&self, risk: Risk, today: NaiveDate) -> Standing {
         if self.status != Status::Accepted {
             Standing::Holds
-        } else if known_exploited && !self.exploited_when_set {
+        } else if risk.exploited && !self.exploited_when_set {
             Standing::NowExploited
+        } else if risk.critical && self.critical_when_set == Some(false) {
+            Standing::NowCritical
         } else if self.expires.is_none_or(|d| today > d) {
             Standing::Expired
+        } else if risk.critical && self.critical_when_set.is_none() {
+            Standing::MaybeNowCritical
         } else {
             Standing::Holds
         }
@@ -126,7 +155,7 @@ impl Decision {
 /// The status of a finding: its decision if that still holds, else open.
 pub fn status_of(decisions: &Decisions, f: &Finding, today: NaiveDate) -> Status {
     match decisions.get(&f.key) {
-        Some(d) if d.standing(f.known_exploited, today) == Standing::Holds => d.status,
+        Some(d) if d.standing(Risk::of(f), today) == Standing::Holds => d.status,
         _ => Status::Open,
     }
 }
@@ -144,50 +173,93 @@ pub fn alerts<'a>(
         .collect()
 }
 
-/// Findings with an acceptance that exploitation would end. An update must
-/// report these if they turn exploited, even when the news comes from a source
-/// whose first import is otherwise a silent baseline.
-pub fn ends_if_exploited(
-    decisions: &Decisions,
-    findings: &[Finding],
-    today: NaiveDate,
-) -> HashSet<String> {
-    findings
+/// What each accepted finding looked like before an update. The update must
+/// report the changes that end an acceptance even where it would normally stay
+/// silent: news from a source whose first import is a baseline, or a first
+/// severity.
+pub struct Watched(HashMap<String, (bool, Option<Severity>)>);
+
+impl Watched {
+    pub fn new(decisions: &Decisions, findings: &[Finding], today: NaiveDate) -> Self {
+        Self(
+            findings
+                .iter()
+                .filter(|f| status_of(decisions, f, today) == Status::Accepted)
+                .map(|f| (f.key.clone(), (f.known_exploited, f.severity)))
+                .collect(),
+        )
+    }
+
+    /// Adjust the "before" snapshot so that comparing it with `after` shows
+    /// those changes.
+    pub fn restore(&self, before: &mut [Finding], after: &[Finding]) {
+        if self.0.is_empty() {
+            return;
+        }
+        let after: HashMap<&str, &Finding> = after.iter().map(|f| (f.key.as_str(), f)).collect();
+        for f in before {
+            let Some(&(exploited, severity)) = self.0.get(&f.key) else {
+                continue;
+            };
+            f.known_exploited = exploited;
+            let now_critical = after
+                .get(f.key.as_str())
+                .is_some_and(|a| Risk::of(a).critical);
+            if now_critical && severity != Some(Severity::Critical) {
+                // A finding without a severity can't count as raised, so
+                // start it at the bottom of the scale.
+                f.severity = severity.or(Some(Severity::None));
+            }
+        }
+    }
+}
+
+/// Acceptances that ended without a change that alerts, as terminal messages:
+/// expired ones, oldest first, then those to confirm after an upgrade.
+pub fn reminders(decisions: &Decisions, findings: &[Finding], today: NaiveDate) -> Vec<String> {
+    let mut expired: Vec<(NaiveDate, &str)> = Vec::new();
+    let mut confirm: Vec<&str> = Vec::new();
+    for f in findings {
+        let Some(d) = decisions.get(&f.key) else {
+            continue;
+        };
+        match (d.standing(Risk::of(f), today), d.expires) {
+            (Standing::Expired, Some(last_day)) => expired.push((last_day, &f.key)),
+            (Standing::MaybeNowCritical, _) => confirm.push(&f.key),
+            _ => {}
+        }
+    }
+    expired.sort();
+    confirm.sort();
+    let expired = expired
         .iter()
-        .filter(|f| !f.known_exploited && status_of(decisions, f, today) == Status::Accepted)
-        .map(|f| f.key.clone())
+        .map(|(last_day, key)| (key, format!("expired after {last_day}")));
+    let confirm = confirm
+        .iter()
+        .map(|key| (key, "may predate its Critical severity".to_string()));
+    expired
+        .chain(confirm)
+        .map(|(key, why)| {
+            format!("acceptance of {key} {why}; decide again with `univm triage {key}`")
+        })
         .collect()
 }
 
-/// Findings whose acceptance has run out, with its last day, oldest first.
-pub fn expired<'a>(
-    decisions: &Decisions,
-    findings: &'a [Finding],
-    today: NaiveDate,
-) -> Vec<(&'a str, NaiveDate)> {
-    let mut out: Vec<(&str, NaiveDate)> = findings
-        .iter()
-        .filter_map(|f| {
-            let d = decisions.get(&f.key)?;
-            (d.standing(f.known_exploited, today) == Standing::Expired)
-                .then_some((f.key.as_str(), d.expires?))
-        })
-        .collect();
-    out.sort_by_key(|(key, date)| (*date, *key));
-    out
-}
-
 /// The status of a finding in words, for `univm triage`.
-pub fn describe(decision: Option<&Decision>, known_exploited: bool, today: NaiveDate) -> String {
+pub fn describe(decision: Option<&Decision>, risk: Risk, today: NaiveDate) -> String {
     let Some(d) = decision else {
         return "Status: open (no decision)".into();
     };
     let until = d.expires.map(|e| e.to_string()).unwrap_or_default();
-    let mut out = match d.standing(known_exploited, today) {
+    let mut out = match d.standing(risk, today) {
         Standing::Holds if d.expires.is_some() => format!("Status: {} until {until}", d.status),
         Standing::Holds => format!("Status: {}", d.status),
         Standing::Expired => format!("Status: open (acceptance expired after {until})"),
         Standing::NowExploited => "Status: open (known-exploited since it was accepted)".into(),
+        Standing::NowCritical => "Status: open (rose to Critical since it was accepted)".into(),
+        Standing::MaybeNowCritical => {
+            "Status: open (Critical now, and may not have been when it was accepted)".into()
+        }
     };
     if let Some(r) = &d.reason {
         out.push_str(&format!("\nReason: {r}"));
@@ -239,12 +311,31 @@ mod tests {
         .remove(0)
     }
 
+    const EXPLOITED: Risk = Risk {
+        exploited: true,
+        critical: false,
+    };
+    const CRITICAL: Risk = Risk {
+        exploited: false,
+        critical: true,
+    };
+
     fn accepted(until: u32, exploited: bool) -> Decision {
+        accepted_at(
+            until,
+            Risk {
+                exploited,
+                critical: false,
+            },
+        )
+    }
+
+    fn accepted_at(until: u32, risk: Risk) -> Decision {
         Decision::new(
             Status::Accepted,
             Some("isolated"),
             Some(day(until)),
-            exploited,
+            risk,
             at(1),
         )
         .unwrap()
@@ -265,7 +356,7 @@ mod tests {
     #[test]
     fn accepted_needs_a_reason_and_a_future_date() {
         let new = |status, reason, until: Option<u32>| {
-            Decision::new(status, reason, until.map(day), false, at(5))
+            Decision::new(status, reason, until.map(day), Risk::default(), at(5))
         };
         assert!(new(Status::Accepted, Some("why"), Some(6)).is_ok());
         assert!(new(Status::Accepted, None, Some(6)).is_err());
@@ -283,13 +374,12 @@ mod tests {
         let f = finding("CVE-2026-1", Severity::High, false);
         let d = decided("CVE-2026-1", accepted(10, false));
         assert_eq!(status_of(&d, &f, day(10)), Status::Accepted);
-        assert!(expired(&d, std::slice::from_ref(&f), day(10)).is_empty());
+        assert!(reminders(&d, std::slice::from_ref(&f), day(10)).is_empty());
 
         assert_eq!(status_of(&d, &f, day(11)), Status::Open);
-        assert_eq!(
-            expired(&d, std::slice::from_ref(&f), day(11)),
-            vec![("CVE-2026-1", day(10))]
-        );
+        let r = reminders(&d, std::slice::from_ref(&f), day(11));
+        assert_eq!(r.len(), 1);
+        assert!(r[0].starts_with("acceptance of CVE-2026-1 expired after 2026-03-10"));
     }
 
     #[test]
@@ -297,7 +387,6 @@ mod tests {
         let before = vec![finding("CVE-2026-1", Severity::High, false)];
         let after = vec![finding("CVE-2026-1", Severity::High, true)];
         let d = decided("CVE-2026-1", accepted(20, false));
-        assert!(ends_if_exploited(&d, &before, day(2)).contains("CVE-2026-1"));
 
         let ch = changes(&before, &after);
         let a = alerts(&ch, &d, day(2));
@@ -307,17 +396,96 @@ mod tests {
         // Accepting it again, knowing it is exploited, holds until it expires.
         let d = decided("CVE-2026-1", accepted(20, true));
         assert_eq!(status_of(&d, &after[0], day(20)), Status::Accepted);
-        assert!(ends_if_exploited(&d, &after, day(2)).is_empty());
         assert_eq!(status_of(&d, &after[0], day(21)), Status::Open);
     }
 
     #[test]
-    fn raised_severity_alone_does_not_end_an_acceptance() {
+    fn accepted_finding_reopens_when_it_rises_to_critical() {
         let before = vec![finding("CVE-2026-1", Severity::High, false)];
         let after = vec![finding("CVE-2026-1", Severity::Critical, false)];
+        let d = decided("CVE-2026-1", accepted(20, false));
+        assert_eq!(status_of(&d, &before[0], day(2)), Status::Accepted);
+        assert_eq!(status_of(&d, &after[0], day(2)), Status::Open);
+        let ch = changes(&before, &after);
+        let a = alerts(&ch, &d, day(2));
+        assert_eq!(a.len(), 1);
+        assert_eq!(a[0].0, ChangeKind::SeverityRaised);
+        assert!(
+            reminders(&d, &after, day(2)).is_empty(),
+            "the alert is enough"
+        );
+
+        // Accepting it again, knowing it is Critical, holds until it expires.
+        let d = decided("CVE-2026-1", accepted_at(20, CRITICAL));
+        assert_eq!(status_of(&d, &after[0], day(20)), Status::Accepted);
+        assert_eq!(status_of(&d, &after[0], day(21)), Status::Open);
+    }
+
+    #[test]
+    fn a_rise_below_critical_does_not_end_an_acceptance() {
+        let before = vec![finding("CVE-2026-1", Severity::Medium, false)];
+        let after = vec![finding("CVE-2026-1", Severity::High, false)];
         let ch = changes(&before, &after);
         assert_eq!(ch.len(), 1);
         assert!(alerts(&ch, &decided("CVE-2026-1", accepted(20, false)), day(2)).is_empty());
+    }
+
+    #[test]
+    fn decisions_from_before_the_upgrade_reopen_once_if_critical() {
+        let old = Decision {
+            critical_when_set: None,
+            ..accepted(20, false)
+        };
+        let d = decided("CVE-2026-1", old);
+        let high = [finding("CVE-2026-1", Severity::High, false)];
+        assert_eq!(status_of(&d, &high[0], day(2)), Status::Accepted);
+        assert!(reminders(&d, &high, day(2)).is_empty());
+
+        let critical = [finding("CVE-2026-1", Severity::Critical, false)];
+        assert_eq!(status_of(&d, &critical[0], day(2)), Status::Open);
+        let r = reminders(&d, &critical, day(2));
+        assert_eq!(r.len(), 1);
+        assert!(r[0].contains("CVE-2026-1 may predate its Critical severity"));
+    }
+
+    #[test]
+    fn watched_findings_alert_where_others_stay_silent() {
+        let unscored = Finding {
+            severity: None,
+            ..finding("CVE-2026-1", Severity::Low, false)
+        };
+        let high = finding("CVE-2026-1", Severity::High, false);
+        let critical = finding("CVE-2026-1", Severity::Critical, false);
+        let exploited = finding("CVE-2026-1", Severity::High, true);
+        let d = decided("CVE-2026-1", accepted(20, false));
+
+        // (at the start, after the baseline import, at the end)
+        let kinds = |d: &Decisions, start: &Finding, before: &Finding, after: &Finding| {
+            let watched = Watched::new(d, std::slice::from_ref(start), day(2));
+            let mut before = vec![before.clone()];
+            let after = vec![after.clone()];
+            watched.restore(&mut before, &after);
+            changes(&before, &after)
+                .iter()
+                .map(|(k, _)| *k)
+                .collect::<Vec<_>>()
+        };
+        let raised = [ChangeKind::SeverityRaised];
+        assert_eq!(kinds(&d, &unscored, &unscored, &critical), raised);
+        assert_eq!(kinds(&d, &high, &critical, &critical), raised);
+        assert_eq!(
+            kinds(&d, &high, &exploited, &exploited),
+            [ChangeKind::NowExploited]
+        );
+        // A first severity below Critical ends nothing, so it isn't a change.
+        assert!(kinds(&d, &unscored, &unscored, &high).is_empty());
+        // Without a decision, all of it stays part of the baseline.
+        let none = Decisions::new();
+        assert!(kinds(&none, &unscored, &unscored, &critical).is_empty());
+        assert!(kinds(&none, &high, &critical, &critical).is_empty());
+        // Accepted as Critical: nothing new.
+        let d = decided("CVE-2026-1", accepted_at(20, CRITICAL));
+        assert!(kinds(&d, &critical, &critical, &critical).is_empty());
     }
 
     #[test]
@@ -327,7 +495,7 @@ mod tests {
         let ch = changes(&before, &after);
         assert_eq!(alerts(&ch, &Decisions::new(), day(2)).len(), 1);
         for s in [Status::Patched, Status::NotAffected] {
-            let d = Decision::new(s, None, None, false, at(1)).unwrap();
+            let d = Decision::new(s, None, None, Risk::default(), at(1)).unwrap();
             assert!(alerts(&ch, &decided("CVE-2026-1", d), day(28)).is_empty());
         }
     }
@@ -335,31 +503,43 @@ mod tests {
     #[test]
     fn digest_has_no_trace_of_a_reopened_acceptance() {
         let before = vec![finding("CVE-2026-1", Severity::High, false)];
-        let after = vec![finding("CVE-2026-1", Severity::High, true)];
-        let digest = |d: &Decisions| {
-            let ch = alerts(&changes(&before, &after), d, day(2));
-            let digest = Digest {
-                date: day(2),
-                changes: &ch,
-                total_findings: 1,
-                assets: None,
+        for after in [
+            vec![finding("CVE-2026-1", Severity::High, true)],
+            vec![finding("CVE-2026-1", Severity::Critical, false)],
+        ] {
+            let digest = |d: &Decisions| {
+                let ch = alerts(&changes(&before, &after), d, day(2));
+                assert_eq!(ch.len(), 1);
+                let digest = Digest {
+                    date: day(2),
+                    changes: &ch,
+                    total_findings: 1,
+                    assets: None,
+                };
+                (digest.title(), digest.markdown(), digest.plain_text())
             };
-            (digest.title(), digest.markdown(), digest.plain_text())
-        };
-        assert_eq!(
-            digest(&decided("CVE-2026-1", accepted(20, false))),
-            digest(&Decisions::new()),
-            "the same alert as for a finding that was never triaged"
-        );
+            assert_eq!(
+                digest(&decided("CVE-2026-1", accepted(20, false))),
+                digest(&Decisions::new()),
+                "the same alert as for a finding that was never triaged"
+            );
+        }
     }
 
     #[test]
     fn describes_each_state() {
-        assert_eq!(describe(None, false, day(1)), "Status: open (no decision)");
+        assert_eq!(
+            describe(None, Risk::default(), day(1)),
+            "Status: open (no decision)"
+        );
         let d = accepted(10, false);
-        let text = |exploited, on| describe(Some(&d), exploited, day(on));
-        assert!(text(false, 2).starts_with("Status: accepted until 2026-03-10\nReason: isolated"));
-        assert!(text(false, 11).contains("expired after 2026-03-10"));
-        assert!(text(true, 2).contains("known-exploited since"));
+        let text = |risk, on| describe(Some(&d), risk, day(on));
+        assert!(
+            text(Risk::default(), 2)
+                .starts_with("Status: accepted until 2026-03-10\nReason: isolated")
+        );
+        assert!(text(Risk::default(), 11).contains("expired after 2026-03-10"));
+        assert!(text(EXPLOITED, 2).contains("known-exploited since"));
+        assert!(text(CRITICAL, 2).contains("rose to Critical since"));
     }
 }

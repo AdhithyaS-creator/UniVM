@@ -13,9 +13,10 @@
 //! the dashboard with `textContent` (never as HTML); the RSS feed escapes all
 //! text as XML.
 
-use crate::assets::{Confidence, Inventory, Match, VersionStatus};
+use crate::assets::{self, Confidence, Inventory, Match, VersionStatus};
 use crate::enrich::is_cve_id;
 use crate::findings::Finding;
+use crate::priority::{Criticality, Level};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 
@@ -47,11 +48,13 @@ pub struct AssetSummary {
     pub product: String,
     pub version: Option<String>,
     pub location: Option<String>,
-    pub criticality: Option<String>,
+    pub criticality: Option<Criticality>,
     /// Findings matched to this asset, and how many need attention / are exploited.
     pub findings: usize,
     pub actionable: usize,
     pub exploited: usize,
+    /// All matched findings by priority, most urgent level first.
+    pub levels: Vec<(Level, usize)>,
 }
 
 /// One asset a finding affects.
@@ -61,6 +64,8 @@ pub struct AssetHit {
     pub confidence: Confidence,
     pub version: VersionStatus,
     pub product: String,
+    pub level: Level,
+    pub reason: String,
 }
 
 /// One finding, trimmed to what the dashboard shows.
@@ -91,16 +96,21 @@ pub fn site_data<'a>(
     inventory: Option<(&Inventory, &[Match])>,
     now: DateTime<Utc>,
 ) -> SiteData<'a> {
+    let by_finding = inventory
+        .map(|(_, ms)| assets::by_finding(ms))
+        .unwrap_or_default();
     let hits_for = |key: &str| -> Vec<AssetHit> {
-        inventory
-            .map(|(_, ms)| {
+        by_finding
+            .get(key)
+            .map(|ms| {
                 ms.iter()
-                    .filter(|m| m.finding == key)
                     .map(|m| AssetHit {
                         name: m.asset.clone(),
                         confidence: m.confidence,
                         version: m.version,
                         product: m.product.clone(),
+                        level: m.level,
+                        reason: m.reason.clone(),
                     })
                     .collect()
             })
@@ -123,10 +133,16 @@ pub fn site_data<'a>(
                     product: a.product.clone(),
                     version: a.version.clone(),
                     location: a.location.clone(),
-                    criticality: a.criticality.clone(),
+                    criticality: a.criticality,
                     findings: mine.len(),
                     actionable: mine.iter().filter(|f| f.is_actionable()).count(),
                     exploited: mine.iter().filter(|f| f.known_exploited).count(),
+                    levels: Level::ALL
+                        .map(|level| {
+                            let on_asset = ms.iter().filter(|m| m.asset == a.name);
+                            (level, on_asset.filter(|m| m.level == level).count())
+                        })
+                        .to_vec(),
                 }
             })
             .collect(),
@@ -531,6 +547,8 @@ mod tests {
             confidence: Confidence::Likely,
             version: VersionStatus::Unknown,
             product: "SIMATIC S7".into(),
+            level: Level::Soon,
+            reason: "exploited".into(),
         }];
         let d = site_data(&fs, vec![], Some((&inv, &ms)), Utc::now());
         let s = d.inventory.as_ref().unwrap();
@@ -544,5 +562,21 @@ mod tests {
             (1, 1, 1)
         );
         assert_eq!(d.findings[0].assets[0].name, "PLC");
+        // The names the dashboard's script relies on.
+        let json = serde_json::to_value(&d).unwrap();
+        assert_eq!(
+            json["inventory"]["assets"][0]["levels"],
+            serde_json::json!([
+                ["act_now", 0],
+                ["soon", 1],
+                ["scheduled", 0],
+                ["monitor", 0]
+            ])
+        );
+        let hit = &json["findings"][0]["assets"][0];
+        assert_eq!(
+            (&hit["level"], &hit["reason"]),
+            (&"soon".into(), &"exploited".into())
+        );
     }
 }

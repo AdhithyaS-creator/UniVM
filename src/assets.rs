@@ -24,6 +24,7 @@
 //! prompt to check, not a verdict.
 
 use crate::findings::Finding;
+use crate::priority::{self, Criticality, Level};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
@@ -55,7 +56,8 @@ pub struct Asset {
     pub ids: Vec<String>,
     pub version: Option<String>,
     pub location: Option<String>,
-    pub criticality: Option<String>,
+    /// Missing counts as medium, and priority reasons say so.
+    pub criticality: Option<Criticality>,
 }
 
 impl Inventory {
@@ -107,6 +109,9 @@ pub struct Match {
     pub version: VersionStatus,
     /// The vendor's product name that matched.
     pub product: String,
+    /// How urgent the finding is on this asset, and why.
+    pub level: Level,
+    pub reason: String,
 }
 
 // --- text helpers --------------------------------------------------------------
@@ -550,10 +555,12 @@ fn product_match(asset: &Asset, name: &str) -> Option<Confidence> {
     (a.is_subset(&p) || p.is_subset(&a)).then_some(Confidence::Likely)
 }
 
-/// Find every (asset, finding) pair that matches.
+/// Find every (asset, finding) pair that matches: assets in inventory order,
+/// and each asset's findings most urgent first.
 pub fn match_findings(inv: &Inventory, findings: &[Finding]) -> Vec<Match> {
     let mut out = Vec::new();
     for asset in &inv.assets {
+        let mut mine: Vec<(Match, &Finding)> = Vec::new();
         for f in findings.iter().filter(|f| vendor_matches(asset, f)) {
             // Candidate product names: affected products, else the summary.
             let names: Vec<&str> = if f.affected_products.is_empty() {
@@ -588,23 +595,32 @@ pub fn match_findings(inv: &Inventory, findings: &[Finding]) -> Vec<Match> {
                     }
                 }
             };
-            out.push(Match {
+            let m = Match {
                 asset: asset.name.clone(),
                 finding: f.key.clone(),
                 confidence,
                 version,
                 product: best[0].0.to_string(),
-            });
+                level: priority::level(f, asset.criticality.unwrap_or_default()),
+                reason: priority::reason(f, asset.criticality, confidence, version),
+            };
+            mine.push((m, f));
         }
+        mine.sort_by(|(m, f), (n, g)| priority::compare((m.level, f), (n.level, g)));
+        out.extend(mine.into_iter().map(|(m, _)| m));
     }
     out
 }
 
-/// Matches grouped by finding key, for annotating findings.
+/// Matches grouped by finding key, for annotating findings. The asset where
+/// the finding is most urgent comes first.
 pub fn by_finding(matches: &[Match]) -> BTreeMap<String, Vec<&Match>> {
     let mut map: BTreeMap<String, Vec<&Match>> = BTreeMap::new();
     for m in matches {
         map.entry(m.finding.clone()).or_default().push(m);
+    }
+    for ms in map.values_mut() {
+        ms.sort_by_key(|m| std::cmp::Reverse(m.level));
     }
     map
 }
@@ -973,5 +989,75 @@ mod tests {
             Inventory::parse("[[asset]]\nname = \"a\"\nvendor = \"v\"\nproduct = \"p\"\ntypo = 1")
                 .is_err()
         );
+    }
+
+    #[test]
+    fn criticality_is_high_medium_or_low() {
+        let parse = |line: &str| {
+            Inventory::parse(&format!(
+                "[[asset]]\nname = \"a\"\nvendor = \"v\"\nproduct = \"p\"\n{line}"
+            ))
+        };
+        for (line, expected) in [
+            ("criticality = \"high\"", Some(Criticality::High)),
+            ("criticality = \"medium\"", Some(Criticality::Medium)),
+            ("criticality = \"low\"", Some(Criticality::Low)),
+            ("", None),
+        ] {
+            assert_eq!(parse(line).unwrap().assets[0].criticality, expected);
+        }
+        for bad in ["High", "critical", "", " low"] {
+            let err = format!(
+                "{:#}",
+                parse(&format!("criticality = \"{bad}\"")).unwrap_err()
+            );
+            for allowed in ["`high`", "`medium`", "`low`"] {
+                assert!(err.contains(allowed), "{bad:?}: {err}");
+            }
+        }
+    }
+
+    #[test]
+    fn matches_are_prioritised_per_asset() {
+        let product = "SIMATIC WinCC OA";
+        let named = |name: &str, criticality| Asset {
+            name: name.into(),
+            criticality,
+            ..asset("Siemens", product, &[], None)
+        };
+        let inv = Inventory {
+            organisation: Default::default(),
+            assets: vec![
+                named("lab", Some(Criticality::Low)),
+                named("plant", Some(Criticality::High)),
+                named("unset", None),
+            ],
+        };
+        let high = finding("CVE-2026-1", "Siemens", &[product]);
+        let exploited = Finding {
+            known_exploited: true,
+            ..finding("CVE-2026-2", "Siemens", &[product])
+        };
+        let ms = match_findings(&inv, &[high, exploited]);
+        let got: Vec<_> = ms
+            .iter()
+            .map(|m| (m.asset.as_str(), m.finding.as_str(), m.level))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("lab", "CVE-2026-2", Level::Soon),
+                ("lab", "CVE-2026-1", Level::Monitor),
+                ("plant", "CVE-2026-2", Level::ActNow),
+                ("plant", "CVE-2026-1", Level::Scheduled),
+                ("unset", "CVE-2026-2", Level::Soon),
+                ("unset", "CVE-2026-1", Level::Scheduled),
+            ]
+        );
+        assert_eq!(
+            ms[4].reason,
+            "exploited, on a medium-criticality asset (criticality not set), confirm version"
+        );
+        assert_eq!(by_finding(&ms)["CVE-2026-2"][0].asset, "plant");
     }
 }

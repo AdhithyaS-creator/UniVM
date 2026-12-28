@@ -114,13 +114,13 @@ cargo run -- triage CVE-2026-1234 open            # clear the decision
 | `open` | no decision yet (default) | |
 | `patched` | the fix is installed | you change it |
 | `not-affected` | it doesn't apply to you | you change it |
-| `accepted` | you accept the risk for now; needs a reason and an end date | the date passes, or it becomes known-exploited |
+| `accepted` | you accept the risk for now; needs a reason and an end date | the date passes, it becomes known-exploited, or its severity rises to Critical |
 
-`list`, `update` and email digests leave handled findings out. Add `--show-handled` to `list` or `update` to see them in the terminal. An accepted finding that becomes exploited is reported as NOW EXPLOITED; one that expires returns to `list`, and `update` prints a reminder until you decide again.
+`list`, `assets`, `update` and email digests leave handled findings out. Add `--show-handled` to `list`, `assets` or `update` to see them in the terminal. An accepted finding that becomes exploited is reported as NOW EXPLOITED, and one that rises to Critical as SEVERITY UP. One that expires returns to `list`, and `update` prints a reminder until you decide again.
 
 **Decisions stay private.** They are stored only in your local database. `export` ignores them, so the dashboard, RSS feed and `pulse.json` are the same with or without them. The scheduled GitHub workflow has its own database and can't see your decisions, so it still opens issues for findings you handled locally.
 
-Databases from earlier versions are upgraded in place the first time they are opened. Older UniVM versions can't open an upgraded database.
+Databases from earlier versions are upgraded in place the first time they are opened. Older UniVM versions can't open an upgraded database. Acceptances made before UniVM recorded severity return to open if the finding is Critical now, because it may not have been when you accepted it; `update` reminds you to decide again.
 
 ## Enrichment
 
@@ -164,6 +164,7 @@ vendor = "Siemens"
 product = "SIMATIC S7-1500 CPU 1518-4 PN/DP MFP"
 ids = ["6ES7518-4AX00-1AB0"]   # optional: exact order numbers
 version = "3.1.7"              # optional: drops advisories that don't apply
+criticality = "high"           # optional: high, medium (default) or low
 ```
 
 Each finding's affected-product names are compared with each asset in three layers:
@@ -180,7 +181,26 @@ cargo run -- products --vendor siemens --search s7-1500     # exact vendor names
 cargo run -- update --inventory my.toml --assets-only       # only alert on changes that affect your assets
 ```
 
-With an inventory, alerts get a "Your assets" column, and the dashboard shows an asset panel: click an asset to see what affects it.
+With an inventory, alerts get a "Your assets" column, and the dashboard shows an asset panel: click an asset to see what affects it, most urgent first.
+
+### Priority
+
+Each finding gets a priority on each asset it affects. The first row that fits decides:
+
+| Finding | High-criticality asset | Medium | Low |
+|---|---|---|---|
+| Known-exploited | **act now** | soon | soon |
+| EPSS 10% or more | soon | soon | scheduled |
+| Critical severity | soon | scheduled | scheduled |
+| High severity | scheduled | scheduled | monitor |
+| Anything else | monitor | monitor | monitor |
+
+- **act now**: fix or contain it today. **soon**: don't wait for planned maintenance. **scheduled**: fix it in the next maintenance window. **monitor**: nothing to do yet.
+- Levels are named instead of scored, so each one can be explained in a line, such as `exploited, on a high-criticality asset`.
+- `confirm version` in the reason means the installed version couldn't be checked against the vendor's data. `matched by name` means the version is affected, but the product was matched by name rather than order number. Neither lowers the level.
+- `criticality` must be exactly `high`, `medium` or `low`; anything else is an error. If it's missing, it counts as medium and the reason says `criticality not set`.
+
+`assets` shows Critical, High and exploited findings, plus anything else above "monitor". Add `--all` for the rest.
 
 ## Dashboard and RSS feed
 
@@ -254,6 +274,7 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] Supply-chain hardening: SHA-pinned actions, cargo-audit, Dependabot
 - [x] CISA ICS advisories: dozens of OT vendors via CSAF
 - [x] Schneider Electric (CSAF), Fortinet (RSS → CSAF), Moxa (HTML scraper with layout-change detection)
+- [x] Priority per asset: act now, soon, scheduled or monitor, with the reason
 - [x] Triage: patched, accepted (with expiry) and not-affected, kept in the local database
 
 ## Development

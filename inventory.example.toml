@@ -10,7 +10,8 @@
 #   product      product name as the vendor writes it (`univm products --vendor X` lists them)
 #   ids          optional exact identifiers, e.g. Siemens order numbers (MLFB); best precision
 #   version      optional installed version; lets UniVM drop advisories that don't apply
-#   location, criticality   optional, for your own reference
+#   criticality  optional: "high", "medium" or "low"; sets how urgent findings are (missing = medium)
+#   location     optional, for your own reference
 
 [organisation]
 name = "Riverside Water Treatment Plant (fictional demo)"
