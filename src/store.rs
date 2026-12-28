@@ -394,6 +394,7 @@ mod tests {
         }
         let s = Store::open(&path).unwrap();
         assert_eq!(s.count().unwrap(), 1);
+        drop(s); // close the file: Windows can't delete an open one
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
