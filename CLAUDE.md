@@ -32,6 +32,7 @@ Flow: sources -> `Advisory` -> SQLite -> enrich -> merge -> outputs
 - `src/enrich.rs`: CVSS from CVE records, EPSS scores
 - `src/findings.rs`: one finding per CVE, change detection
 - `src/assets.rs`: matches findings to an inventory
+- `src/priority.rs`: priority level and reason per asset; must not use triage
 - `src/triage.rs`: private decisions on findings; never pass them to export or report
 - `src/report.rs`, `src/email.rs`, `src/export.rs`: digest, SMTP, site data
 - `site/index.html`: static dashboard

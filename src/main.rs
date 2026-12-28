@@ -3,16 +3,18 @@
 use anyhow::{Context, Result, bail};
 use chrono::{DateTime, Duration as Age, NaiveDate, Utc};
 use clap::{Parser, Subcommand};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use univm::assets::{self, Inventory};
 use univm::email::{self, EmailConfig};
 use univm::enrich;
 use univm::findings::{self, ChangeKind, Finding};
 use univm::model::Advisory;
+use univm::priority::Level;
 use univm::report::Digest;
 use univm::sources;
 use univm::store::Store;
-use univm::triage::{self, Decision, Status};
+use univm::triage::{self, Decision, Risk, Status, Watched};
 
 #[derive(Parser)]
 #[command(name = "univm", version, about = "Unified Vulnerability Manager")]
@@ -102,9 +104,12 @@ enum Command {
         db: PathBuf,
         #[arg(long, default_value = "inventory.toml")]
         inventory: PathBuf,
-        /// Also count findings below High that aren't known-exploited.
+        /// Also count low-priority findings below High severity.
         #[arg(long)]
         all: bool,
+        /// Include findings you have handled (see `univm triage`).
+        #[arg(long)]
+        show_handled: bool,
         /// Findings listed per asset.
         #[arg(long, default_value_t = 5)]
         per_asset: usize,
@@ -230,13 +235,13 @@ async fn main() -> Result<()> {
             let today = now.date_naive();
             let decisions = store.triage()?;
             // Taken before the baseline below, so an accepted finding alerts
-            // even if the exploitation report comes from a new source.
-            let accepted = if decisions.is_empty() {
-                Default::default()
+            // even if the news that reopens it comes from a new source.
+            let start = if decisions.is_empty() {
+                Vec::new()
             } else {
-                let start = findings::merge(store.all()?, &store.enrichment()?);
-                triage::ends_if_exploited(&decisions, &start, today)
+                findings::merge(store.all()?, &store.enrichment()?)
             };
+            let watched = Watched::new(&decisions, &start, today);
 
             // A source seen for the first time (newly added to UniVM) brings
             // its whole backlog. Record that as a baseline before taking the
@@ -255,9 +260,6 @@ async fn main() -> Result<()> {
                 );
             }
             let mut before = findings::merge(store.all()?, &store.enrichment()?);
-            for f in before.iter_mut().filter(|f| accepted.contains(&f.key)) {
-                f.known_exploited = false;
-            }
             let rest = store.upsert(&regular, now)?;
             stats.inserted += rest.inserted;
             stats.updated += rest.updated;
@@ -266,12 +268,16 @@ async fn main() -> Result<()> {
                 enrich_store(&mut store, &client, now, max_lookups).await?;
             }
             let after = findings::merge(store.all()?, &store.enrichment()?);
+            watched.restore(&mut before, &after);
 
             let mut changed = findings::changes(&before, &after);
             if let Some(v) = &output.vendor {
                 changed.retain(|(_, f)| f.has_vendor(v));
             }
-            let asset_map = inventory.as_ref().map(|inv| asset_names(inv, &after));
+            let matches = inventory
+                .as_ref()
+                .map(|inv| assets::match_findings(inv, &after));
+            let asset_map = matches.as_deref().map(assets::by_finding);
             if assets_only && let Some(map) = &asset_map {
                 changed.retain(|(_, f)| map.contains_key(&f.key));
             }
@@ -291,10 +297,8 @@ async fn main() -> Result<()> {
             if hidden > 0 && !show_handled {
                 eprintln!("{hidden} handled finding(s) hidden; add --show-handled to see them");
             }
-            for (key, last_day) in triage::expired(&decisions, &after, today) {
-                eprintln!(
-                    "acceptance of {key} expired after {last_day}; decide again with `univm triage {key}`"
-                );
+            for reminder in triage::reminders(&decisions, &after, today) {
+                eprintln!("{reminder}");
             }
             if first_run && !output.json {
                 eprintln!("first run: everything counts as new; showing the most urgent");
@@ -351,7 +355,7 @@ async fn main() -> Result<()> {
                     .collect();
                 println!("{}", serde_json::to_string_pretty(&rows)?);
             } else {
-                print_changes(shown, output.limit, handled);
+                print_changes(shown, output.limit, asset_map.as_ref(), handled);
             }
         }
 
@@ -383,7 +387,7 @@ async fn main() -> Result<()> {
                     store.clear_triage(&f.key)?;
                 }
                 Some(s) => {
-                    let d = Decision::new(s, reason.as_deref(), until, f.known_exploited, now)?;
+                    let d = Decision::new(s, reason.as_deref(), until, Risk::of(f), now)?;
                     store.set_triage(&f.key, &d)?;
                 }
             }
@@ -391,7 +395,7 @@ async fn main() -> Result<()> {
             let decisions = store.triage()?;
             println!(
                 "{}",
-                triage::describe(decisions.get(&f.key), f.known_exploited, now.date_naive())
+                triage::describe(decisions.get(&f.key), Risk::of(f), now.date_naive())
             );
         }
 
@@ -436,38 +440,75 @@ async fn main() -> Result<()> {
             db,
             inventory,
             all,
+            show_handled,
             per_asset,
             json,
         } => {
             let inv = Inventory::load(&inventory)?;
             let store = Store::open(&db)?;
+            let decisions = store.triage()?;
+            let today = Utc::now().date_naive();
             let findings_all = findings::merge(store.all()?, &store.enrichment()?);
-            let matches = assets::match_findings(&inv, &findings_all);
-            if json {
-                println!("{}", serde_json::to_string_pretty(&matches)?);
-                return Ok(());
-            }
             let by_key: std::collections::HashMap<&str, &Finding> =
                 findings_all.iter().map(|f| (f.key.as_str(), f)).collect();
+            let matches = assets::match_findings(&inv, &findings_all);
+            let mut rows: Vec<AssetRow> = matches
+                .iter()
+                .map(|m| {
+                    let finding = by_key[m.finding.as_str()];
+                    AssetRow {
+                        matched: m,
+                        triage: triage::status_of(&decisions, finding, today).as_str(),
+                        finding,
+                    }
+                })
+                // A finding likely to be exploited can be urgent on an asset
+                // even below High severity.
+                .filter(|r| {
+                    json || all || r.finding.is_actionable() || r.matched.level > Level::Monitor
+                })
+                .collect();
+            if !show_handled {
+                let open = Status::Open.as_str();
+                let hidden: std::collections::BTreeSet<&str> = rows
+                    .iter()
+                    .filter(|r| r.triage != open)
+                    .map(|r| r.finding.key.as_str())
+                    .collect();
+                if !hidden.is_empty() {
+                    eprintln!(
+                        "{} handled finding(s) hidden; add --show-handled to see them",
+                        hidden.len()
+                    );
+                }
+                rows.retain(|r| r.triage == open);
+            }
+            if json {
+                if show_handled {
+                    println!("{}", serde_json::to_string_pretty(&rows)?);
+                } else {
+                    let matches: Vec<_> = rows.iter().map(|r| r.matched).collect();
+                    println!("{}", serde_json::to_string_pretty(&matches)?);
+                }
+                return Ok(());
+            }
             if !inv.organisation.name.is_empty() {
                 println!("{}\n", inv.organisation.name);
             }
             for asset in &inv.assets {
-                let mut mine: Vec<(&assets::Match, &Finding)> = matches
+                let mine: Vec<&AssetRow> = rows
                     .iter()
-                    .filter(|m| m.asset == asset.name)
-                    .filter_map(|m| by_key.get(m.finding.as_str()).map(|f| (m, *f)))
-                    .filter(|(_, f)| all || f.is_actionable())
+                    .filter(|r| r.matched.asset == asset.name)
                     .collect();
-                mine.sort_by(|(_, a), (_, b)| {
-                    b.known_exploited
-                        .cmp(&a.known_exploited)
-                        .then(b.severity.cmp(&a.severity))
-                        .then(b.epss.unwrap_or(0.0).total_cmp(&a.epss.unwrap_or(0.0)))
-                });
-                let exploited = mine.iter().filter(|(_, f)| f.known_exploited).count();
+                let levels: Vec<String> = Level::ALL
+                    .into_iter()
+                    .filter_map(|level| {
+                        let n = mine.iter().filter(|r| r.matched.level == level).count();
+                        (n > 0).then(|| format!("{n} {level}"))
+                    })
+                    .collect();
                 println!(
-                    "{}  [{} {}{}]  {} finding(s), {} exploited",
+                    "{}  [{} {}{}]  {} finding(s){}{}",
                     asset.name,
                     asset.vendor,
                     asset.product,
@@ -477,26 +518,23 @@ async fn main() -> Result<()> {
                         .map(|v| format!(" {v}"))
                         .unwrap_or_default(),
                     mine.len(),
-                    exploited
+                    if levels.is_empty() { "" } else { ": " },
+                    levels.join(", ")
                 );
-                for (m, f) in mine.iter().take(per_asset) {
-                    let sev = f
+                for r in mine.iter().take(per_asset) {
+                    let sev = r
+                        .finding
                         .severity
                         .map(|s| s.to_string())
                         .unwrap_or_else(|| "-".into());
-                    let note = match (m.confidence, m.version) {
-                        (assets::Confidence::Exact, assets::VersionStatus::Affected) => {
-                            "exact, version affected"
-                        }
-                        (assets::Confidence::Exact, _) => "exact, confirm version",
-                        (_, assets::VersionStatus::Affected) => "likely, version affected",
-                        _ => "likely, confirm",
+                    let handled = if r.triage == Status::Open.as_str() {
+                        String::new()
+                    } else {
+                        format!(" ({})", r.triage)
                     };
                     println!(
-                        "    {:<16} {:<8} {:<9} ({note})",
-                        f.key,
-                        sev,
-                        if f.known_exploited { "EXPLOITED" } else { "" }
+                        "    {:<10} {:<16} {:<8} {}{handled}",
+                        r.matched.level, r.finding.key, sev, r.matched.reason
                     );
                 }
                 if mine.len() > per_asset {
@@ -585,19 +623,18 @@ struct ListRow<'a> {
     triage: Option<&'static str>,
 }
 
-fn http_client() -> Result<reqwest::Client> {
-    univm::http::client()
+/// One finding on one asset, for `univm assets`.
+#[derive(serde::Serialize)]
+struct AssetRow<'a> {
+    #[serde(flatten)]
+    matched: &'a assets::Match,
+    triage: &'static str,
+    #[serde(skip)]
+    finding: &'a Finding,
 }
 
-/// Finding key -> names of inventory assets it affects.
-fn asset_names(
-    inv: &Inventory,
-    all: &[Finding],
-) -> std::collections::BTreeMap<String, Vec<String>> {
-    assets::by_finding(&assets::match_findings(inv, all))
-        .into_iter()
-        .map(|(k, ms)| (k, ms.iter().map(|m| m.asset.clone()).collect()))
-        .collect()
+fn http_client() -> Result<reqwest::Client> {
+    univm::http::client()
 }
 
 /// Fetch every selected source. A failing source is logged and skipped.
@@ -689,6 +726,7 @@ async fn enrich_store(
 fn print_changes(
     changed: &[(ChangeKind, &Finding)],
     limit: usize,
+    on_assets: Option<&BTreeMap<String, Vec<&assets::Match>>>,
     handled: impl Fn(&Finding) -> Option<Status>,
 ) {
     for (kind, f) in changed.iter().take(limit) {
@@ -698,6 +736,9 @@ fn print_changes(
             ChangeKind::SeverityRaised => "SEVERITY UP",
         };
         print_finding(label, f, handled(f));
+        for m in on_assets.and_then(|a| a.get(&f.key)).into_iter().flatten() {
+            println!("{:14}{}: {} ({})", "", m.asset, m.level, m.reason);
+        }
     }
     if changed.len() > limit {
         println!(

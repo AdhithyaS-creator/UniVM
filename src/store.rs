@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 /// Bump when the schema changes, and add a migration step in [`Store::migrate`].
-const SCHEMA_VERSION: i32 = 3;
+const SCHEMA_VERSION: i32 = 4;
 
 pub struct Store {
     conn: Connection,
@@ -122,6 +122,15 @@ impl Store {
                      decided_at         TEXT NOT NULL      -- RFC 3339
                  );
                  PRAGMA user_version = 3;
+                 COMMIT;",
+            )?;
+        }
+        if version < 4 {
+            // NULL means unknown: the decision was made before this column.
+            self.conn.execute_batch(
+                "BEGIN;
+                 ALTER TABLE triage ADD COLUMN critical_when_set INTEGER;
+                 PRAGMA user_version = 4;
                  COMMIT;",
             )?;
         }
@@ -283,7 +292,8 @@ impl Store {
     /// All triage decisions, keyed by finding. Private: see [`crate::triage`].
     pub fn triage(&self) -> Result<Decisions> {
         let mut stmt = self.conn.prepare(
-            "SELECT key, status, reason, expires, exploited_when_set, decided_at FROM triage",
+            "SELECT key, status, reason, expires, exploited_when_set, critical_when_set, decided_at
+             FROM triage",
         )?;
         let rows = stmt.query_map([], |r| {
             Ok((
@@ -292,18 +302,21 @@ impl Store {
                 r.get::<_, Option<String>>(2)?,
                 r.get::<_, Option<String>>(3)?,
                 r.get::<_, bool>(4)?,
-                r.get::<_, String>(5)?,
+                r.get::<_, Option<bool>>(5)?,
+                r.get::<_, String>(6)?,
             ))
         })?;
         let mut out = Decisions::new();
         for row in rows {
-            let (key, status, reason, expires, exploited_when_set, decided_at) = row?;
+            let (key, status, reason, expires, exploited_when_set, critical_when_set, decided_at) =
+                row?;
             let decision = Decision {
                 status: Status::parse(&status)
                     .with_context(|| format!("unknown triage status {status:?} for {key}"))?,
                 reason,
                 expires: expires.map(|d| d.parse()).transpose()?,
                 exploited_when_set,
+                critical_when_set,
                 decided_at: DateTime::parse_from_rfc3339(&decided_at)?.with_timezone(&Utc),
             };
             out.insert(key, decision);
@@ -315,14 +328,16 @@ impl Store {
     pub fn set_triage(&mut self, key: &str, d: &Decision) -> Result<()> {
         self.conn.execute(
             "INSERT OR REPLACE INTO triage
-                 (key, status, reason, expires, exploited_when_set, decided_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                 (key, status, reason, expires, exploited_when_set, critical_when_set,
+                  decided_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             params![
                 key,
                 d.status.as_str(),
                 d.reason,
                 d.expires.map(|e| e.to_string()),
                 d.exploited_when_set,
+                d.critical_when_set,
                 d.decided_at.to_rfc3339()
             ],
         )?;
@@ -567,7 +582,10 @@ mod tests {
             Status::Accepted,
             Some("isolated"),
             NaiveDate::from_ymd_opt(2026, 2, 1),
-            true,
+            crate::triage::Risk {
+                exploited: true,
+                critical: false,
+            },
             t(2),
         )
         .unwrap();
@@ -589,6 +607,36 @@ mod tests {
             }
         }
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn upgrades_a_v3_file_without_losing_decisions() {
+        let conn = Connection::open_in_memory().unwrap();
+        // The triage table exactly as version 3 created it, with a decision.
+        conn.execute_batch(
+            "CREATE TABLE triage (key TEXT PRIMARY KEY, status TEXT NOT NULL, reason TEXT, expires TEXT,
+               exploited_when_set INTEGER NOT NULL, decided_at TEXT NOT NULL);
+             INSERT INTO triage VALUES
+               ('CVE-2026-1', 'accepted', 'isolated', '2026-02-01', 1, '2026-01-02T00:00:00+00:00');
+             PRAGMA user_version = 3;",
+        )
+        .unwrap();
+        let mut s = Store::init(conn).unwrap();
+        let d = s.triage().unwrap().remove("CVE-2026-1").unwrap();
+        assert_eq!(d.status, Status::Accepted);
+        assert_eq!(d.reason.as_deref(), Some("isolated"));
+        assert_eq!(d.expires, NaiveDate::from_ymd_opt(2026, 2, 1));
+        assert!(d.exploited_when_set);
+        assert_eq!(d.critical_when_set, None, "unknown, not guessed");
+
+        for critical in [Some(true), Some(false)] {
+            let d = Decision {
+                critical_when_set: critical,
+                ..d.clone()
+            };
+            s.set_triage("CVE-2026-1", &d).unwrap();
+            assert_eq!(s.triage().unwrap()["CVE-2026-1"], d);
+        }
     }
 
     #[test]

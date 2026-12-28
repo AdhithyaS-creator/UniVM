@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::process::Command;
 use univm::model::{Advisory, Severity};
 use univm::store::Store;
-use univm::triage::{Decision, Status};
+use univm::triage::{Decision, Risk, Status};
 
 const REASON: &str = "zebra-secret-reason";
 
@@ -119,7 +119,14 @@ fn next_month() -> String {
 fn expired_acceptance() -> Decision {
     let then: DateTime<Utc> = Utc::now() - Duration::days(30);
     let yesterday = (Utc::now() - Duration::days(1)).date_naive();
-    Decision::new(Status::Accepted, Some(REASON), Some(yesterday), false, then).unwrap()
+    Decision::new(
+        Status::Accepted,
+        Some(REASON),
+        Some(yesterday),
+        Risk::default(),
+        then,
+    )
+    .unwrap()
 }
 
 /// Serve a KEV catalog listing `cves` to every request; returns its URL.
@@ -249,6 +256,146 @@ fn list_hides_handled_findings_until_they_expire() {
     let json = s.run(&["list", "--json", "--show-handled"]).stdout;
     assert!(json.contains("\"triage\": \"patched\""));
     assert!(json.contains("\"cvss_score\": 8.1,"), "scores stay rounded");
+}
+
+/// An inventory with one medium-criticality router that all findings affect.
+fn router_inventory(s: &Sandbox) {
+    std::fs::write(
+        s.0.join("inventory.toml"),
+        "[[asset]]\nname = \"Core router\"\nvendor = \"Cisco\"\n\
+         product = \"Cisco IOS XE Software\"\ncriticality = \"medium\"\n",
+    )
+    .unwrap();
+}
+
+#[test]
+fn assets_hides_handled_findings_unless_asked() {
+    let s = Sandbox::new("assets");
+    router_inventory(&s);
+    let all = s.run(&["assets"]).stdout;
+    assert!(all.contains("4 finding(s): 4 scheduled"), "{all}");
+
+    s.run(&["triage", "CVE-2026-1001", "patched", "--reason", REASON]);
+    let out = s.run(&["assets"]);
+    assert!(!out.stdout.contains("CVE-2026-1001"));
+    assert!(
+        out.stdout.contains("3 finding(s): 3 scheduled"),
+        "hidden findings aren't counted: {}",
+        out.stdout
+    );
+    assert!(out.stderr.contains("1 handled finding(s) hidden"));
+
+    let out = s.run(&["assets", "--show-handled"]);
+    let line = |cve| out.stdout.lines().find(|l| l.contains(cve)).unwrap();
+    assert!(line("CVE-2026-1001").ends_with("(patched)"));
+    assert!(
+        line("CVE-2026-1002")
+            .ends_with("high severity, on a medium-criticality asset, confirm version")
+    );
+    assert!(line("CVE-2026-1002").trim().starts_with("scheduled "));
+    assert!(!out.stderr.contains("hidden"));
+
+    let json = |args: &[&str]| -> Vec<serde_json::Value> {
+        serde_json::from_str(&s.run(args).stdout).unwrap()
+    };
+    let rows = json(&["assets", "--json"]);
+    assert_eq!(rows.len(), 3);
+    for r in &rows {
+        assert_eq!(r["level"], "scheduled");
+        assert!(r["reason"].is_string() && r.get("triage").is_none());
+    }
+    let rows = json(&["assets", "--json", "--show-handled"]);
+    assert_eq!(rows.len(), 4);
+    let row = rows.iter().find(|r| r["finding"] == "CVE-2026-1001");
+    assert_eq!(row.unwrap()["triage"], "patched");
+}
+
+#[test]
+fn assets_shows_likely_exploited_findings_below_high() {
+    let s = Sandbox::new("epss");
+    router_inventory(&s);
+    let mut store = s.store();
+    let mut a = store.all().unwrap().remove(0).advisory;
+    a.id = "cisco-sa-1005/CVE-2026-1005".into();
+    a.cves = vec!["CVE-2026-1005".into()];
+    a.severity = Some(Severity::Medium);
+    a.cvss_score = Some(5.0);
+    store.upsert(&[a], Utc::now()).unwrap();
+    assert!(!s.run(&["assets"]).stdout.contains("CVE-2026-1005"));
+
+    let epss = univm::enrich::Epss {
+        cve: "CVE-2026-1005".into(),
+        probability: 0.25,
+        percentile: 0.9,
+    };
+    store.set_epss(&[epss], Utc::now()).unwrap();
+    let out = s.run(&["assets"]).stdout;
+    assert!(out.contains("1 soon, 4 scheduled"), "{out}");
+    let first = out.lines().nth(1).unwrap();
+    assert!(
+        first.contains("CVE-2026-1005") && first.contains("25.0% chance of exploitation"),
+        "most urgent first: {out}"
+    );
+}
+
+#[test]
+fn accepted_finding_reopens_when_it_becomes_critical() {
+    let s = Sandbox::new("critical");
+    router_inventory(&s);
+    let until = next_month();
+    let accept = || {
+        let args = ["triage", "CVE-2026-1001", "accepted", "--reason", REASON];
+        s.run(&[&args[..], &["--until", &until]].concat());
+    };
+    accept();
+    assert!(!s.run(&["list"]).stdout.contains("CVE-2026-1001"));
+
+    let mut store = s.store();
+    let mut a = store.all().unwrap().remove(0).advisory;
+    assert_eq!(a.cves, ["CVE-2026-1001"]);
+    a.severity = Some(Severity::Critical);
+    a.cvss_score = Some(9.8);
+    store.upsert(&[a], Utc::now()).unwrap();
+    assert!(s.run(&["list"]).stdout.contains("CVE-2026-1001"));
+    assert!(s.run(&["assets"]).stdout.contains("CVE-2026-1001"));
+    let shown = s.run(&["triage", "CVE-2026-1001"]).stdout;
+    assert!(shown.contains("rose to Critical since"), "{shown}");
+
+    // Accepted again, now as Critical: hidden once more.
+    accept();
+    assert!(!s.run(&["list"]).stdout.contains("CVE-2026-1001"));
+}
+
+#[test]
+fn asset_alerts_show_priority_but_no_decisions() {
+    let s = Sandbox::new("asset-alerts");
+    router_inventory(&s);
+    let update = |cves: &[&str]| {
+        let kev = serve_kev(cves);
+        let args =
+            "update --source cisa-kev --no-enrich --report-dir out --inventory inventory.toml";
+        let args: Vec<&str> = args.split(' ').collect();
+        let out = s.run_with(&args, &[("UNIVM_KEV_URL", &kev)]);
+        assert!(out.ok, "{}", out.stderr);
+        out.stdout
+    };
+    update(&["CVE-2026-1004"]); // baseline
+    s.run(&["triage", "CVE-2026-1001", "patched", "--reason", REASON]);
+
+    let out = update(&["CVE-2026-1004", "CVE-2026-1001", "CVE-2026-1002"]);
+    let reason = "exploited, on a medium-criticality asset, confirm version";
+    assert!(
+        out.contains(&format!("Core router: soon ({reason})")),
+        "{out}"
+    );
+    let digest = std::fs::read_to_string(s.0.join("out/body.md")).unwrap();
+    assert!(
+        digest.contains(&format!("**Core router**: soon ({reason})")),
+        "{digest}"
+    );
+    for secret in [REASON, "patched", "CVE-2026-1001"] {
+        assert!(!digest.contains(secret), "digest contains {secret:?}");
+    }
 }
 
 #[test]

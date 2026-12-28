@@ -11,6 +11,7 @@
 //! - Text is truncated and the number of rows is capped, keeping the issue
 //!   well under GitHub's size limit.
 
+use crate::assets::Match;
 use crate::enrich::is_cve_id;
 use crate::findings::{ChangeKind, Finding};
 use chrono::NaiveDate;
@@ -18,14 +19,17 @@ use std::collections::BTreeMap;
 
 /// Rows shown in one digest; the rest are summarised as "and N more".
 pub const MAX_ROWS: usize = 50;
+/// Assets named per finding, most urgent first. Together with `MAX_ROWS` this
+/// keeps the digest under GitHub's 65,536 characters.
+const MAX_ASSETS: usize = 2;
 
 pub struct Digest<'a> {
     pub date: NaiveDate,
     pub changes: &'a [(ChangeKind, &'a Finding)],
     pub total_findings: usize,
-    /// Finding key -> names of the organisation's assets it affects, when an
-    /// inventory is in use.
-    pub assets: Option<&'a BTreeMap<String, Vec<String>>>,
+    /// Finding key -> the organisation's assets it affects, most urgent first,
+    /// when an inventory is in use (see [`crate::assets::by_finding`]).
+    pub assets: Option<&'a BTreeMap<String, Vec<&'a Match>>>,
 }
 
 impl Digest<'_> {
@@ -33,7 +37,7 @@ impl Digest<'_> {
         self.changes.iter().filter(|(k, _)| *k == kind).count()
     }
 
-    fn assets_of(&self, f: &Finding) -> Option<&Vec<String>> {
+    fn assets_of(&self, f: &Finding) -> Option<&Vec<&Match>> {
         self.assets
             .and_then(|m| m.get(&f.key))
             .filter(|v| !v.is_empty())
@@ -101,11 +105,8 @@ impl Digest<'_> {
                 .map(|m| md(first_line(m), 100))
                 .unwrap_or_default();
             let assets = if asset_col {
-                let names = self
-                    .assets_of(f)
-                    .map(|a| format!("**{}**", md(&a.join(", "), 120)))
-                    .unwrap_or_default();
-                format!(" {names} |")
+                let cell = self.assets_of(f).map(|ms| asset_cell(ms));
+                format!(" {} |", cell.unwrap_or_default())
             } else {
                 String::new()
             };
@@ -153,11 +154,19 @@ impl Digest<'_> {
                 clean(&f.vendors.join(", "), 60),
                 clean(&f.product, 100),
             ));
-            if let Some(a) = self.assets_of(f) {
-                out.push_str(&format!(
-                    "  Affects your assets: {}\n",
-                    clean(&a.join(", "), 200)
-                ));
+            if let Some(ms) = self.assets_of(f) {
+                out.push_str("  Affects your assets:\n");
+                for m in ms.iter().take(MAX_ASSETS) {
+                    out.push_str(&format!(
+                        "    {}: {} ({})\n",
+                        clean(&m.asset, 60),
+                        m.level,
+                        m.reason
+                    ));
+                }
+                if ms.len() > MAX_ASSETS {
+                    out.push_str(&format!("    ...and {} more\n", ms.len() - MAX_ASSETS));
+                }
             }
             if let Some(m) = &f.mitigation {
                 out.push_str(&format!("  Fix: {}\n", clean(first_line(m), 200)));
@@ -172,6 +181,19 @@ impl Digest<'_> {
         }
         out
     }
+}
+
+/// The "Your assets" cell: each asset with its priority and the reason.
+fn asset_cell(ms: &[&Match]) -> String {
+    let mut lines: Vec<String> = ms
+        .iter()
+        .take(MAX_ASSETS)
+        .map(|m| format!("**{}**: {} ({})", md(&m.asset, 60), m.level, m.reason))
+        .collect();
+    if ms.len() > MAX_ASSETS {
+        lines.push(format!("…and {} more", ms.len() - MAX_ASSETS));
+    }
+    lines.join("<br>")
 }
 
 fn label(kind: ChangeKind) -> &'static str {
@@ -245,7 +267,9 @@ fn md(s: &str, max: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::assets::{Confidence, VersionStatus, by_finding};
     use crate::model::Severity;
+    use crate::priority::Level;
     use chrono::Utc;
 
     fn finding(key: &str) -> Finding {
@@ -363,11 +387,21 @@ mod tests {
         let a = finding("CVE-2026-1234");
         let b = finding("CVE-2026-5678");
         let changes = vec![(ChangeKind::New, &a), (ChangeKind::New, &b)];
-        let mut map = BTreeMap::new();
-        map.insert(
-            "CVE-2026-1234".to_string(),
-            vec!["Filtration PLC".to_string()],
-        );
+        let on = |asset: &str, level, reason: &str| Match {
+            asset: asset.into(),
+            finding: "CVE-2026-1234".into(),
+            confidence: Confidence::Exact,
+            version: VersionStatus::Affected,
+            product: "p".into(),
+            level,
+            reason: reason.into(),
+        };
+        let matches = [
+            on("Filtration | PLC", Level::Soon, "critical severity"),
+            on("Lab PLC", Level::Scheduled, "high severity"),
+            on("Spare PLC", Level::Monitor, "low severity"),
+        ];
+        let map = by_finding(&matches);
         let d = Digest {
             date: NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(),
             changes: &changes,
@@ -380,11 +414,17 @@ mod tests {
         );
         let md = d.markdown();
         assert!(md.contains("Your assets |"));
-        assert!(md.contains("**Filtration PLC**"));
         assert!(
-            d.plain_text()
-                .contains("Affects your assets: Filtration PLC")
+            md.contains(
+                "| **Filtration \\| PLC**: soon (critical severity)\
+                 <br>**Lab PLC**: scheduled (high severity)<br>…and 1 more |"
+            ),
+            "{md}"
         );
+        assert!(d.plain_text().contains(
+            "  Affects your assets:\n    Filtration | PLC: soon (critical severity)\n    \
+             Lab PLC: scheduled (high severity)\n    ...and 1 more\n"
+        ));
     }
 
     #[test]

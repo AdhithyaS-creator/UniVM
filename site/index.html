@@ -87,6 +87,8 @@
   .crit-high { border-left: 3px solid var(--crit); }
   .crit-medium { border-left: 3px solid var(--high); }
   .crit-low { border-left: 3px solid var(--line); }
+  .act_now { color: var(--crit); background: var(--crit-bg); } .soon { color: var(--high); background: var(--high-bg); }
+  .scheduled { color: var(--med); background: var(--med-bg); } .monitor { color: var(--muted); background: var(--none-bg); }
   .mine { color: var(--accent); background: var(--none-bg); }
   .more { display: block; margin: 12px auto 0; padding: 8px 16px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); cursor: pointer; }
   .state { padding: 28px; text-align: center; color: var(--muted); }
@@ -118,7 +120,7 @@
 
   <section id="assets-panel" hidden aria-label="Our assets">
     <h2 id="org"></h2>
-    <div class="note">Advisories matched to this inventory by order number, product name and version. Click an asset to see what affects it. "Confirm" means the match or the version couldn't be fully verified from the vendor's data.</div>
+    <div class="note">Advisories matched to this inventory by order number, product name and version. Priority combines known exploitation, exploit probability, severity and how critical the asset is. Click an asset to see what affects it, most urgent first. "Confirm version" means the installed version couldn't be checked against the vendor's data.</div>
     <div class="agrid" id="agrid"></div>
   </section>
 
@@ -162,7 +164,7 @@
 
   <footer>
     <p>Sources: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities</a>, <a href="https://www.cisa.gov/news-events/cybersecurity-advisories/ics-advisories">CISA ICS advisories</a> (Schneider Electric, Rockwell, ABB, Hitachi Energy, Mitsubishi and other OT vendors), Siemens, Cisco, Schneider Electric and Fortinet (CSAF), and Moxa (scraped from its website). Scores: vendor advisories, otherwise the official CVE record; exploit probability from <a href="https://www.first.org/epss/">FIRST EPSS</a>.</p>
-    <p>Default order: exploited first, then severity, then EPSS. Click a severity to include or exclude it, a row for the fix and sources, and a column header to sort.</p>
+    <p>Default order: exploited first, then severity, then EPSS; with an asset selected, its priority comes first. Click a severity to include or exclude it, a row for the fix and sources, and a column header to sort.</p>
   </footer>
 </div>
 
@@ -171,6 +173,9 @@
 // All data comes from third-party feeds, so it is only ever inserted as text
 // (textContent), never as HTML, and only https:// links are created.
 const SEV = { Critical: 4, High: 3, Medium: 2, Low: 1, None: 0 };
+// Priority of a finding on one asset; UniVM works it out during export.
+const LEVEL = { act_now: 3, soon: 2, scheduled: 1, monitor: 0 };
+const levelText = l => l.replace("_", " ");
 const PAGE = 100;
 let data = [], view = [], shown = PAGE;
 let sortKey = null, sortDir = -1, hasInventory = false;
@@ -196,10 +201,21 @@ function defaultOrder(a, b) {
   return (b.exploited - a.exploited) || ((SEV[b.severity] ?? -1) - (SEV[a.severity] ?? -1)) ||
          ((b.epss ?? -1) - (a.epss ?? -1)) || String(b.published ?? "").localeCompare(String(a.published ?? ""));
 }
+// The asset to show for a finding: the selected one, else the most urgent.
+function mainAsset(r) {
+  const name = $("asset").value;
+  return (name && r.assets.find(a => a.name === name)) || r.assets[0];
+}
+const levelRank = r => r.assets.length ? LEVEL[mainAsset(r).level] : -1;
+// Order for a selected asset: its priority, then exploited, EPSS, severity, newest.
+function assetOrder(a, b) {
+  return (levelRank(b) - levelRank(a)) || (b.exploited - a.exploited) || ((b.epss ?? 0) - (a.epss ?? 0)) ||
+         ((SEV[b.severity] ?? -1) - (SEV[a.severity] ?? -1)) || String(b.published ?? "").localeCompare(String(a.published ?? ""));
+}
 const keyOf = {
   cve: r => r.cve, sev: r => (SEV[r.severity] ?? -1) * 100 + (r.cvss ?? 0), epss: r => r.epss ?? -1,
   exploited: r => r.exploited ? 1 : 0, vendor: r => r.vendors.join(", ").toLowerCase(),
-  product: r => r.product.toLowerCase(), published: r => r.published ?? "", assets: r => r.assets.length,
+  product: r => r.product.toLowerCase(), published: r => r.published ?? "", assets: r => levelRank(r) * 1000 + r.assets.length,
 };
 
 function apply() {
@@ -214,10 +230,11 @@ function apply() {
     (!mineOnly || r.assets.length > 0) && (!asset || r.assets.some(a => a.name === asset)) &&
     sevs.has(r.severity ?? "Unscored") &&
     (!q || r._search.includes(q)));
+  const order = asset ? assetOrder : defaultOrder;
   if (sortKey) {
     const k = keyOf[sortKey];
-    view.sort((a, b) => { const x = k(a), y = k(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || defaultOrder(a, b); });
-  } else view.sort(defaultOrder);
+    view.sort((a, b) => { const x = k(a), y = k(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir || order(a, b); });
+  } else view.sort(order);
   shown = PAGE;
   render();
 }
@@ -245,8 +262,7 @@ function row(r) {
     el("td", {}, r.exploited ? el("span", { class: "badge exp", text: "Exploited" }) : null),
     el("td", { text: r.vendors.join(", ") }),
     el("td", { class: "prod", text: r.product }),
-    hasInventory ? el("td", {}, r.assets.length ? el("span", { class: "badge mine", title: r.assets.map(a => a.name).join(", "),
-      text: r.assets.length === 1 ? r.assets[0].name : `${r.assets[0].name} +${r.assets.length - 1}` }) : null) : null,
+    hasInventory ? assetCell(r) : null,
     el("td", { class: "num muted hide-sm", text: r.published ?? "" }));
   const toggle = () => {
     const next = tr.nextElementSibling;
@@ -258,15 +274,24 @@ function row(r) {
   return tr;
 }
 
+function levelBadge(level, count) {
+  return el("span", { class: "badge " + level, text: count == null ? levelText(level) : `${count} ${levelText(level)}` });
+}
+
+function assetCell(r) {
+  if (!r.assets.length) return el("td");
+  const a = mainAsset(r), more = r.assets.length - 1;
+  return el("td", { title: r.assets.map(x => `${x.name}: ${levelText(x.level)}`).join("\n") },
+    levelBadge(a.level), " ", el("span", { class: "badge mine", text: more ? `${a.name} +${more}` : a.name }));
+}
+
 function detail(r) {
   const dl = el("dl");
   const add = (k, v) => { if (v != null && v !== "") dl.append(el("dt", { text: k }), el("dd", {}, v)); };
   if (r.assets.length) {
     const ul = el("div");
     for (const a of r.assets) {
-      const how = a.confidence === "exact" ? "exact match" : "likely match";
-      const ver = a.version === "affected" ? "installed version affected" : "confirm version";
-      ul.append(el("div", { text: `${a.name}: ${how}, ${ver} (vendor product: ${a.product})` }));
+      ul.append(el("div", {}, levelBadge(a.level), ` ${a.name}: ${a.reason} (vendor product: ${a.product})`));
     }
     add("Affects our assets", ul);
   }
@@ -315,10 +340,9 @@ function showInventory(inv) {
   for (const a of inv.assets) {
     $("asset").append(el("option", { value: a.name, text: a.name }));
     const counts = el("div", { class: "ac" });
-    if (a.actionable) counts.append(el("span", { class: "badge High", text: `${a.actionable} need attention` }));
-    if (a.exploited) counts.append(el("span", { class: "badge exp", text: `${a.exploited} exploited` }));
-    if (!a.actionable && !a.exploited) counts.append(el("span", { class: "zero", text: a.findings ? `${a.findings} lower-severity` : "no matches" }));
-    const card = el("button", { class: "asset crit-" + (a.criticality || "low").toLowerCase(), type: "button", "aria-pressed": "false" },
+    for (const [level, n] of a.levels) if (n) counts.append(levelBadge(level, n));
+    if (!a.findings) counts.append(el("span", { class: "zero", text: "no matches" }));
+    const card = el("button", { class: "asset crit-" + (a.criticality || "medium"), type: "button", "aria-pressed": "false" },
       el("div", { class: "an", text: a.name }),
       el("div", { class: "ap", text: [a.vendor, a.product, a.version].filter(Boolean).join(" · ") + (a.location ? " — " + a.location : "") }),
       counts);

@@ -11,6 +11,7 @@ pub mod export;
 pub mod findings;
 pub mod http;
 pub mod model;
+pub mod priority;
 pub mod report;
 pub mod sources;
 pub mod store;
