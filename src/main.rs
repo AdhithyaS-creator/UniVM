@@ -1,7 +1,7 @@
 //! UniVM — Unified Vulnerability Manager.
 
-use anyhow::Result;
-use chrono::{DateTime, Duration as Age, Utc};
+use anyhow::{Context, Result, bail};
+use chrono::{DateTime, Duration as Age, NaiveDate, Utc};
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 use univm::assets::{self, Inventory};
@@ -12,6 +12,7 @@ use univm::model::Advisory;
 use univm::report::Digest;
 use univm::sources;
 use univm::store::Store;
+use univm::triage::{self, Decision, Status};
 
 #[derive(Parser)]
 #[command(name = "univm", version, about = "Unified Vulnerability Manager")]
@@ -74,6 +75,26 @@ enum Command {
         /// With --inventory: only report changes that affect your assets.
         #[arg(long, requires = "inventory")]
         assets_only: bool,
+        /// Also print changes on findings you have handled (see `univm triage`).
+        /// They are never added to the digest.
+        #[arg(long)]
+        show_handled: bool,
+    },
+    /// Show or set your decision on a finding. Decisions stay in the local
+    /// database and are never exported.
+    Triage {
+        /// CVE ID, or the key `univm list` prints for findings without one.
+        cve: String,
+        /// New status; leave out to show the current one.
+        status: Option<Status>,
+        /// Why (required for accepted).
+        #[arg(long, requires = "status")]
+        reason: Option<String>,
+        /// Last day an acceptance covers, YYYY-MM-DD (required for accepted).
+        #[arg(long, requires = "status")]
+        until: Option<NaiveDate>,
+        #[arg(long, default_value = "univm.db")]
+        db: PathBuf,
     },
     /// Show which stored findings affect the assets in an inventory.
     Assets {
@@ -98,6 +119,9 @@ enum Command {
         /// Include findings below High severity that aren't known-exploited.
         #[arg(long)]
         all: bool,
+        /// Include findings you have handled (see `univm triage`).
+        #[arg(long)]
+        show_handled: bool,
         #[command(flatten)]
         output: OutputOpts,
     },
@@ -193,6 +217,7 @@ async fn main() -> Result<()> {
             email,
             inventory,
             assets_only,
+            show_handled,
         } => {
             let inventory = inventory.map(Inventory::load).transpose()?;
             let mut store = Store::open(&db)?;
@@ -202,6 +227,16 @@ async fn main() -> Result<()> {
             let client = http_client()?;
             let advisories = fetch_all(&client, &fetch).await?;
             let now = Utc::now();
+            let today = now.date_naive();
+            let decisions = store.triage()?;
+            // Taken before the baseline below, so an accepted finding alerts
+            // even if the exploitation report comes from a new source.
+            let accepted = if decisions.is_empty() {
+                Default::default()
+            } else {
+                let start = findings::merge(store.all()?, &store.enrichment()?);
+                triage::ends_if_exploited(&decisions, &start, today)
+            };
 
             // A source seen for the first time (newly added to UniVM) brings
             // its whole backlog. Record that as a baseline before taking the
@@ -219,7 +254,10 @@ async fn main() -> Result<()> {
                     baseline.len()
                 );
             }
-            let before = findings::merge(store.all()?, &store.enrichment()?);
+            let mut before = findings::merge(store.all()?, &store.enrichment()?);
+            for f in before.iter_mut().filter(|f| accepted.contains(&f.key)) {
+                f.known_exploited = false;
+            }
             let rest = store.upsert(&regular, now)?;
             stats.inserted += rest.inserted;
             stats.updated += rest.updated;
@@ -237,6 +275,10 @@ async fn main() -> Result<()> {
             if assets_only && let Some(map) = &asset_map {
                 changed.retain(|(_, f)| map.contains_key(&f.key));
             }
+            // Only open findings alert. The digest is built from these, never
+            // from `changed`, because it can become a public issue.
+            let alerts = triage::alerts(&changed, &decisions, today);
+            let hidden = changed.len() - alerts.len();
 
             eprintln!(
                 "records: {} new, {} updated, {} unchanged | findings: {} total, {} need attention",
@@ -244,18 +286,26 @@ async fn main() -> Result<()> {
                 stats.updated,
                 stats.unchanged,
                 after.len(),
-                changed.len()
+                alerts.len()
             );
+            if hidden > 0 && !show_handled {
+                eprintln!("{hidden} handled finding(s) hidden; add --show-handled to see them");
+            }
+            for (key, last_day) in triage::expired(&decisions, &after, today) {
+                eprintln!(
+                    "acceptance of {key} expired after {last_day}; decide again with `univm triage {key}`"
+                );
+            }
             if first_run && !output.json {
                 eprintln!("first run: everything counts as new; showing the most urgent");
             }
 
             // The first run only records a baseline: reporting thousands of
             // "new" findings at once would bury anything useful.
-            if !first_run && !changed.is_empty() && (report_dir.is_some() || email) {
+            if !first_run && !alerts.is_empty() && (report_dir.is_some() || email) {
                 let digest = Digest {
                     date: now.date_naive(),
-                    changes: &changed,
+                    changes: &alerts,
                     total_findings: after.len(),
                     assets: asset_map.as_ref(),
                 };
@@ -284,16 +334,65 @@ async fn main() -> Result<()> {
                 eprintln!("baseline run: no digest sent");
             }
 
+            let shown = if show_handled { &changed } else { &alerts };
+            let handled =
+                |f: &Finding| show_handled.then(|| triage::status_of(&decisions, f, today));
             if output.json {
-                let rows: Vec<_> = changed
+                let rows: Vec<_> = shown
                     .iter()
                     .take(output.limit)
-                    .map(|(k, f)| serde_json::json!({"change": k, "finding": f}))
+                    .map(|(k, f)| {
+                        let mut row = serde_json::json!({"change": k, "finding": f});
+                        if let Some(s) = handled(f) {
+                            row["triage"] = s.as_str().into();
+                        }
+                        row
+                    })
                     .collect();
                 println!("{}", serde_json::to_string_pretty(&rows)?);
             } else {
-                print_changes(&changed, output.limit);
+                print_changes(shown, output.limit, handled);
             }
+        }
+
+        Command::Triage {
+            cve,
+            status,
+            reason,
+            until,
+            db,
+        } => {
+            let mut store = Store::open(&db)?;
+            let all = findings::merge(store.all()?, &store.enrichment()?);
+            let f = all
+                .iter()
+                .find(|f| f.key.eq_ignore_ascii_case(cve.trim()))
+                .with_context(|| {
+                    format!(
+                        "{cve} is not in {}; check the ID, or run `univm update` first",
+                        db.display()
+                    )
+                })?;
+            let now = Utc::now();
+            match status {
+                None => {}
+                Some(Status::Open) => {
+                    if reason.is_some() || until.is_some() {
+                        bail!("open clears the decision, so it takes no --reason or --until");
+                    }
+                    store.clear_triage(&f.key)?;
+                }
+                Some(s) => {
+                    let d = Decision::new(s, reason.as_deref(), until, f.known_exploited, now)?;
+                    store.set_triage(&f.key, &d)?;
+                }
+            }
+            print_finding("", f, None);
+            let decisions = store.triage()?;
+            println!(
+                "{}",
+                triage::describe(decisions.get(&f.key), f.known_exploited, now.date_naive())
+            );
         }
 
         Command::Export {
@@ -429,8 +528,15 @@ async fn main() -> Result<()> {
             }
         }
 
-        Command::List { db, all, output } => {
+        Command::List {
+            db,
+            all,
+            show_handled,
+            output,
+        } => {
             let store = Store::open(&db)?;
+            let decisions = store.triage()?;
+            let today = Utc::now().date_naive();
             let mut list = findings::merge(store.all()?, &store.enrichment()?);
             if !all {
                 list.retain(Finding::is_actionable);
@@ -438,17 +544,45 @@ async fn main() -> Result<()> {
             if let Some(v) = &output.vendor {
                 list.retain(|f| f.has_vendor(v));
             }
+            if !show_handled {
+                let total = list.len();
+                list.retain(|f| triage::status_of(&decisions, f, today) == Status::Open);
+                if list.len() < total {
+                    eprintln!(
+                        "{} handled finding(s) hidden; add --show-handled to see them",
+                        total - list.len()
+                    );
+                }
+            }
             list.truncate(output.limit);
+            let handled =
+                |f: &Finding| show_handled.then(|| triage::status_of(&decisions, f, today));
             if output.json {
-                println!("{}", serde_json::to_string_pretty(&list)?);
+                let rows: Vec<_> = list
+                    .iter()
+                    .map(|f| ListRow {
+                        finding: f,
+                        triage: handled(f).map(Status::as_str),
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&rows)?);
             } else {
                 for f in &list {
-                    print_finding("", f);
+                    print_finding("", f, handled(f));
                 }
             }
         }
     }
     Ok(())
+}
+
+/// One row of `univm list --json`: the finding, plus its status on request.
+#[derive(serde::Serialize)]
+struct ListRow<'a> {
+    #[serde(flatten)]
+    finding: &'a Finding,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    triage: Option<&'static str>,
 }
 
 fn http_client() -> Result<reqwest::Client> {
@@ -552,14 +686,18 @@ async fn enrich_store(
     Ok(())
 }
 
-fn print_changes(changed: &[(ChangeKind, &Finding)], limit: usize) {
+fn print_changes(
+    changed: &[(ChangeKind, &Finding)],
+    limit: usize,
+    handled: impl Fn(&Finding) -> Option<Status>,
+) {
     for (kind, f) in changed.iter().take(limit) {
         let label = match kind {
             ChangeKind::New => "NEW",
             ChangeKind::NowExploited => "NOW EXPLOITED",
             ChangeKind::SeverityRaised => "SEVERITY UP",
         };
-        print_finding(label, f);
+        print_finding(label, f, handled(f));
     }
     if changed.len() > limit {
         println!(
@@ -569,7 +707,8 @@ fn print_changes(changed: &[(ChangeKind, &Finding)], limit: usize) {
     }
 }
 
-fn print_finding(label: &str, f: &Finding) {
+/// `status` is only shown when it says something: open is the normal case.
+fn print_finding(label: &str, f: &Finding, status: Option<Status>) {
     let date = f.published.map(|d| d.to_string()).unwrap_or_default();
     let sev = f
         .severity
@@ -581,8 +720,12 @@ fn print_finding(label: &str, f: &Finding) {
         .map(|e| format!("{:.1}%", e * 100.0))
         .unwrap_or_else(|| "-".into());
     let product: String = f.product.chars().take(60).collect();
+    let status = status
+        .filter(|s| *s != Status::Open)
+        .map(|s| format!(" ({s})"))
+        .unwrap_or_default();
     println!(
-        "{label:<14}{date}  {:<16} {:<8} {:<9} EPSS {:>6}  {} | {} [{}]",
+        "{label:<14}{date}  {:<16} {:<8} {:<9} EPSS {:>6}  {} | {} [{}]{status}",
         f.key,
         sev,
         kev,
