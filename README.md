@@ -97,6 +97,31 @@ After each update UniVM compares findings before and after and reports only what
 
 Exploited findings are listed first, then by severity.
 
+## Triage
+
+Record a decision on a finding, and it stops asking for attention:
+
+```bash
+cargo run -- triage CVE-2026-1234                 # show the current status
+cargo run -- triage CVE-2026-1234 patched         # the fix is installed
+cargo run -- triage CVE-2026-1234 not-affected --reason "Feature disabled"
+cargo run -- triage CVE-2026-1234 accepted --reason "Isolated network" --until 2027-03-31
+cargo run -- triage CVE-2026-1234 open            # clear the decision
+```
+
+| Status | Meaning | Comes back when |
+|---|---|---|
+| `open` | no decision yet (default) | |
+| `patched` | the fix is installed | you change it |
+| `not-affected` | it doesn't apply to you | you change it |
+| `accepted` | you accept the risk for now; needs a reason and an end date | the date passes, or it becomes known-exploited |
+
+`list`, `update` and email digests leave handled findings out. Add `--show-handled` to `list` or `update` to see them in the terminal. An accepted finding that becomes exploited is reported as NOW EXPLOITED; one that expires returns to `list`, and `update` prints a reminder until you decide again.
+
+**Decisions stay private.** They are stored only in your local database. `export` ignores them, so the dashboard, RSS feed and `pulse.json` are the same with or without them. The scheduled GitHub workflow has its own database and can't see your decisions, so it still opens issues for findings you handled locally.
+
+Databases from earlier versions are upgraded in place the first time they are opened. Older UniVM versions can't open an upgraded database.
+
 ## Enrichment
 
 Sources don't always give the full picture, so `univm update` adds two facts per CVE and caches them in the database:
@@ -178,6 +203,8 @@ cargo run -- update                          # fetch, store in univm.db, show wh
 cargo run -- update --report-dir out --email # also write a digest (and email it, if configured)
 cargo run -- list --vendor siemens           # stored findings for one vendor
 cargo run -- list --all --json               # everything, as JSON
+cargo run -- list --show-handled             # include findings you have triaged
+cargo run -- triage CVE-2026-1234 patched    # record a decision on a finding
 cargo run -- export --out site               # dashboard data + RSS feed (open site/index.html via a local web server)
 cargo run -- sources                         # list sources
 cargo run -- fetch                           # fetch and print only, no database
@@ -227,6 +254,7 @@ Set `RUST_LOG=univm=debug` for more detail.
 - [x] Supply-chain hardening: SHA-pinned actions, cargo-audit, Dependabot
 - [x] CISA ICS advisories: dozens of OT vendors via CSAF
 - [x] Schneider Electric (CSAF), Fortinet (RSS → CSAF), Moxa (HTML scraper with layout-change detection)
+- [x] Triage: patched, accepted (with expiry) and not-affected, kept in the local database
 
 ## Development
 

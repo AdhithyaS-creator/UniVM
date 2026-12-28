@@ -10,6 +10,7 @@
 //! list recent advisories, and history is part of the point.
 
 use crate::model::Advisory;
+use crate::triage::{Decision, Decisions, Status};
 use anyhow::{Context, Result, bail};
 use chrono::{DateTime, Utc};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -17,7 +18,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 /// Bump when the schema changes, and add a migration step in [`Store::migrate`].
-const SCHEMA_VERSION: i32 = 2;
+const SCHEMA_VERSION: i32 = 3;
 
 pub struct Store {
     conn: Connection,
@@ -107,6 +108,21 @@ impl Store {
                      epss_checked    TEXT
                  );
                  PRAGMA user_version = 2;",
+            )?;
+        }
+        if version < 3 {
+            self.conn.execute_batch(
+                "BEGIN;
+                 CREATE TABLE triage (
+                     key                TEXT PRIMARY KEY,  -- finding key (CVE, or source/id)
+                     status             TEXT NOT NULL,
+                     reason             TEXT,
+                     expires            TEXT,              -- YYYY-MM-DD, last day covered
+                     exploited_when_set INTEGER NOT NULL,
+                     decided_at         TEXT NOT NULL      -- RFC 3339
+                 );
+                 PRAGMA user_version = 3;
+                 COMMIT;",
             )?;
         }
         Ok(())
@@ -264,6 +280,62 @@ impl Store {
         Ok(())
     }
 
+    /// All triage decisions, keyed by finding. Private: see [`crate::triage`].
+    pub fn triage(&self) -> Result<Decisions> {
+        let mut stmt = self.conn.prepare(
+            "SELECT key, status, reason, expires, exploited_when_set, decided_at FROM triage",
+        )?;
+        let rows = stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, Option<String>>(2)?,
+                r.get::<_, Option<String>>(3)?,
+                r.get::<_, bool>(4)?,
+                r.get::<_, String>(5)?,
+            ))
+        })?;
+        let mut out = Decisions::new();
+        for row in rows {
+            let (key, status, reason, expires, exploited_when_set, decided_at) = row?;
+            let decision = Decision {
+                status: Status::parse(&status)
+                    .with_context(|| format!("unknown triage status {status:?} for {key}"))?,
+                reason,
+                expires: expires.map(|d| d.parse()).transpose()?,
+                exploited_when_set,
+                decided_at: DateTime::parse_from_rfc3339(&decided_at)?.with_timezone(&Utc),
+            };
+            out.insert(key, decision);
+        }
+        Ok(out)
+    }
+
+    /// Record a decision, replacing any earlier one for the same finding.
+    pub fn set_triage(&mut self, key: &str, d: &Decision) -> Result<()> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO triage
+                 (key, status, reason, expires, exploited_when_set, decided_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                key,
+                d.status.as_str(),
+                d.reason,
+                d.expires.map(|e| e.to_string()),
+                d.exploited_when_set,
+                d.decided_at.to_rfc3339()
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Forget the decision, making the finding open again.
+    pub fn clear_triage(&mut self, key: &str) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM triage WHERE key = ?1", params![key])?;
+        Ok(())
+    }
+
     /// Sources that have stored at least one record.
     pub fn sources(&self) -> Result<std::collections::BTreeSet<String>> {
         let mut stmt = self
@@ -286,7 +358,7 @@ impl Store {
 mod tests {
     use super::*;
     use crate::model::Severity;
-    use chrono::TimeZone;
+    use chrono::{NaiveDate, TimeZone};
 
     fn adv(source: &str, id: &str, severity: Severity) -> Advisory {
         Advisory {
@@ -458,6 +530,65 @@ mod tests {
         .unwrap();
         let s = Store::init(conn).unwrap();
         assert!(s.enrichment().unwrap().is_empty());
+    }
+
+    #[test]
+    fn upgrades_a_v2_file_without_losing_data() {
+        let dir = std::env::temp_dir().join(format!("univm-v2-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("v2.db");
+        let a = adv("x", "CVE-2026-1", Severity::High);
+        {
+            // A database exactly as version 2 created it, with data.
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(
+                "CREATE TABLE advisories (source TEXT NOT NULL, id TEXT NOT NULL, cve TEXT, data TEXT NOT NULL,
+                   first_seen TEXT NOT NULL, last_seen TEXT NOT NULL, last_changed TEXT NOT NULL,
+                   PRIMARY KEY (source, id));
+                 CREATE INDEX advisories_cve ON advisories(cve);
+                 CREATE TABLE enrichment (cve TEXT PRIMARY KEY, cvss REAL, cvss_provider TEXT, cvss_checked TEXT,
+                   epss REAL, epss_percentile REAL, epss_checked TEXT);
+                 PRAGMA user_version = 2;",
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO advisories VALUES ('x', 'CVE-2026-1', 'CVE-2026-1', ?1, ?2, ?2, ?2)",
+                params![serde_json::to_string(&a).unwrap(), t(1).to_rfc3339()],
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO enrichment (cve, cvss, cvss_provider) VALUES ('CVE-2026-1', 9.8, 'CNA')",
+                [],
+            )
+            .unwrap();
+        }
+
+        let decision = Decision::new(
+            Status::Accepted,
+            Some("isolated"),
+            NaiveDate::from_ymd_opt(2026, 2, 1),
+            true,
+            t(2),
+        )
+        .unwrap();
+        // The first open upgrades; the second finds an upgraded database.
+        for reopened in [false, true] {
+            let mut s = Store::open(&path).unwrap();
+            let all = s.all().unwrap();
+            assert_eq!(all.len(), 1);
+            assert_eq!(all[0].advisory, a);
+            assert_eq!(all[0].first_seen, t(1));
+            assert_eq!(s.enrichment().unwrap()["CVE-2026-1"].cvss, Some(9.8));
+            if reopened {
+                assert_eq!(s.triage().unwrap()["CVE-2026-1"], decision);
+                s.clear_triage("CVE-2026-1").unwrap();
+                assert!(s.triage().unwrap().is_empty());
+            } else {
+                assert!(s.triage().unwrap().is_empty(), "everything starts open");
+                s.set_triage("CVE-2026-1", &decision).unwrap();
+            }
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

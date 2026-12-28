@@ -14,3 +14,4 @@ pub mod model;
 pub mod report;
 pub mod sources;
 pub mod store;
+pub mod triage;
