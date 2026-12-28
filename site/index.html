@@ -23,6 +23,8 @@
     }
   }
   * { box-sizing: border-box; }
+  /* A class that sets display would otherwise override the hidden attribute. */
+  [hidden] { display: none !important; }
   body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
